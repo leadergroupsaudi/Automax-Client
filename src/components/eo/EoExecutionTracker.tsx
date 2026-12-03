@@ -27,6 +27,13 @@ const formatDate = (iso?: string | null) =>
       })
     : "—";
 
+const rowStatus = (row: EoTrackerCommitment): EoTrackerStatus => {
+  if (row.status && row.status in STATUS_STYLES) return row.status;
+  if (row.closed_at || row.state_code === "closed") return "done";
+  if (row.overdue) return "overdue";
+  return "in_progress";
+};
+
 interface Props {
   rows: EoTrackerCommitment[];
   isLoading?: boolean;
@@ -184,11 +191,11 @@ export const EoExecutionTracker: React.FC<Props> = ({
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[row.status]}`}
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[rowStatus(row)]}`}
                     >
                       {t(
-                        EO_TRACKER_STATUS_I18N[row.status].key,
-                        EO_TRACKER_STATUS_I18N[row.status].fallback,
+                        EO_TRACKER_STATUS_I18N[rowStatus(row)].key,
+                        EO_TRACKER_STATUS_I18N[rowStatus(row)].fallback,
                       )}
                     </span>
                   </td>

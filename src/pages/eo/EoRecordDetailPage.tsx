@@ -30,6 +30,10 @@ import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
 import { EoAddChildLink } from "../../components/eo/EoAddChildLink";
 import { EoParentLink } from "../../components/eo/EoParentLink";
 import { useEoRecordTracker } from "../../hooks/useEoTracker";
+import type {
+  EoTrackerCommitment,
+  EoTrackerStatus,
+} from "../../types/eoTracker";
 import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
 import { flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
@@ -435,13 +439,35 @@ export const EoRecordDetailPage: React.FC = () => {
           <div className="p-6">
             {(() => {
               const tr = trackerQuery.data?.data;
-              const rows = tr
-                ? [
-                    ...(tr.stages ?? []).flatMap((s) => s.assignments ?? []),
-                    ...(tr.assignments_without_stage ?? []),
-                    ...(tr.direct_tasks ?? []),
-                  ]
-                : [];
+              const withStatus = (
+                item: EoTrackerCommitment,
+              ): EoTrackerCommitment => {
+                const st = item.state_id
+                  ? stateMap.get(item.state_id)
+                  : undefined;
+                const status: EoTrackerStatus =
+                  item.closed_at || st?.state_type === "terminal"
+                    ? "done"
+                    : item.overdue
+                      ? "overdue"
+                      : !st || st.state_type === "initial"
+                        ? "not_started"
+                        : "in_progress";
+                return {
+                  ...item,
+                  status: item.status ?? status,
+                  tasks: item.tasks?.map(withStatus),
+                };
+              };
+              const rows = (
+                tr
+                  ? [
+                      ...(tr.stages ?? []).flatMap((s) => s.assignments ?? []),
+                      ...(tr.assignments_without_stage ?? []),
+                      ...(tr.direct_tasks ?? []),
+                    ]
+                  : []
+              ).map((item) => withStatus(item as EoTrackerCommitment));
               return (
                 <EoExecutionTracker
                   rows={rows}
