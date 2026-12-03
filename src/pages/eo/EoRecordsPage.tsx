@@ -35,6 +35,13 @@ const PRIORITY_CLASSES: Record<string, string> = {
     "bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/30",
 };
 
+const EO_CHILD_ONLY_TYPES = new Set([
+  "eo_execution_plan",
+  "eo_execution_plan_stage",
+  "eo_assignment",
+  "eo_task",
+]);
+
 /**
  * The EO register.
  *
@@ -170,7 +177,9 @@ export const EoRecordsPage: React.FC = () => {
   // eo:create AND eo:<key>:create, which is what POST /eo-records asks for.
   // The button only exists on a single-type register, so there is always a
   // key to ask about.
-  const canCreate = canEoRecordType(routeType?.key, "create");
+  const canCreate =
+    canEoRecordType(routeType?.key, "create") &&
+    !EO_CHILD_ONLY_TYPES.has(routeType?.key ?? "");
 
   const title = routeType
     ? localize(routeType as unknown as Record<string, unknown>, "name") ||
