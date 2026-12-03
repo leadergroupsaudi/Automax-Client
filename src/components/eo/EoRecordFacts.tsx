@@ -4,13 +4,19 @@ import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
+  Building2,
   CalendarClock,
   GitFork,
   Lock,
   User,
 } from "lucide-react";
 import { eoRecordApi } from "../../api/eoRecords";
-import { eoKeys, useEoUserDirectory } from "../../hooks/useEoRecords";
+import {
+  eoKeys,
+  useEoDepartmentDirectory,
+  useEoUserDirectory,
+} from "../../hooks/useEoRecords";
+import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   eoDaysOverdue,
   isEoRecordClosed,
@@ -22,7 +28,7 @@ import type {
   EoRecordType,
   EoWorkflowState,
 } from "../../types/eoRecord";
-import type { User as UserT } from "../../types";
+import type { Department, User as UserT } from "../../types";
 
 interface EoRecordFactsProps {
   record: EoRecord;
@@ -180,6 +186,38 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
     return `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username;
   }, [usersQuery.data, record.assigned_user_id]);
 
+  const localize = useLocalizedField();
+  const typeKey = typeById.get(record.record_type_id)?.key ?? "";
+  const showsBody =
+    typeKey === "eo_execution_plan" || typeKey === "eo_execution_plan_stage";
+  const bodyId = showsBody
+    ? typeKey === "eo_execution_plan"
+      ? record.owning_body_id
+      : typeof record.values?.body === "string"
+        ? (record.values.body as string)
+        : null
+    : null;
+  const departmentsQuery = useEoDepartmentDirectory(!!bodyId);
+  const bodyName = useMemo(() => {
+    if (!bodyId) return "";
+    const walk = (list: Department[]): Department | undefined => {
+      for (const d of list) {
+        if (d.id === bodyId) return d;
+        const hit = walk(d.children ?? []);
+        if (hit) return hit;
+      }
+      return undefined;
+    };
+    const d = walk((departmentsQuery.data?.data ?? []) as Department[]);
+    if (!d) return "";
+    return localize(d as unknown as Record<string, unknown>, "name") || d.name;
+  }, [bodyId, departmentsQuery.data, localize]);
+  const assigneeLabel = showsBody
+    ? t("eo.header.owningBody", "Owning body")
+    : typeKey === "eo_assignment"
+      ? t("eo.header.assignmentOwner", "Assignment owner")
+      : t("eo.header.assignee", "Assigned to");
+
   const daysOverdue = eoDaysOverdue(record, state);
 
   const snapshot = summariseReferralTree(record.values?.referral_tree);
@@ -216,14 +254,28 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
     <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/40 flex flex-wrap gap-x-8 gap-y-3 text-sm">
       <div className="min-w-0">
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-          {t("eo.header.assignee", "Assigned to")}
+          {assigneeLabel}
         </div>
         <div
           data-testid="eo-assignee"
           className="flex items-center gap-1.5 text-slate-900 dark:text-white"
         >
-          <User className="w-4 h-4 text-slate-400" aria-hidden="true" />
-          {record.assigned_user_id ? (
+          {showsBody ? (
+            <Building2 className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          ) : (
+            <User className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          )}
+          {showsBody ? (
+            bodyName ? (
+              <bdi>{bodyName}</bdi>
+            ) : departmentsQuery.isLoading && bodyId ? (
+              <span className="text-slate-600 dark:text-slate-300">…</span>
+            ) : (
+              <span className="text-slate-500 dark:text-slate-400">
+                {t("eo.header.noBody", "No owning body")}
+              </span>
+            )
+          ) : record.assigned_user_id ? (
             assignee ? (
               <bdi>{assignee}</bdi>
             ) : usersQuery.isLoading ? (

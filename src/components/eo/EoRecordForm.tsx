@@ -17,7 +17,6 @@ import {
   inheritedSourceTypeKey,
   isEmptyValue,
   isReadOnlyField,
-  isNotOnCreateField,
   isStampedField,
   groupFieldPairs,
   mandatoryFirst,
@@ -110,11 +109,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           (f) =>
             (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
             !isStampedField(f) &&
-            !(!record && f.required_mode === "at_state") &&
-            !(!record && isNotOnCreateField(recordType.key, f.key)),
+            !(!record && f.required_mode === "at_state"),
         ),
       ),
-    [fields, record, recordType.key],
+    [fields, record],
   );
 
   /**

@@ -210,14 +210,6 @@ const EO_STAMPED_FIELD_KINDS: Record<string, string[]> = {
   verified_on: ["date"],
 };
 
-const EO_NOT_ON_CREATE_FIELDS: Record<string, string[]> = {
-  eo_task: ["completion_rate"],
-};
-
-export function isNotOnCreateField(typeKey: string, fieldKey: string): boolean {
-  return (EO_NOT_ON_CREATE_FIELDS[typeKey] ?? []).includes(fieldKey);
-}
-
 export function isStampedField(
   field: Pick<
     EoFieldDefinition,
