@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
 import { EoFieldInput } from "./EoFieldInput";
-import { useEoEffectiveFields } from "../../hooks/useEoRecords";
+import { useEoEffectiveFields, useEoRecord } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   EO_NOT_FUTURE_DATE_KEYS,
@@ -66,6 +66,9 @@ const WIDE_KINDS = new Set([
  * admin/IncidentCreatePage.tsx does, and shown verbatim — those messages are
  * English-only by backend design, so translating them is not attempted.
  */
+const isScheduledDue = (field: EoFieldDefinition): boolean =>
+  field.key === "due_date" && field.provenance === "auto";
+
 export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   recordType,
   record,
@@ -107,7 +110,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       mandatoryFirst(
         fields.filter(
           (f) =>
-            (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
+            (!isReadOnlyField(f) ||
+              inheritedSourceTypeKey(f) !== null ||
+              isScheduledDue(f)) &&
             !isStampedField(f) &&
             !(!record && f.required_mode === "at_state"),
         ),
@@ -136,6 +141,31 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const inheritedValue = (field: EoFieldDefinition): unknown => {
     if (record) return persisted[field.key];
     return parentValues[field.key];
+  };
+
+  const stageId =
+    typeof form?.from_stage === "string" ? (form.from_stage as string) : "";
+  const stageQuery = useEoRecord(stageId, { retry: false });
+  const parentIsPlan =
+    !!parentRecord && Object.hasOwn(parentRecord.values ?? {}, "plan_end");
+  const directiveQuery = useEoRecord(
+    parentIsPlan ? (parentRecord?.parent_record_id ?? "") : "",
+    { retry: false },
+  );
+  const scheduledDue = (): unknown => {
+    if (recordType.key === "eo_execution_plan") {
+      return form?.plan_end || persisted.due_date || "";
+    }
+    if (recordType.key === "eo_assignment") {
+      if (stageId) {
+        const stageDue = stageQuery.data?.data?.due_date;
+        if (stageDue) return stageDue;
+      }
+      if (record && !stageId) return persisted.due_date ?? "";
+      const directive = parentIsPlan ? directiveQuery.data?.data : parentRecord;
+      return directive?.due_date ?? persisted.due_date ?? "";
+    }
+    return persisted.due_date ?? "";
   };
 
   const handleChange = (key: string, value: unknown) => {
@@ -276,12 +306,18 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     field: EoFieldDefinition,
     wide: boolean = WIDE_KINDS.has(field.kind),
   ) => {
-    const locked = inheritedSourceTypeKey(field) !== null;
+    const scheduled = isScheduledDue(field);
+    const locked = inheritedSourceTypeKey(field) !== null || scheduled;
+    const value = scheduled
+      ? scheduledDue()
+      : locked
+        ? inheritedValue(field)
+        : form[field.key];
     return (
       <div key={field.key} className={wide ? "md:col-span-2" : ""}>
         <EoFieldInput
           field={field}
-          value={locked ? inheritedValue(field) : form[field.key]}
+          value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
           disabled={isSubmitting}
