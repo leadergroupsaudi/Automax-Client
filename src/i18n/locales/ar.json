@@ -6279,6 +6279,8 @@
         "blocks": "يمنع إغلاق هذا السجل حتى يتم إغلاقه"
       },
       "noChildren": "لا توجد سجلات فرعية.",
+      "noChildrenOfType": "لا توجد سجلات {{name}} بعد.",
+      "addChildOfType": "إضافة {{name}}",
       "tabs": {
         "details": "التفاصيل",
         "children": "السجلات الفرعية",

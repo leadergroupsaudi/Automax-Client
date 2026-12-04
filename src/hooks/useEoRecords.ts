@@ -55,8 +55,8 @@ export const eoKeys = {
   detail: (id: string) => [...eoKeys.details(), id] as const,
   transitions: (id: string) => [...eoKeys.all, "transitions", id] as const,
   childrenOf: (id: string) => [...eoKeys.all, "children", id] as const,
-  children: (id: string, page: number) =>
-    [...eoKeys.childrenOf(id), page] as const,
+  children: (id: string, page: number, typeId?: string) =>
+    [...eoKeys.childrenOf(id), typeId ?? "all", page] as const,
   // historyOf is the PREFIX of every history page, so one invalidation
   // reaches page 7 of a trail as well as page 1 — see useExecuteEoTransition.
   historyOf: (id: string) => [...eoKeys.all, "history", id] as const,
@@ -353,11 +353,15 @@ const sameChildrenPlaceholder =
       ? previous
       : undefined;
 
-export function useEoChildren(id: string, page = 1) {
+export function useEoChildren(id: string, page = 1, typeId?: string) {
   return useQuery({
-    queryKey: eoKeys.children(id, page),
+    queryKey: eoKeys.children(id, page, typeId),
     queryFn: () =>
-      eoRecordApi.getChildren(id, { page, limit: EO_CHILDREN_PAGE_SIZE }),
+      eoRecordApi.getChildren(id, {
+        page,
+        limit: EO_CHILDREN_PAGE_SIZE,
+        record_type_id: typeId ? [typeId] : undefined,
+      }),
     enabled: !!id,
     placeholderData: sameChildrenPlaceholder(id),
   });

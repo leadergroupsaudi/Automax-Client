@@ -6262,6 +6262,8 @@
         "blocks": "Blocks this record from closing until it is closed"
       },
       "noChildren": "This record has no children.",
+      "noChildrenOfType": "No {{name}} records yet.",
+      "addChildOfType": "Add {{name}}",
       "tabs": {
         "details": "Details",
         "children": "Children",

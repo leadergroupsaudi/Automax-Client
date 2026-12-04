@@ -1,0 +1,329 @@
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  RotateCw,
+} from "lucide-react";
+import { useEoChildren } from "../../hooks/useEoRecords";
+import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { EoStateBadge } from "./EoStateBadge";
+import type {
+  EoLinkType,
+  EoRecordType,
+  EoWorkflowState,
+} from "../../types/eoRecord";
+
+interface EoChildTypePanelProps {
+  recordId: string;
+  childType: EoRecordType;
+  linkType: EoLinkType;
+  canCreate: boolean;
+  typeById: Map<string, EoRecordType>;
+  stateMap: Map<string, EoWorkflowState>;
+}
+
+/**
+ * One tab's worth of children: only the records of `childType` under
+ * `recordId`, with their own pager and an "Add <type>" action. Mount with a
+ * key of record id + type id so paging resets when either changes.
+ */
+export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
+  recordId,
+  childType,
+  linkType,
+  canCreate,
+  typeById,
+  stateMap,
+}) => {
+  const { t } = useTranslation();
+  const localize = useLocalizedField();
+  const [childrenPage, setChildrenPage] = useState(1);
+  const childrenQuery = useEoChildren(recordId, childrenPage, childType.id);
+  const typeName =
+    localize(childType as unknown as Record<string, unknown>, "name") ||
+    childType.name;
+
+  // Defensive: if the server ignores the type filter, still show only this type.
+  const children = useMemo(
+    () =>
+      (childrenQuery.data?.data ?? []).filter(
+        (c) => c.record_type_id === childType.id,
+      ),
+    [childrenQuery.data, childType.id],
+  );
+  const childrenTotal = childrenQuery.data?.total_items;
+  const childrenPages = Math.max(1, childrenQuery.data?.total_pages ?? 1);
+  const childrenIsEmpty = childrenTotal === 0;
+  const childrenPastTheEnd =
+    children.length === 0 &&
+    typeof childrenTotal === "number" &&
+    childrenTotal > 0;
+  const childrenUnreadable =
+    children.length === 0 && typeof childrenTotal !== "number";
+
+  return (
+    <div className="p-6" id="eo-children-panel" data-child-type={childType.key}>
+      {canCreate && (
+        <div className="flex items-center justify-end gap-3 mb-4">
+          {linkType.blocks_parent_closure && (
+            <span className="text-xs text-amber-700 dark:text-amber-400">
+              {t(
+                "eo.detail.addChild.blocks",
+                "Blocks this record from closing until it is closed",
+              )}
+            </span>
+          )}
+          <Link
+            to={`/eo/${childType.key}/new?parent=${encodeURIComponent(
+              recordId,
+            )}&link=${encodeURIComponent(linkType.key)}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t("eo.detail.addChildOfType", {
+              name: typeName,
+              defaultValue: "Add {{name}}",
+            })}
+          </Link>
+        </div>
+      )}
+      {childrenQuery.isLoading ? (
+        <div className="flex items-center justify-center py-10">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+        </div>
+      ) : (
+        <>
+          {childrenQuery.isError && (
+            // A FAILED READ IS NOT AN EMPTY RECORD. It is announced as
+            // the network problem it is, and it carries the retry the
+            // empty state has no need of. A failure arriving on top of
+            // rows already on screen keeps the rows and says so.
+            <div
+              role="alert"
+              className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 mb-4"
+            >
+              <div className="flex items-start gap-3">
+                <AlertCircle
+                  className="w-5 h-5 mt-0.5 text-red-600 dark:text-red-400 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
+                    {t(
+                      "eo.detail.children.failed",
+                      "The children could not be loaded",
+                    )}
+                  </h3>
+                  <p className="mt-1 text-sm text-red-700 dark:text-red-200">
+                    {children.length > 0
+                      ? t(
+                          "eo.detail.children.failedStale",
+                          "What is shown below was read earlier and may be out of date.",
+                        )
+                      : t(
+                          "eo.detail.children.failedHint",
+                          "This is a problem reaching the server — it does not mean this record has no children.",
+                        )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void childrenQuery.refetch()}
+                    disabled={childrenQuery.isFetching}
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-600 dark:border-red-400 text-sm font-medium text-red-800 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/40 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <RotateCw
+                      className={`w-4 h-4 ${childrenQuery.isFetching ? "animate-spin" : ""}`}
+                      aria-hidden="true"
+                    />
+                    {t("common.retry", "Retry")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {childrenIsEmpty && !childrenQuery.isError && (
+            // Only ever reached on a SUCCESSFUL read whose TOTAL is
+            // zero: a childless record is `{data: [], total_items: 0}`.
+            <p className="text-sm text-slate-600 dark:text-slate-300 py-6 text-center">
+              {t("eo.detail.noChildrenOfType", {
+                name: typeName,
+                defaultValue: "No {{name}} records yet.",
+              })}
+            </p>
+          )}
+
+          {childrenPastTheEnd && !childrenQuery.isError && (
+            // A position, not a verdict on the record — and a way back
+            // out of it, because the pager lives in the branch below.
+            <div className="py-6 text-center">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {t(
+                  "eo.detail.children.pastTheEnd",
+                  "This page is past the end of the list. This record's children are on the earlier pages.",
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => setChildrenPage(1)}
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-500 dark:border-slate-400 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              >
+                <ChevronLeft
+                  className="w-4 h-4 rtl:-rotate-180"
+                  aria-hidden="true"
+                />
+                {t("eo.detail.children.firstPage", "Go to the first page")}
+              </button>
+            </div>
+          )}
+
+          {childrenUnreadable && !childrenQuery.isError && (
+            // A successful read that carried neither rows nor a total.
+            // Nothing about the record follows from it, so it must not
+            // borrow the empty sentence — and it must not be a blank
+            // panel either, which says the same thing in silence.
+            <div
+              role="alert"
+              className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4"
+            >
+              <div className="flex items-start gap-3">
+                <AlertCircle
+                  className="w-5 h-5 mt-0.5 text-amber-700 dark:text-amber-400 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm text-amber-900 dark:text-amber-200">
+                    {t(
+                      "eo.detail.children.unreadable",
+                      "The server's answer could not be read, so this page cannot say whether this record has children.",
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void childrenQuery.refetch()}
+                    disabled={childrenQuery.isFetching}
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-700 dark:border-amber-400 text-sm font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <RotateCw
+                      className={`w-4 h-4 ${childrenQuery.isFetching ? "animate-spin" : ""}`}
+                      aria-hidden="true"
+                    />
+                    {t("common.retry", "Retry")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {children.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-800">
+                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {t("eo.table.reference", "Reference")}
+                    </th>
+                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {t("eo.table.subject", "Subject")}
+                    </th>
+                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {t("eo.table.type", "Type")}
+                    </th>
+                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {t("eo.table.state", "State")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {children.map((child) => {
+                    const childType = typeById.get(child.record_type_id);
+                    return (
+                      <tr
+                        key={child.id}
+                        className="border-b border-slate-100 dark:border-slate-700/30"
+                      >
+                        <td className="px-4 py-3">
+                          <Link
+                            to={`/eo/${childType?.key ?? "records"}/${child.id}`}
+                            className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
+                          >
+                            {child.reference || child.id.slice(0, 8)}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-slate-900 dark:text-white">
+                          {localize(
+                            child as unknown as Record<string, unknown>,
+                            "subject",
+                          ) ||
+                            child.subject_en ||
+                            child.subject_ar ||
+                            "-"}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                          {childType
+                            ? localize(
+                                childType as unknown as Record<string, unknown>,
+                                "name",
+                              ) || childType.name
+                            : "-"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <EoStateBadge
+                            state={
+                              child.state_id
+                                ? stateMap.get(child.state_id)
+                                : undefined
+                            }
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {childrenPages > 1 && (
+                <div className="flex items-center justify-between gap-3 px-1 pt-4">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    {t("eo.detail.childrenPageOf", {
+                      current: childrenPage,
+                      total: childrenPages,
+                      defaultValue: "Page {{current}} of {{total}}",
+                    })}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setChildrenPage((p) => Math.max(1, p - 1))}
+                      disabled={childrenPage <= 1}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4 rtl:-rotate-180" />
+                      {t("common.previous", "Previous")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setChildrenPage((p) => Math.min(childrenPages, p + 1))
+                      }
+                      disabled={childrenPage >= childrenPages}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {t("common.next", "Next")}
+                      <ChevronRight className="w-4 h-4 rtl:-rotate-180" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default EoChildTypePanel;

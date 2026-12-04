@@ -176,7 +176,7 @@ export const eoRecordApi = {
    */
   getChildren: async (
     id: string,
-    filter: Pick<EoRecordFilter, "page" | "limit"> = {},
+    filter: Pick<EoRecordFilter, "page" | "limit" | "record_type_id"> = {},
   ): Promise<EoRecordListResponse> => {
     const params = buildEoFilterParams(filter);
     const query = params.toString();
