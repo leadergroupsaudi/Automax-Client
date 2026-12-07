@@ -1,7 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, AlertCircle, GitBranch, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  AlertCircle,
+  GitBranch,
+  Paperclip,
+  Pencil,
+} from "lucide-react";
 import {
   useEoRecord,
   useEoRecordTypes,
@@ -23,17 +29,19 @@ import { EoChildTabButton } from "../../components/eo/EoChildTabButton";
 import { useEoLinkTypes } from "../../hooks/useEoTypes";
 import { eoChildLinkOptions } from "../../lib/eoLinks";
 import { EoParentLink } from "../../components/eo/EoParentLink";
+import { EoRecordAttachments } from "../../components/eo/EoRecordAttachments";
 import { useEoRecordTracker } from "../../hooks/useEoTracker";
 import type {
   EoTrackerCommitment,
   EoTrackerStatus,
 } from "../../types/eoTracker";
 import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
-import { flattenRecordValues } from "../../lib/eoFields";
+import { eoAttachmentCount, flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
 
 type TabKey =
   | "details"
+  | "attachments"
   | "hierarchy"
   | "history"
   | "tracker"
@@ -166,6 +174,12 @@ export const EoRecordDetailPage: React.FC = () => {
   const values = useMemo(
     () => (record ? flattenRecordValues(record) : {}),
     [record],
+  );
+
+  // Counted from the saved ids, so the badge needs no file read.
+  const attachmentCount = useMemo(
+    () => eoAttachmentCount(fields, values),
+    [fields, values],
   );
 
   /**
@@ -364,6 +378,18 @@ export const EoRecordDetailPage: React.FC = () => {
           >
             {t("eo.detail.tabs.details", "Details")}
           </button>
+          <button
+            onClick={() => setTab("attachments")}
+            className={`${tabClass("attachments")} inline-flex items-center gap-1.5`}
+          >
+            <Paperclip className="w-4 h-4" aria-hidden="true" />
+            {t("eo.detail.tabs.attachments", "Attachments")}
+            {attachmentCount > 0 && (
+              <span className="ms-0.5 inline-flex items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+                {attachmentCount}
+              </span>
+            )}
+          </button>
           {childTabs.length > 0 && (
             <div
               className="flex items-stretch mx-2 my-1.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
@@ -455,6 +481,15 @@ export const EoRecordDetailPage: React.FC = () => {
               query={historyQuery}
               page={historyPage}
               onPageChange={setHistoryPage}
+            />
+          </div>
+        ) : tab === "attachments" ? (
+          <div className="p-6">
+            <EoRecordAttachments
+              record={record}
+              fields={fields}
+              values={values}
+              canUpdate={canUpdate}
             />
           </div>
         ) : tab === "hierarchy" ? (

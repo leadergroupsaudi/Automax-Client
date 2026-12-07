@@ -340,6 +340,43 @@ export interface EoFileUploadResult {
   mime_type: string;
 }
 
+/** A role or department as the file list names it. */
+export interface EoNamedRef {
+  id: string;
+  name: string;
+  name_ar?: string;
+}
+
+/** Who uploaded an EO file, with the roles and departments shown on a card. */
+export interface EoFileUploader {
+  id: string;
+  first_name: string;
+  last_name: string;
+  username: string;
+  roles?: EoNamedRef[];
+  departments?: EoNamedRef[];
+}
+
+/**
+ * One file the record currently holds, from GET /eo-records/:id/files.
+ *
+ * The list follows the record's file fields: a file removed from its field is
+ * not listed, and an id held by two fields is listed once, under the first.
+ * `uploaded_by` is null for files uploaded before uploads were recorded. An
+ * `unavailable` entry carries only `id` and `field_key` (empty name and type,
+ * size 0, created_at null): the document store could not describe it.
+ */
+export interface EoRecordFile {
+  id: string;
+  field_key: string;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  created_at: string | null;
+  uploaded_by: EoFileUploader | null;
+  unavailable?: boolean;
+}
+
 /**
  * Whether this deployment can store EO documents at all.
  *

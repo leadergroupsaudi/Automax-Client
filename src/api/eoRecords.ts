@@ -5,6 +5,7 @@ import type {
   EoRecordType,
   EoFieldDefinition,
   EoFileUploadResult,
+  EoRecordFile,
   EoRecordFilter,
   EoRecordListResponse,
   EoRecordHistoryResponse,
@@ -304,6 +305,15 @@ export const contentDispositionFileName = (
  * propagates as an axios rejection and the caller decides what to show.
  */
 export const eoFileApi = {
+  /**
+   * Metadata of every file the record currently holds (no bytes): name, type,
+   * size, upload time and uploader, in field order.
+   */
+  list: async (recordId: string): Promise<ApiResponse<EoRecordFile[]>> => {
+    const res = await apiClient.get(`/eo-records/${recordId}/files`);
+    return res.data;
+  },
+
   /**
    * Multipart, field name `file` — the same name the KPI evidence upload uses
    * and the name the handler reads. The record must already exist: the route

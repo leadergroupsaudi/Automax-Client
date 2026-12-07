@@ -6134,6 +6134,25 @@
       "linkScopedTo": "Showing {{type}} records only",
       "linkMore": "Showing {{shown}} of {{total}} — refine the search"
     },
+    "attachments": {
+      "empty": "No attachments yet",
+      "showing": "Showing {{count}} files",
+      "noFileFields": "This record type has no attachment fields.",
+      "target": "Attach to",
+      "saving": "Saving…",
+      "added": "Attachment added",
+      "removed": "Attachment removed",
+      "saveFailed": "The file was uploaded but could not be saved on the record",
+      "removeFailed": "Could not remove the attachment",
+      "removeTitle": "Remove attachment?",
+      "removeMessage": "“{{name}}” will be removed from “{{field}}” on this record. The file itself stays in the document store.",
+      "replaceTitle": "Replace the file?",
+      "replaceMessage": "“{{field}}” holds one file. The new file will replace the current one on this record.",
+      "replace": "Replace",
+      "unavailable": "File details are unavailable",
+      "unknownUploader": "Uploader not recorded",
+      "loadFailed": "Attachments could not be loaded"
+    },
     "file": {
       "saveFirst": "Save the record first — files can be attached from the record once it exists.",
       "storageOff": "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
@@ -6269,7 +6288,8 @@
         "children": "Children",
         "hierarchy": "Hierarchy",
         "history": "History",
-        "tracker": "Executive Tracker"
+        "tracker": "Executive Tracker",
+        "attachments": "Attachments"
       },
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",

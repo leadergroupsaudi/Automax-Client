@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   useQuery,
@@ -26,6 +26,7 @@ import type {
   EoRecordFilter,
   EoRecordSearchBody,
   EoRecordCreateRequest,
+  EoRecordFile,
   EoRecordListResponse,
   EoRecordUpdateRequest,
   EoRecordType,
@@ -63,6 +64,9 @@ export const eoKeys = {
   history: (id: string, page: number) =>
     [...eoKeys.historyOf(id), page] as const,
   documenta: () => [...eoKeys.all, "documenta-status"] as const,
+  files: (recordId: string) => [...eoKeys.all, "files", recordId] as const,
+  fileImage: (recordId: string, fileId: string) =>
+    [...eoKeys.all, "file-image", recordId, fileId] as const,
   directory: () => [...eoKeys.all, "directory"] as const,
 };
 
@@ -400,6 +404,8 @@ export function useUpdateEoRecord() {
       queryClient.invalidateQueries({
         queryKey: eoKeys.historyOf(variables.id),
       });
+      // File fields are record values: an upload or removal changes the list.
+      queryClient.invalidateQueries({ queryKey: eoKeys.files(variables.id) });
     },
   });
 }
@@ -415,6 +421,8 @@ export function useExecuteEoTransition() {
       queryClient.invalidateQueries({
         queryKey: eoKeys.transitions(variables.id),
       });
+      // A move can attach files too (e.g. completion evidence at closure).
+      queryClient.invalidateQueries({ queryKey: eoKeys.files(variables.id) });
       // Every page of the children tab, not just the one on screen.
       queryClient.invalidateQueries({
         queryKey: eoKeys.childrenOf(variables.id),
@@ -694,4 +702,75 @@ export function useEoFileActions(recordId?: string) {
   };
 
   return { download, openPreview, closePreview, preview, busyId };
+}
+
+// ──────────────────────────────────────────────────
+// Attachments tab
+// ──────────────────────────────────────────────────
+
+/** Image types the attachments tab may show as an <img> thumbnail. */
+export const EO_THUMBNAIL_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+]);
+
+/**
+ * Every file the record holds, as metadata only: GET /eo-records/:id/files.
+ * Refreshed by useUpdateEoRecord / useExecuteEoTransition, which are the only
+ * ways a file joins or leaves a record.
+ */
+export function useEoRecordFiles(recordId: string | undefined) {
+  return useQuery({
+    queryKey: eoKeys.files(recordId ?? ""),
+    queryFn: async (): Promise<EoRecordFile[]> =>
+      (await eoFileApi.list(recordId!)).data ?? [],
+    enabled: !!recordId,
+  });
+}
+
+/** Whether a listed file can be shown as an <img>. */
+export const isEoThumbnailFile = (file: EoRecordFile): boolean =>
+  !file.unavailable && EO_THUMBNAIL_TYPES.has(baseMimeType(file.mime_type));
+
+/**
+ * The bytes of one listed IMAGE, for its thumbnail and the lightbox. Other
+ * files are never fetched until someone opens or downloads them.
+ *
+ * The blob is re-typed with the listed type, which isEoThumbnailFile has
+ * checked against the raster allowlist, so an object URL made from it is
+ * always png/jpeg/gif/webp, never svg or html.
+ */
+export function useEoImageBlob(
+  recordId: string | undefined,
+  file: EoRecordFile | undefined,
+) {
+  const isImage = !!file && isEoThumbnailFile(file);
+  return useQuery({
+    queryKey: eoKeys.fileImage(recordId ?? "", file?.id ?? ""),
+    queryFn: async (): Promise<Blob> => {
+      const { blob } = await eoFileApi.preview(recordId!, file!.id);
+      return new Blob([blob], { type: baseMimeType(file!.mime_type) });
+    },
+    enabled: !!recordId && isImage,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+/**
+ * An object URL for an image blob from useEoImageBlob. Revoked on change and
+ * on unmount.
+ */
+export function useEoThumbnailUrl(blob?: Blob): string | undefined {
+  const [made, setMade] = useState<{ blob: Blob; url: string } | null>(null);
+  useEffect(() => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    setMade({ blob, url });
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+  // A URL made for an earlier blob is never handed out for the current one.
+  return blob && made?.blob === blob ? made.url : undefined;
 }
