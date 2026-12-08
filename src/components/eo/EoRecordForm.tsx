@@ -69,6 +69,22 @@ const WIDE_KINDS = new Set([
 const isScheduledDue = (field: EoFieldDefinition): boolean =>
   field.key === "due_date" && field.provenance === "auto";
 
+const LATE_REASON_KEYS = new Set(["delay_reason", "corrective_action"]);
+
+const REPORT_ONLY_KEYS = new Set([
+  "noncoop_request",
+  "noncoop_contact",
+  "noncoop_status",
+  "meeting_date",
+  "meeting_summoned",
+  "meeting_attended",
+  "meeting_outcome",
+]);
+
+const isReasonField = (field: EoFieldDefinition): boolean =>
+  field.required_mode === "never" &&
+  (field.key === "change_reason" || LATE_REASON_KEYS.has(field.key));
+
 export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   recordType,
   record,
@@ -105,6 +121,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   }
 
   const editable = useMemo(() => writableFields(fields), [fields]);
+  const late = !!record?.late;
+  const lateReasonsOpen = !!record && (late || !!record.escalated);
   const displayed = useMemo(
     () =>
       mandatoryFirst(
@@ -114,10 +132,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               inheritedSourceTypeKey(f) !== null ||
               isScheduledDue(f)) &&
             !isStampedField(f) &&
-            !(!record && f.required_mode === "at_state"),
+            !REPORT_ONLY_KEYS.has(f.key) &&
+            !(!record && f.required_mode === "at_state") &&
+            !(
+              isReasonField(f) &&
+              (!record || (LATE_REASON_KEYS.has(f.key) && !lateReasonsOpen))
+            ),
         ),
       ),
-    [fields, record],
+    [fields, record, lateReasonsOpen],
   );
 
   /**
@@ -190,6 +213,23 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           field: label,
           defaultValue: `${label} is required`,
         });
+      }
+    }
+
+    if (late) {
+      for (const field of editable) {
+        if (!isReasonField(field) || !LATE_REASON_KEYS.has(field.key)) continue;
+        if (!isEmptyValue(form?.[field.key])) continue;
+        next[field.key] =
+          field.key === "delay_reason"
+            ? t(
+                "eo.form.lateReasonRequired",
+                "This item is past its due date. Give the reason for the delay.",
+              )
+            : t(
+                "eo.form.lateActionRequired",
+                "This item is past its due date. Give the corrective action: what will be done to finish it.",
+              );
       }
     }
 
@@ -353,6 +393,19 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {late && (
+        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-amber-800 dark:text-amber-200">
+              {t(
+                "eo.form.lateBanner",
+                "This item is past its due date. Give the reason for the delay and the corrective action before saving.",
+              )}
+            </p>
+          </div>
+        </div>
+      )}
       {orphanErrors.length > 0 && (
         <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4">
           <div className="flex items-start gap-3">
