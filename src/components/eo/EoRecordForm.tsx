@@ -71,7 +71,15 @@ const isScheduledDue = (field: EoFieldDefinition): boolean =>
 
 const LATE_REASON_KEYS = new Set(["delay_reason", "corrective_action"]);
 
-const REPORT_ONLY_KEYS = new Set(["noncoop_request", "noncoop_contact"]);
+const REPORT_ONLY_KEYS = new Set([
+  "noncoop_request",
+  "noncoop_contact",
+  "noncoop_status",
+  "meeting_date",
+  "meeting_summoned",
+  "meeting_attended",
+  "meeting_outcome",
+]);
 
 const isReasonField = (field: EoFieldDefinition): boolean =>
   field.required_mode === "never" &&
