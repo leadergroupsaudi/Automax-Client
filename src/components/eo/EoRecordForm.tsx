@@ -71,6 +71,8 @@ const isScheduledDue = (field: EoFieldDefinition): boolean =>
 
 const LATE_REASON_KEYS = new Set(["delay_reason", "corrective_action"]);
 
+const REPORT_ONLY_KEYS = new Set(["noncoop_request", "noncoop_contact"]);
+
 const isReasonField = (field: EoFieldDefinition): boolean =>
   field.required_mode === "never" &&
   (field.key === "change_reason" || LATE_REASON_KEYS.has(field.key));
@@ -122,6 +124,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               inheritedSourceTypeKey(f) !== null ||
               isScheduledDue(f)) &&
             !isStampedField(f) &&
+            !REPORT_ONLY_KEYS.has(f.key) &&
             !(!record && f.required_mode === "at_state") &&
             !(
               isReasonField(f) &&

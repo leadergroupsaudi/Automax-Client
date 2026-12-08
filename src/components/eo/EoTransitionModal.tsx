@@ -102,6 +102,8 @@ interface EoChangeField {
  * impossible to complete, and reported both cases as "Failed to execute
  * transition" because the refusal carries a field map and no message.
  */
+const ATTACHMENTS_KEY = "attachments";
+
 export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   recordId,
   recordName,
@@ -119,6 +121,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   >(null);
   const [comment, setComment] = useState("");
   const [values, setValues] = useState<EoValues>({});
+  const [files, setFiles] = useState<string[]>([]);
   /** Per-field messages, from the client's own check or from the server. */
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /**
@@ -207,6 +210,27 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     );
   }, [selectedTransition]);
 
+  const attachmentRequirement = useMemo(
+    () =>
+      selectedTransition?.requirements?.find(
+        (r) => r.requirement_type === "attachment",
+      ) ?? null,
+    [selectedTransition],
+  );
+
+  const attachmentField = useMemo(() => {
+    if (!attachmentRequirement) return null;
+    const base = fieldByKey.get(ATTACHMENTS_KEY);
+    if (!base) return null;
+    return {
+      ...base,
+      kind: "multi_file",
+      required_mode: attachmentRequirement.is_mandatory
+        ? "always"
+        : base.required_mode,
+    } as EoFieldDefinition;
+  }, [attachmentRequirement, fieldByKey]);
+
   if (!isOpen) return null;
 
   const resetErrors = () => {
@@ -220,6 +244,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     setSelectedTransitionId(null);
     setComment("");
     setValues({});
+    setFiles([]);
     resetErrors();
     onClose();
   };
@@ -229,6 +254,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     // Each transition declares its own fields; carrying the previous one's
     // answers over would post keys the new transition does not declare.
     setValues({});
+    setFiles([]);
     resetErrors();
   };
 
@@ -263,6 +289,16 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
         );
       }
     }
+    if (
+      attachmentField &&
+      attachmentRequirement?.is_mandatory &&
+      files.length === 0
+    ) {
+      missing[ATTACHMENTS_KEY] = t(
+        "eo.transition.attachmentRequired",
+        "Attach at least one document for this step.",
+      );
+    }
     if (Object.keys(missing).length > 0) {
       resetErrors();
       setFieldErrors(missing);
@@ -282,6 +318,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     const data: EoTransitionRequest = {
       transition_id: selectedTransition.id,
       comment: comment.trim() || undefined,
+      ...(attachmentField && files.length > 0 ? { attachments: files } : {}),
       ...(Object.keys(payloadValues).length > 0
         ? { values: payloadValues }
         : {}),
@@ -302,7 +339,10 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
           const mine: Record<string, string> = {};
           const theirs: Record<string, string> = {};
           for (const [key, message] of Object.entries(serverFields)) {
-            if (changeFields.some((entry) => entry.field.key === key)) {
+            if (
+              changeFields.some((entry) => entry.field.key === key) ||
+              (attachmentField && key === ATTACHMENTS_KEY)
+            ) {
               mine[key] = message;
             } else {
               theirs[key] = message;
@@ -655,6 +695,42 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                       recordId={recordId}
                     />
                   ))}
+                </div>
+              )}
+
+              {attachmentField && (
+                <div className="space-y-4 pt-1 border-t border-slate-200 dark:border-slate-700/60">
+                  <div className="pt-4">
+                    <EoFieldInput
+                      field={{
+                        ...attachmentField,
+                        label: t("eo.transition.attachmentsLabel", "Documents"),
+                        label_ar: t(
+                          "eo.transition.attachmentsLabel",
+                          "Documents",
+                        ),
+                      }}
+                      value={files}
+                      onChange={(_key, value) => {
+                        setFiles(
+                          Array.isArray(value)
+                            ? value.filter(
+                                (v): v is string => typeof v === "string",
+                              )
+                            : [],
+                        );
+                        setFieldErrors((prev) => {
+                          if (!(ATTACHMENTS_KEY in prev)) return prev;
+                          const next = { ...prev };
+                          delete next[ATTACHMENTS_KEY];
+                          return next;
+                        });
+                      }}
+                      error={fieldErrors[ATTACHMENTS_KEY]}
+                      disabled={executeTransition.isPending}
+                      recordId={recordId}
+                    />
+                  </div>
                 </div>
               )}
 
