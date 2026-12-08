@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   AlertCircle,
+  Archive,
   GitBranch,
   Paperclip,
   Pencil,
@@ -202,10 +203,12 @@ export const EoRecordDetailPage: React.FC = () => {
   );
 
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.
-  const canUpdate = canEoRecordType(recordType?.key, "update");
+  const archived = record?.archived === true;
+  const canUpdate = canEoRecordType(recordType?.key, "update") && !archived;
   // POST /eo-records/:id/transition asks for eo:transition AND the type's
   // UPDATE code — a transition is a write. There is no eo:<key>:transition.
-  const canTransition = canEoRecordType(recordType?.key, "transition");
+  const canTransition =
+    canEoRecordType(recordType?.key, "transition") && !archived;
 
   const registerPath = typeKey ? `/eo/${typeKey}` : "/eo/records";
 
@@ -368,6 +371,22 @@ export const EoRecordDetailPage: React.FC = () => {
           typeById={typeById}
         />
       </div>
+
+      {archived && (
+        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">
+          <div className="flex items-center gap-3">
+            <Archive className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div>
+              <h3 className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                {t("eo.detail.archivedTitle")}
+              </h3>
+              <p className="mt-0.5 text-sm text-amber-700 dark:text-amber-400">
+                {t("eo.detail.archivedHint")}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
@@ -543,7 +562,9 @@ export const EoRecordDetailPage: React.FC = () => {
             recordId={record.id}
             childType={activeChild.childType}
             linkType={activeChild.linkType}
-            canCreate={canEoRecordType(activeChild.childType.key, "create")}
+            canCreate={
+              canEoRecordType(activeChild.childType.key, "create") && !archived
+            }
             typeById={typeById}
             stateMap={stateMap}
           />
