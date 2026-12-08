@@ -164,6 +164,7 @@ export interface EoRecord {
   documenta_folder_id?: string;
   escalated?: boolean;
   late?: boolean;
+  archived?: boolean;
   created_at: string;
   updated_at: string;
 }

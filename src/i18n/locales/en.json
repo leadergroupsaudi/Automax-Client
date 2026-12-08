@@ -6298,6 +6298,8 @@
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",
       "noMoves": "No step is available from this state.",
+      "archivedTitle": "This record is closed and archived",
+      "archivedHint": "It is kept as a reference. It and the records under it can no longer be changed.",
       "history": {
         "empty": "Nothing has been recorded against this record yet.",
         "pastTheEnd": "This page is past the end of the history. The record's entries are on the earlier pages.",

@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, AlertCircle } from "lucide-react";
+import { ArrowLeft, AlertCircle, Archive } from "lucide-react";
 import { toast } from "sonner";
 import {
   useEoRecord,
@@ -79,6 +79,32 @@ export const EoRecordEditPage: React.FC = () => {
    * `recordType` is a fact, so `canEoRecordType` is answering about a real
    * key and not about `undefined`.
    */
+  if (record.archived) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+          <div className="flex items-center gap-3">
+            <Archive className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div>
+              <h3 className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                {t("eo.detail.archivedTitle")}
+              </h3>
+              <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+                {t("eo.detail.archivedHint")}
+              </p>
+              <Link
+                to={`/eo/${typeKey ?? recordType.key}/${record.id}`}
+                className="mt-2 inline-block text-sm font-medium text-amber-800 dark:text-amber-300 underline"
+              >
+                {record.reference}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!canEoRecordType(recordType.key, "update")) {
     return (
       <div className="space-y-6 animate-fade-in">
