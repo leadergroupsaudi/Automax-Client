@@ -30,6 +30,7 @@ import {
   METRIC_TYPE_OPTIONS,
   COLLABORATOR_ROLE_OPTIONS,
 } from "../../types/goal";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export const GoalTemplatesPage: React.FC = () => {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ export const GoalTemplatesPage: React.FC = () => {
   );
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  const { data, isLoading } = useGoalTemplates({
+  const { data, isLoading, isError, isFetching, refetch } = useGoalTemplates({
     ...filter,
     search: search || undefined,
   });
@@ -128,10 +129,23 @@ export const GoalTemplatesPage: React.FC = () => {
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
           </div>
+        ) : isError ? (
+          <EmptyState
+            bare
+            variant="error"
+            onAction={() => refetch()}
+            isActionLoading={isFetching}
+          />
         ) : templates.length === 0 ? (
-          <div className="py-20 text-center text-slate-500 dark:text-slate-400">
-            {t("goals.templates.empty")}
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <LayoutTemplate className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+            }
+            message={t("goals.templates.empty")}
+            actionLabel={t("goals.templates.newTemplate")}
+            onAction={handleCreate}
+          />
         ) : (
           <table className="w-full">
             <thead>
@@ -187,7 +201,9 @@ export const GoalTemplatesPage: React.FC = () => {
                             title={`${m.name} • target ${m.target_value}${m.unit ? " " + m.unit : ""} • weight ${m.weight}`}
                             className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-300"
                           >
-                            <span className="truncate max-w-[120px]">{m.name}</span>
+                            <span className="truncate max-w-[120px]">
+                              {m.name}
+                            </span>
                             <span className="tabular-nums opacity-75">
                               {m.target_value}
                               {m.unit ? m.unit : ""}

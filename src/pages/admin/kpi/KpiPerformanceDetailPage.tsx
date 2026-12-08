@@ -49,6 +49,7 @@ import type {
   KpiCorrectiveAction,
   CorrectiveActionStatus,
 } from "../../../types/kpi";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const statusColorMap: Record<KPIPerfStatus, string> = {
   draft: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
@@ -538,9 +539,11 @@ function TransitionHistoryViewer({ id }: { id: string }) {
 
   if (actions.length === 0) {
     return (
-      <div className="px-6 py-8 text-center text-sm text-slate-400 dark:text-slate-500">
-        {t("kpi.performance.detail.noHistory")}
-      </div>
+      <EmptyState
+        bare
+        size="sm"
+        message={t("kpi.performance.detail.noHistory")}
+      />
     );
   }
 
@@ -684,9 +687,7 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
           <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
         </div>
       ) : (actions ?? []).length === 0 ? (
-        <div className="px-6 py-8 text-center text-sm text-slate-400 dark:text-slate-500">
-          {t("kpi.correctiveActions.empty")}
-        </div>
+        <EmptyState bare size="sm" message={t("kpi.correctiveActions.empty")} />
       ) : (
         <div className="px-6 py-5 space-y-4">
           {(actions ?? []).map((action) => (
@@ -881,9 +882,11 @@ function EvidencePanel({
           <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
         </div>
       ) : (evidence ?? []).length === 0 ? (
-        <div className="px-6 py-8 text-center text-sm text-slate-400 dark:text-slate-500">
-          {t("kpi.performance.detail.noEvidence")}
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          message={t("kpi.performance.detail.noEvidence")}
+        />
       ) : (
         <div className="px-6 py-5 space-y-3">
           {(evidence ?? []).map((ev) => (

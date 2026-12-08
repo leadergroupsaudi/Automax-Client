@@ -19,6 +19,7 @@ import type {
   WebhookCallbackConfigRequest,
 } from "../../api/integration";
 import { workflowApi } from "../../api/admin";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
@@ -574,16 +575,14 @@ export const WebhookConfigPage: React.FC = () => {
             <span className="w-6 h-6 border-2 border-[hsl(var(--primary))]/30 border-t-[hsl(var(--primary))] rounded-full animate-spin" />
           </div>
         ) : configs.length === 0 ? (
-          <div className="p-12 flex flex-col items-center gap-3 text-center">
-            <AlertCircle className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
-            <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-              No webhook configs
-            </p>
-            <p className="text-xs text-[hsl(var(--muted-foreground))] max-w-sm">
-              Create a config to accept callbacks from remote Automax systems
-              and automatically transition incidents.
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <AlertCircle className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+            }
+            title="No webhook configs"
+            message="Create a config to accept callbacks from remote Automax systems and automatically transition incidents."
+          />
         ) : (
           <table className="w-full">
             <thead>

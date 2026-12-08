@@ -45,6 +45,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Column configuration
 interface ColumnConfig {
@@ -703,31 +704,34 @@ export const RequestsPage: React.FC = () => {
             </p>
           </div>
         ) : requests.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <FileText className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("requests.noRequestsFound")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {hasActiveFilters
+          <EmptyState
+            bare
+            icon={
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl">
+                <FileText className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("requests.noRequestsFound")}
+            message={
+              hasActiveFilters
                 ? t("requests.tryAdjustingFilters")
-                : t("requests.noRequestsYet")}
-            </p>
-            {hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
-                {t("common.clearFilters")}
-              </Button>
-            ) : canCreateRequest ? (
-              <Button
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={() => setCreateModalOpen(true)}
-              >
-                {t("requests.createFirstRequest")}
-              </Button>
-            ) : null}
-          </div>
+                : t("requests.noRequestsYet")
+            }
+            action={
+              hasActiveFilters ? (
+                <Button variant="outline" onClick={clearFilters}>
+                  {t("common.clearFilters")}
+                </Button>
+              ) : canCreateRequest ? (
+                <Button
+                  leftIcon={<Plus className="w-4 h-4" />}
+                  onClick={() => setCreateModalOpen(true)}
+                >
+                  {t("requests.createFirstRequest")}
+                </Button>
+              ) : null
+            }
+          />
         ) : (
           <>
             <div

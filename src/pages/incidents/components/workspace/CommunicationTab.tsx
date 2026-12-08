@@ -20,6 +20,7 @@ import { AppPagination } from "../../../../components/ui/AppPagination";
 import DOMPurify from "dompurify";
 import { incidentApi } from "../../../../api/admin";
 import type { Email } from "../../../../types";
+import { EmptyState } from "@/components/common/EmptyState";
 
 function commDateTime(dateStr?: string): { date: string; time: string } {
   const fallback = { date: "—", time: "" };
@@ -181,15 +182,15 @@ export function CommunicationTab({ incidentId }: { incidentId: string }) {
           {t("incidents.updating")}
         </div>
       ) : communications.length === 0 ? (
-        <div className="text-center py-8">
-          <FileText className="h-8 w-8 text-[hsl(var(--muted-foreground))] mx-auto mb-2" />
-          <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">
-            {t("incidents.noCommunications")}
-          </p>
-          <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-1">
-            {t("incidents.noCommunicationsDesc")}
-          </p>
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          icon={
+            <FileText className="h-8 w-8 text-[hsl(var(--muted-foreground))]" />
+          }
+          title={t("incidents.noCommunications")}
+          message={t("incidents.noCommunicationsDesc")}
+        />
       ) : (
         <div className="space-y-2.5">
           {communications.map((comm) => {

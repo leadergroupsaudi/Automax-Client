@@ -41,6 +41,7 @@ import {
   periodCodeLabel,
   periodWithYear,
 } from "../../types/kpi";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface ViewEntriesModalProps {
   kpiType: string;
@@ -324,14 +325,17 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12">
-                <BarChart3 className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {metricId
+              <EmptyState
+                bare
+                icon={
+                  <BarChart3 className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+                }
+                message={
+                  metricId
                     ? "No entries yet for this metric."
-                    : "No entries yet for this KPI."}
-                </p>
-              </div>
+                    : "No entries yet for this KPI."
+                }
+              />
             )}
           </div>
         </div>

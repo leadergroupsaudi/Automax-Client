@@ -29,6 +29,7 @@ import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
 import type { EscalationPolicy } from "@/types";
 import EscalationLogView from "@/components/escalation/EscalationLogView";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ─── Sub-types ───────────────────────────────────────────────────────────────
 
@@ -183,18 +184,20 @@ const PoliciesTab: React.FC = () => {
 
   if (error && !isLoading) {
     return (
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-12 shadow-sm text-center">
-        <XCircle className="w-10 h-10 text-[hsl(var(--destructive))] mx-auto mb-3" />
-        <p className="text-[hsl(var(--muted-foreground))] mb-4">
-          {(error as any)?.message}
-        </p>
-        <Button
-          onClick={() => refetch()}
-          leftIcon={<RefreshCw className="w-4 h-4" />}
-        >
-          {t("common.tryAgain")}
-        </Button>
-      </div>
+      <EmptyState
+        variant="error"
+        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] shadow-sm"
+        icon={<XCircle className="w-10 h-10 text-[hsl(var(--destructive))]" />}
+        message={(error as any)?.message}
+        action={
+          <Button
+            onClick={() => refetch()}
+            leftIcon={<RefreshCw className="w-4 h-4" />}
+          >
+            {t("common.tryAgain")}
+          </Button>
+        }
+      />
     );
   }
 
@@ -273,15 +276,14 @@ const PoliciesTab: React.FC = () => {
               </p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="p-12 text-center">
-              <ListChecks className="w-10 h-10 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-              <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">
-                {t("escalation.policy.noPolicies")}
-              </h3>
-              <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("escalation.policy.noPoliciesHint")}
-              </p>
-            </div>
+            <EmptyState
+              bare
+              icon={
+                <ListChecks className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+              }
+              title={t("escalation.policy.noPolicies")}
+              message={t("escalation.policy.noPoliciesHint")}
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full">
@@ -451,18 +453,20 @@ const GroupsTab: React.FC = () => {
 
   if (error && !isLoading) {
     return (
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-12 shadow-sm text-center">
-        <XCircle className="w-10 h-10 text-[hsl(var(--destructive))] mx-auto mb-3" />
-        <p className="text-[hsl(var(--muted-foreground))] mb-4">
-          {(error as any)?.message}
-        </p>
-        <Button
-          onClick={() => refetch()}
-          leftIcon={<RefreshCw className="w-4 h-4" />}
-        >
-          {t("common.tryAgain")}
-        </Button>
-      </div>
+      <EmptyState
+        variant="error"
+        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] shadow-sm"
+        icon={<XCircle className="w-10 h-10 text-[hsl(var(--destructive))]" />}
+        message={(error as any)?.message}
+        action={
+          <Button
+            onClick={() => refetch()}
+            leftIcon={<RefreshCw className="w-4 h-4" />}
+          >
+            {t("common.tryAgain")}
+          </Button>
+        }
+      />
     );
   }
 
@@ -528,29 +532,32 @@ const GroupsTab: React.FC = () => {
               </p>
             </div>
           ) : filteredEscalations.length === 0 ? (
-            <div className="p-12 text-center">
-              <ShieldAlert className="w-10 h-10 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-              <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">
-                {t("escalation.noGroups")}
-              </h3>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">
-                {searchTerm
+            <EmptyState
+              bare
+              icon={
+                <ShieldAlert className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+              }
+              title={t("escalation.noGroups")}
+              message={
+                searchTerm
                   ? t("escalation.noMatch")
-                  : t("escalation.noGroupsHint")}
-              </p>
-              {searchTerm ? (
-                <Button variant="outline" onClick={() => setSearchTerm("")}>
-                  {t("common.clearSearch")}
-                </Button>
-              ) : canCreate ? (
-                <Button
-                  leftIcon={<Plus className="w-4 h-4" />}
-                  onClick={() => setShowCreateModal(true)}
-                >
-                  {t("escalation.addNew")}
-                </Button>
-              ) : null}
-            </div>
+                  : t("escalation.noGroupsHint")
+              }
+              action={
+                searchTerm ? (
+                  <Button variant="outline" onClick={() => setSearchTerm("")}>
+                    {t("common.clearSearch")}
+                  </Button>
+                ) : canCreate ? (
+                  <Button
+                    leftIcon={<Plus className="w-4 h-4" />}
+                    onClick={() => setShowCreateModal(true)}
+                  >
+                    {t("escalation.addNew")}
+                  </Button>
+                ) : null
+              }
+            />
           ) : (
             <>
               <div className="overflow-x-auto">

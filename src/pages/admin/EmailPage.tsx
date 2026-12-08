@@ -27,6 +27,7 @@ import { Button } from "@/components/ui";
 import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
+import { EmptyState } from "@/components/common/EmptyState";
 
 type Folder = "inbox" | "sent" | "drafts" | "trash";
 
@@ -612,9 +613,7 @@ export const EmailPage: React.FC = () => {
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
           ) : emails.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
-              <p>{t("email.noEmailsFound")}</p>
-            </div>
+            <EmptyState bare size="sm" message={t("email.noEmailsFound")} />
           ) : (
             <div className="divide-y divide-slate-100 ">
               {emails.map((email: Email) => (

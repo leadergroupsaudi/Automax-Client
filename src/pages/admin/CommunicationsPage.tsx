@@ -37,6 +37,7 @@ import { PERMISSIONS } from "@/constants/permissions";
 import usePermissions from "@/hooks/usePermissions";
 import { COUNTRY_CODES } from "@/constants/template";
 import { AppPagination } from "@/components/ui/AppPagination";
+import { EmptyState } from "@/components/common/EmptyState";
 
 type Category = "inbox" | "sent" | "draft" | "trash";
 type ComposeChannel = "email" | "sms";
@@ -871,14 +872,14 @@ export const CommunicationsPage: React.FC = () => {
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
           ) : filteredNotifications.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
-              <p>
-                {t(
-                  "communications.noNotificationsFound",
-                  "No notifications found",
-                )}
-              </p>
-            </div>
+            <EmptyState
+              bare
+              size="sm"
+              message={t(
+                "communications.noNotificationsFound",
+                "No notifications found",
+              )}
+            />
           ) : (
             <div className="divide-y divide-slate-100 ">
               {filteredNotifications.map((email: Email) => (

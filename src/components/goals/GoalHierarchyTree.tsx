@@ -5,6 +5,7 @@ import { ChevronRight, ChevronDown, GitBranch } from "lucide-react";
 import { GoalStatusBadge } from "./GoalStatusBadge";
 import { GoalProgressBar } from "./GoalProgressBar";
 import type { GoalBrief } from "../../types/goal";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface GoalHierarchyTreeProps {
   children: GoalBrief[];
@@ -70,12 +71,14 @@ export const GoalHierarchyTree: React.FC<GoalHierarchyTreeProps> = ({
 
   if (children.length === 0) {
     return (
-      <div className="text-center py-8">
-        <GitBranch className="w-10 h-10 mx-auto mb-3 text-slate-300 dark:text-slate-600" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {t("goals.components.hierarchyTree.empty")}
-        </p>
-      </div>
+      <EmptyState
+        bare
+        size="sm"
+        icon={
+          <GitBranch className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+        }
+        message={t("goals.components.hierarchyTree.empty")}
+      />
     );
   }
 

@@ -5,7 +5,6 @@ import {
   FileSpreadsheet,
   Plus,
   Loader2,
-  Inbox,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -13,6 +12,7 @@ import { useMetricImportBatches } from "../../hooks/useGoals";
 import { MetricImportModal } from "../../components/goals/MetricImportModal";
 import type { MetricImportBatchFilter } from "../../types/goal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ── Status badge color map ────────────────────────────
 const statusBadgeClasses: Record<string, string> = {
@@ -151,16 +151,15 @@ export const MetricImportBatchesPage: React.FC = () => {
           <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         </div>
       ) : batches.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-          <Inbox className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {statusFilter
+        <EmptyState
+          message={
+            statusFilter
               ? t("goals.metricImport.emptyWithFilter", {
                   status: formatStatusLabel(statusFilter),
                 })
-              : t("goals.metricImport.empty")}
-          </p>
-        </div>
+              : t("goals.metricImport.empty")
+          }
+        />
       ) : (
         <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
           <div className="overflow-x-auto">
@@ -285,9 +284,7 @@ export const MetricImportBatchesPage: React.FC = () => {
 
       {/* ── Import Modal ────────────────────────── */}
       {importModalOpen && (
-        <MetricImportModal
-          onClose={() => setImportModalOpen(false)}
-        />
+        <MetricImportModal onClose={() => setImportModalOpen(false)} />
       )}
     </div>
   );

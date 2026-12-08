@@ -26,6 +26,7 @@ import {
   StatusColors,
 } from "../../constants/errorLog";
 import type { ErrorLog, ErrorLogFilter } from "../../types";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const PAGE_LIMIT = 20;
 
@@ -300,19 +301,18 @@ export const ErrorLogsPage: React.FC = () => {
             {t("errorLogs.loading", "Loading error logs...")}
           </div>
         ) : data?.data?.length === 0 ? (
-          <div className="p-12 text-center">
-            <p className="text-[hsl(var(--foreground))] font-medium mb-1">
-              {t("errorLogs.noneFound", "No errors found")}
-            </p>
-            <p className="text-[hsl(var(--muted-foreground))] text-sm">
-              {hasActiveFilters
+          <EmptyState
+            bare
+            title={t("errorLogs.noneFound", "No errors found")}
+            message={
+              hasActiveFilters
                 ? t("errorLogs.tryAdjusting", "Try adjusting your filters")
                 : t(
                     "errorLogs.willAppearHere",
                     "System errors will appear here",
-                  )}
-            </p>
-          </div>
+                  )
+            }
+          />
         ) : (
           <>
             <div className="overflow-x-auto">

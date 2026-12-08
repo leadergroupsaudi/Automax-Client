@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "../../components/ui";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Category Form Data
 interface CategoryFormData {
@@ -402,12 +403,14 @@ export const LookupsPage: React.FC = () => {
                   <div className="w-8 h-8 border-2 border-[hsl(var(--primary))] border-t-transparent rounded-full animate-spin mx-auto" />
                 </div>
               ) : categories.length === 0 ? (
-                <div className="p-8 text-center">
-                  <Database className="w-10 h-10 text-[hsl(var(--muted-foreground))] mx-auto mb-2" />
-                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                    {t("lookups.noCategories")}
-                  </p>
-                </div>
+                <EmptyState
+                  bare
+                  size="sm"
+                  icon={
+                    <Database className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+                  }
+                  message={t("lookups.noCategories")}
+                />
               ) : (
                 <div className="divide-y divide-[hsl(var(--border))]">
                   {categories.map((category) => (
@@ -559,23 +562,16 @@ export const LookupsPage: React.FC = () => {
                 </p>
               </div>
             ) : selectedCategoryValues.length === 0 ? (
-              <div className="p-12 text-center">
-                <Tag className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-                  {t("lookups.noValues")}
-                </h3>
-                <p className="text-[hsl(var(--muted-foreground))] mb-4">
-                  {t("lookups.noValuesDesc")}
-                </p>
-                {canCreateLookup && (
-                  <Button
-                    onClick={openCreateValueModal}
-                    leftIcon={<Plus className="w-4 h-4" />}
-                  >
-                    {t("lookups.addValue")}
-                  </Button>
-                )}
-              </div>
+              <EmptyState
+                bare
+                icon={
+                  <Tag className="w-12 h-12 text-[hsl(var(--muted-foreground))]" />
+                }
+                title={t("lookups.noValues")}
+                message={t("lookups.noValuesDesc")}
+                actionLabel={t("lookups.addValue")}
+                onAction={canCreateLookup ? openCreateValueModal : undefined}
+              />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">

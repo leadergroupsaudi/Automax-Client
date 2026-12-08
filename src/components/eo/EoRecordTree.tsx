@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2, AlertCircle, FolderTree, ChevronRight } from "lucide-react";
 import type { EoTreeNode } from "../../types/eoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface Props {
   root?: EoTreeNode;
@@ -52,12 +53,14 @@ export const EoRecordTree: React.FC<Props> = ({
 
   if (!root) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-12 text-center">
-        <FolderTree className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {t("eo.tree.empty", "No descendants to show.")}
-        </p>
-      </div>
+      <EmptyState
+        bare
+        className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40"
+        icon={
+          <FolderTree className="w-6 h-6 text-slate-300 dark:text-slate-600" />
+        }
+        message={t("eo.tree.empty", "No descendants to show.")}
+      />
     );
   }
 

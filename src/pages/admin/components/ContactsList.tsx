@@ -11,7 +11,6 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-  User as UserIcon,
   Crown,
   X,
   Filter,
@@ -35,6 +34,7 @@ import { cn } from "@/lib/utils";
 import CallablePhone from "@/components/common/CallablePhone";
 import { useDebounce } from "@/hooks/useDebounce";
 import { isSamePhoneNumber } from "@/utils/validations";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface ContactsListProps {
   variant?: "default" | "call-centre";
@@ -285,22 +285,13 @@ export const ContactsList: React.FC<ContactsListProps> = ({
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-12 shadow-sm">
-        <div className="flex flex-col items-center justify-center">
-          <div className="text-rose-500 mb-4">
-            <UserIcon className="w-12 h-12" />
-          </div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">
-            {t("users.failedToLoad")}
-          </h3>
-          <Button
-            onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
-          >
-            {t("common.tryAgain")}
-          </Button>
-        </div>
-      </div>
+      <EmptyState
+        variant="error"
+        title={t("users.failedToLoad")}
+        actionLabel={t("common.tryAgain")}
+        onAction={() => refetch()}
+        isActionLoading={isFetching}
+      />
     );
   }
 
@@ -689,11 +680,8 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                   ))}
                   {filteredUsers?.length === 0 && (
                     <tr>
-                      <td
-                        colSpan={6}
-                        className="py-12 text-center text-slate-500"
-                      >
-                        {t("users.noUsersFound")}
+                      <td colSpan={6} className="p-0">
+                        <EmptyState bare message={t("users.noUsersFound")} />
                       </td>
                     </tr>
                   )}

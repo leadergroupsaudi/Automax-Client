@@ -22,6 +22,7 @@ import { Button } from "../../components/ui";
 import { incidentApi } from "../../api/admin";
 import type { Incident } from "../../types";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface MyRequestsPageProps {
   type: "assigned" | "created";
@@ -234,26 +235,29 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
             </p>
           </div>
         ) : filteredRequests.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <PageIcon className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("requests.noRequests")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {searchTerm
+          <EmptyState
+            bare
+            icon={
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl">
+                <PageIcon className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("requests.noRequests")}
+            message={
+              searchTerm
                 ? t("requests.noRequestsMatch")
                 : isAssigned
                   ? t("requests.noAssignedRequests")
-                  : t("requests.noCreatedRequests")}
-            </p>
-            {searchTerm && (
-              <Button variant="outline" onClick={() => setSearchTerm("")}>
-                {t("requests.clearSearch")}
-              </Button>
-            )}
-          </div>
+                  : t("requests.noCreatedRequests")
+            }
+            action={
+              searchTerm ? (
+                <Button variant="outline" onClick={() => setSearchTerm("")}>
+                  {t("requests.clearSearch")}
+                </Button>
+              ) : null
+            }
+          />
         ) : (
           <>
             <div className="overflow-x-auto">

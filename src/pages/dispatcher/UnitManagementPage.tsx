@@ -56,6 +56,7 @@ import { cn } from "@/lib/utils";
 import { apiErrorMessage } from "./apiError";
 import { STATUS_LABELS } from "./unitStatus";
 import type { TreeSelectNode } from "../../utils/treeUtils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export type UnitManagementKind = "units" | "unitTypes" | "fireStations";
 
@@ -365,9 +366,10 @@ const TableShell: React.FC<{
                 </tbody>
               </table>
               {total === 0 && (
-                <p className="p-12 text-center text-sm text-[hsl(var(--muted-foreground))]">
-                  {t("unitManagement.noRecords", "No records found")}
-                </p>
+                <EmptyState
+                  bare
+                  message={t("unitManagement.noRecords", "No records found")}
+                />
               )}
             </div>
 

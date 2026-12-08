@@ -1,5 +1,11 @@
 {
   "common": {
+    "emptyState": {
+      "emptyMessage": "There is nothing here yet.",
+      "errorMessage": "Something went wrong while loading this. Please try again.",
+      "retry": "Retry",
+      "create": "Create"
+    },
     "countryCode": "Country code",
     "searchCountry": "Search country...",
     "noCountryFound": "No country found",

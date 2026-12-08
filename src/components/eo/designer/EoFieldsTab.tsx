@@ -51,6 +51,7 @@ import type {
   EoRecordType,
   EoRecordTypeDetail,
 } from "../../../types/eoRecord";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const thClass =
   "px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider";
@@ -442,14 +443,15 @@ export const EoFieldsTab: React.FC<EoFieldsTabProps> = ({
             </p>
           </div>
         ) : own.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-600 px-4 py-8 text-center">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t(
-                "eo.types.field.ownEmpty",
-                "This type declares no fields of its own.",
-              )}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            size="sm"
+            className="rounded-lg border border-dashed border-slate-300 dark:border-slate-600"
+            message={t(
+              "eo.types.field.ownEmpty",
+              "This type declares no fields of its own.",
+            )}
+          />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
             <table className="w-full">
@@ -606,9 +608,12 @@ export const EoFieldsTab: React.FC<EoFieldsTabProps> = ({
             <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
           </div>
         ) : inherited.fields.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-600 px-4 py-8 text-center">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {recordType.parent_type_id
+          <EmptyState
+            bare
+            size="sm"
+            className="rounded-lg border border-dashed border-slate-300 dark:border-slate-600"
+            message={
+              recordType.parent_type_id
                 ? t(
                     "eo.types.field.inheritedEmpty",
                     "The types this one inherits from declare no fields.",
@@ -616,9 +621,9 @@ export const EoFieldsTab: React.FC<EoFieldsTabProps> = ({
                 : t(
                     "eo.types.field.inheritsNothing",
                     "This type inherits from nothing, so it has no inherited fields.",
-                  )}
-            </p>
-          </div>
+                  )
+            }
+          />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/30">
             <table className="w-full">

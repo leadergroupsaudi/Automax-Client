@@ -40,6 +40,7 @@ import {
   dashboardPeriodParams,
 } from "../../../types/kpi";
 import { ModuleLink } from "../../../components/common/ModuleLink";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Matches the color coding already used for the Strategic/Operational/Award
 // stat cards above, so the donut's slices read consistently with the rest
@@ -369,9 +370,7 @@ export const KpiDashboardPage: React.FC = () => {
                 Performance Trend (Published)
               </h3>
               {trendData.length === 0 ? (
-                <p className="text-sm text-slate-500 text-center py-8">
-                  No trend data
-                </p>
+                <EmptyState bare size="sm" message="No trend data" />
               ) : (
                 <ResponsiveContainer width="100%" height={260}>
                   <LineChart
@@ -416,9 +415,7 @@ export const KpiDashboardPage: React.FC = () => {
                 Active KPIs by Type
               </h3>
               {activeByTypeData.length === 0 ? (
-                <p className="text-sm text-slate-500 text-center py-8">
-                  No data
-                </p>
+                <EmptyState bare size="sm" message="No data" />
               ) : (
                 <div className="flex items-center justify-center">
                   <ResponsiveContainer width="100%" height={260}>
@@ -463,9 +460,7 @@ export const KpiDashboardPage: React.FC = () => {
                 </Link>
               </div>
               {!dashboard?.benchmark_summaries?.length ? (
-                <p className="text-sm text-slate-500 text-center py-8">
-                  No benchmark data
-                </p>
+                <EmptyState bare size="sm" message="No benchmark data" />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -541,9 +536,7 @@ export const KpiDashboardPage: React.FC = () => {
                 </ModuleLink>
               </div>
               {!dashboard?.segmentation_summaries?.length ? (
-                <p className="text-sm text-slate-500 text-center py-8">
-                  No segmentation data
-                </p>
+                <EmptyState bare size="sm" message="No segmentation data" />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -602,9 +595,7 @@ export const KpiDashboardPage: React.FC = () => {
                 Top Performers
               </h3>
               {!dashboard?.top_performers?.length ? (
-                <p className="text-sm text-slate-500 text-center py-8">
-                  No data
-                </p>
+                <EmptyState bare size="sm" message="No data" />
               ) : (
                 <div className="space-y-3">
                   {dashboard.top_performers.map((p, i) => (
@@ -635,9 +626,7 @@ export const KpiDashboardPage: React.FC = () => {
                 Needs Improvement
               </h3>
               {!dashboard?.low_performers?.length ? (
-                <p className="text-sm text-slate-500 text-center py-8">
-                  No data
-                </p>
+                <EmptyState bare size="sm" message="No data" />
               ) : (
                 <div className="space-y-3">
                   {dashboard.low_performers.map((p, i) => (
@@ -678,9 +667,7 @@ export const KpiDashboardPage: React.FC = () => {
               </Link>
             </div>
             {!dashboard?.recent_kpi_cards?.length ? (
-              <p className="text-sm text-slate-500 text-center py-8">
-                No KPI cards defined
-              </p>
+              <EmptyState bare size="sm" message="No KPI cards defined" />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">

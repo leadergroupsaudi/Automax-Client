@@ -78,6 +78,7 @@ import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
 import { useDocumentSearch } from "../../hooks/useDocuments";
 import type { DmsFile } from "../../types/document";
 import { ModuleLink } from "../../components/common/ModuleLink";
+import { EmptyState } from "@/components/common/EmptyState";
 
 type TabType =
   | "overview"
@@ -990,21 +991,25 @@ export const GoalDetailPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <BarChart3 className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("goals.detail.metrics.empty")}
-              </p>
-              {canEdit && (
-                <button
-                  onClick={() => setShowAddMetric(true)}
-                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  {t("goals.detail.metrics.addFirst")}
-                </button>
-              )}
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <BarChart3 className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message={t("goals.detail.metrics.empty")}
+              action={
+                canEdit && (
+                  <button
+                    onClick={() => setShowAddMetric(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {t("goals.detail.metrics.addFirst")}
+                  </button>
+                )
+              }
+            />
           )}
 
           {/* Metric Value Update Modal */}
@@ -1142,25 +1147,31 @@ export const GoalDetailPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <FileText className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {evidenceSearch || evidenceTypeFilter || evidenceStatusFilter
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <FileText className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message={
+                evidenceSearch || evidenceTypeFilter || evidenceStatusFilter
                   ? t("goals.detail.evidence.noneMatching")
-                  : t("goals.detail.evidence.empty")}
-              </p>
-              {!evidenceSearch &&
+                  : t("goals.detail.evidence.empty")
+              }
+              action={
+                !evidenceSearch &&
                 !evidenceTypeFilter &&
                 !evidenceStatusFilter && (
                   <button
                     onClick={() => setShowEvidenceUpload(true)}
-                    className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
                   >
                     <Upload className="w-4 h-4" />
                     {t("goals.detail.evidence.uploadFirst")}
                   </button>
-                )}
-            </div>
+                )
+              }
+            />
           )}
 
           {/* Evidence Upload Modal */}
@@ -1257,12 +1268,14 @@ export const GoalDetailPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <ClipboardCheck className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("goals.detail.checkIns.empty")}
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <ClipboardCheck className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message={t("goals.detail.checkIns.empty")}
+            />
           )}
         </div>
       )}
@@ -1419,12 +1432,14 @@ export const GoalDetailPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("goals.detail.comments.empty")}
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <MessageSquare className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message={t("goals.detail.comments.empty")}
+            />
           )}
         </div>
       )}
@@ -1535,12 +1550,14 @@ export const GoalDetailPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <History className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("goals.detail.activity.empty")}
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <History className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message={t("goals.detail.activity.empty")}
+            />
           )}
         </div>
       )}

@@ -38,6 +38,7 @@ import { IncidentListCard } from "./components/IncidentListCard";
 import { IncidentsPagination } from "./components/IncidentsPagination";
 import { IncidentDetailsWorkspace } from "./components/IncidentDetailsWorkspace";
 import { FilterDrawer } from "./components/FilterDrawer";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const PAGE_LIMIT = 10;
 
@@ -724,35 +725,37 @@ export function IncidentsListPage({
                 </p>
               </div>
             ) : isError ? (
-              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[hsl(var(--border))] py-14 text-center">
-                <TriangleAlert className="h-6 w-6 text-rose-700 dark:text-rose-400" />
-                <p className="mt-2 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                  {t("incidents.failedToLoad", "Failed to load")}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-3"
-                  onClick={() => refetch()}
-                >
-                  {t("common.tryAgain", "Try again")}
-                </Button>
-              </div>
+              <EmptyState
+                bare
+                size="sm"
+                variant="error"
+                className="rounded-lg border border-dashed border-[hsl(var(--border))]"
+                icon={
+                  <TriangleAlert className="h-6 w-6 text-rose-700 dark:text-rose-400" />
+                }
+                message={t("incidents.failedToLoad", "Failed to load")}
+                action={
+                  <Button variant="outline" size="sm" onClick={() => refetch()}>
+                    {t("common.tryAgain", "Try again")}
+                  </Button>
+                }
+              />
             ) : isShortSearch ? (
               <div className="rounded-lg border border-dashed border-[hsl(var(--border))] p-6 text-center text-xs text-[hsl(var(--muted-foreground))]">
                 {t("search.minCharsTitle")} {t("search.minCharsDesc")}
               </div>
             ) : incidents.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[hsl(var(--border))] py-14 text-center">
-                <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                  {t("incidents.noIncidents", "No incidents")}
-                </p>
-                <p className="mt-1 text-[11px] text-[hsl(var(--muted-foreground))]">
-                  {search || filterActive
+              <EmptyState
+                bare
+                size="sm"
+                className="rounded-lg border border-dashed border-[hsl(var(--border))]"
+                title={t("incidents.noIncidents", "No incidents")}
+                message={
+                  search || filterActive
                     ? t("incidents.tryDifferentSearch")
-                    : t("incidents.noIncidentsDesc", "Nothing here yet.")}
-                </p>
-              </div>
+                    : t("incidents.noIncidentsDesc", "Nothing here yet.")
+                }
+              />
             ) : (
               incidents.map((incident) => (
                 <IncidentListCard

@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "../../components/ui";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface CategoryFormData {
   name: string;
@@ -473,28 +474,29 @@ export const CategoriesPage: React.FC = () => {
             </p>
           </div>
         ) : rootCount === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-              <FolderTree className="w-8 h-8 text-white" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("categories.noCategoriesYet", "No categories yet")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {t(
-                "categories.createFirstCategory",
-                "Create your first category to start organizing goals.",
-              )}
-            </p>
-            {canCreate && (
-              <Button
-                onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
-              >
-                {t("categories.createCategory", "Create Category")}
-              </Button>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+                <FolderTree className="w-8 h-8 text-white" />
+              </div>
+            }
+            title={t("categories.noCategoriesYet", "No categories yet")}
+            message={t(
+              "categories.createFirstCategory",
+              "Create your first category to start organizing goals.",
             )}
-          </div>
+            action={
+              canCreate && (
+                <Button
+                  onClick={() => openCreateModal()}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  {t("categories.createCategory", "Create Category")}
+                </Button>
+              )
+            }
+          />
         ) : (
           <div className="divide-y divide-[hsl(var(--border))]">
             {filteredTree.map((cat) => (

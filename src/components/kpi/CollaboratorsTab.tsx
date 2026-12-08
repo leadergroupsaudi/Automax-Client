@@ -37,6 +37,7 @@ import type {
   KpiCollaboratorAssignment,
   KpiCollaboratorAssignmentRequest,
 } from "../../types/kpi";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const formatDate = (d: string) => {
   if (!d) return "";
@@ -485,12 +486,12 @@ export const CollaboratorsTab: React.FC<Props> = ({
           Loading...
         </div>
       ) : assignments.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-          <Users className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            No collaborator assignments yet.
-          </p>
-        </div>
+        <EmptyState
+          icon={
+            <Users className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+          }
+          message="No collaborator assignments yet."
+        />
       ) : (
         <div className="space-y-3">
           {assignments.map((a) => {

@@ -8,6 +8,7 @@ import type {
 } from "../../types/eoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EO_TRACKER_STATUS_I18N } from "../../lib/eoTrackerFilters";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const STATUS_STYLES: Record<EoTrackerStatus, string> = {
   not_started:
@@ -82,12 +83,16 @@ export const EoExecutionTracker: React.FC<Props> = ({
 
   if (!rows.length) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-16 text-center">
-        <FileText className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {emptyMessage || t("eo.tracker.empty", "No commitments to show yet.")}
-        </p>
-      </div>
+      <EmptyState
+        bare
+        className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40"
+        icon={
+          <FileText className="w-6 h-6 text-slate-300 dark:text-slate-600" />
+        }
+        message={
+          emptyMessage || t("eo.tracker.empty", "No commitments to show yet.")
+        }
+      />
     );
   }
 

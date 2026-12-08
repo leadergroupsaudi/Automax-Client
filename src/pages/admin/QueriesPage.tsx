@@ -43,6 +43,7 @@ import { CreateQueryModal } from "@/components/queries/CreateQueryModal";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Column configuration
 
@@ -744,32 +745,35 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
             </p>
           </div>
         ) : queries.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <HelpCircle className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("queries.noQueriesFound")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {hasActiveFilters
+          <EmptyState
+            bare
+            icon={
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl">
+                <HelpCircle className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("queries.noQueriesFound")}
+            message={
+              hasActiveFilters
                 ? t("queries.tryAdjustingFilters")
-                : t("queries.noQueriesYet")}
-            </p>
-            {hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
-                {t("common.clearFilters")}
-              </Button>
-            ) : canCreateQuery ? (
-              <Button
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={() => setShowCreateModal(true)}
-                className="bg-linear-to-r from-primary/90 to-accent/90 hover:from-primary hover:to-accent"
-              >
-                {t("queries.createFirstQuery")}
-              </Button>
-            ) : null}
-          </div>
+                : t("queries.noQueriesYet")
+            }
+            action={
+              hasActiveFilters ? (
+                <Button variant="outline" onClick={clearFilters}>
+                  {t("common.clearFilters")}
+                </Button>
+              ) : canCreateQuery ? (
+                <Button
+                  leftIcon={<Plus className="w-4 h-4" />}
+                  onClick={() => setShowCreateModal(true)}
+                  className="bg-linear-to-r from-primary/90 to-accent/90 hover:from-primary hover:to-accent"
+                >
+                  {t("queries.createFirstQuery")}
+                </Button>
+              ) : null
+            }
+          />
         ) : (
           <>
             <div

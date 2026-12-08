@@ -29,6 +29,7 @@ import type {
 } from "../../types/goal";
 import { useAuthStore } from "../../stores/authStore";
 import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -48,7 +49,10 @@ const formatDateTime = (dateStr: string) =>
     minute: "2-digit",
   });
 
-const STATUS_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+const STATUS_COLORS: Record<
+  string,
+  { bg: string; text: string; border: string }
+> = {
   Draft: {
     bg: "bg-slate-100 dark:bg-slate-700/50",
     text: "text-slate-700 dark:text-slate-300",
@@ -273,93 +277,93 @@ const DeleteDialog: React.FC<{
 const ItemsTable: React.FC<{ items: MetricImportItem[] }> = ({ items }) => {
   const { t } = useTranslation();
   return (
-  <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
-    <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-700/60">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-        {t("goals.metricImport.detail.importItems")}
-      </h2>
-    </div>
-    <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/50">
-            <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.goalTitle")}
-            </th>
-            <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.metricName")}
-            </th>
-            <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.type")}
-            </th>
-            <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.unit")}
-            </th>
-            <th className="ltr:text-right rtl:text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.oldValue")}
-            </th>
-            <th className="ltr:text-right rtl:text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.newValue")}
-            </th>
-            <th className="text-center px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {t("goals.metricImport.detail.itemsTable.applied")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr
-              key={item.id}
-              className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
-            >
-              <td className="px-4 py-3">
-                <Link
-                  to={`/goals/${item.goal_id}`}
-                  className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:underline"
-                >
-                  {item.goal_title}
-                </Link>
-              </td>
-              <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
-                {item.metric_name}
-              </td>
-              <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
-                {item.metric_type}
-              </td>
-              <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
-                {item.unit || "\u2014"}
-              </td>
-              <td className="px-4 py-3 text-sm ltr:text-right rtl:text-left text-slate-700 dark:text-slate-300 tabular-nums">
-                {item.old_value}
-              </td>
-              <td className="px-4 py-3 text-sm ltr:text-right rtl:text-left text-slate-700 dark:text-slate-300 tabular-nums">
-                {item.new_value}
-              </td>
-              <td className="px-4 py-3 text-center">
-                {item.applied ? (
-                  <CheckCircle2 className="w-5 h-5 text-green-500 mx-auto" />
-                ) : (
-                  <span className="text-slate-300 dark:text-slate-600 text-lg">
-                    &mdash;
-                  </span>
-                )}
-              </td>
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
+      <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-700/60">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          {t("goals.metricImport.detail.importItems")}
+        </h2>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/50">
+              <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.goalTitle")}
+              </th>
+              <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.metricName")}
+              </th>
+              <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.type")}
+              </th>
+              <th className="ltr:text-left rtl:text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.unit")}
+              </th>
+              <th className="ltr:text-right rtl:text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.oldValue")}
+              </th>
+              <th className="ltr:text-right rtl:text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.newValue")}
+              </th>
+              <th className="text-center px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t("goals.metricImport.detail.itemsTable.applied")}
+              </th>
             </tr>
-          ))}
-          {items.length === 0 && (
-            <tr>
-              <td
-                colSpan={7}
-                className="px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400"
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr
+                key={item.id}
+                className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
               >
-                {t("goals.metricImport.detail.noItems")}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+                <td className="px-4 py-3">
+                  <Link
+                    to={`/goals/${item.goal_id}`}
+                    className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:underline"
+                  >
+                    {item.goal_title}
+                  </Link>
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                  {item.metric_name}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+                  {item.metric_type}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+                  {item.unit || "\u2014"}
+                </td>
+                <td className="px-4 py-3 text-sm ltr:text-right rtl:text-left text-slate-700 dark:text-slate-300 tabular-nums">
+                  {item.old_value}
+                </td>
+                <td className="px-4 py-3 text-sm ltr:text-right rtl:text-left text-slate-700 dark:text-slate-300 tabular-nums">
+                  {item.new_value}
+                </td>
+                <td className="px-4 py-3 text-center">
+                  {item.applied ? (
+                    <CheckCircle2 className="w-5 h-5 text-green-500 mx-auto" />
+                  ) : (
+                    <span className="text-slate-300 dark:text-slate-600 text-lg">
+                      &mdash;
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {items.length === 0 && (
+              <tr>
+                <td colSpan={7} className="p-0">
+                  <EmptyState
+                    bare
+                    message={t("goals.metricImport.detail.noItems")}
+                  />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
   );
 };
 
@@ -370,70 +374,72 @@ const TransitionTimeline: React.FC<{
 }> = ({ history }) => {
   const { t } = useTranslation();
   return (
-  <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
-    <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-700/60">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-        {t("goals.metricImport.detail.transitionHistory")}
-      </h2>
-    </div>
-    {history.length === 0 ? (
-      <div className="px-5 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-        {t("goals.metricImport.detail.noTransitions")}
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
+      <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-700/60">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          {t("goals.metricImport.detail.transitionHistory")}
+        </h2>
       </div>
-    ) : (
-      <div className="divide-y divide-slate-100 dark:divide-slate-700/40">
-        {history.map((entry) => (
-          <div key={entry.id} className="px-5 py-4 space-y-2">
-            <div className="flex items-center gap-3 flex-wrap">
-              <StateBadgeFromColor
-                name={entry.from_state_name}
-                color={entry.from_state_color}
-              />
-              <ArrowRight className="w-4 h-4 text-slate-400 flex-shrink-0 rtl:-rotate-180" />
-              <StateBadgeFromColor
-                name={entry.to_state_name}
-                color={entry.to_state_color}
-              />
-              <span className="text-xs text-slate-400 dark:text-slate-500 mx-1">
-                &middot;
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {entry.transition_name}
-              </span>
-            </div>
-            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1">
-                <User className="w-3.5 h-3.5" />
-                {entry.is_system_action ? (
-                  <em className="text-slate-400 dark:text-slate-500">
-                    {t("goals.metricImport.system")}
-                  </em>
-                ) : (
-                  getUserName(
-                    entry.performed_by,
-                    t("goals.metricImport.system"),
-                    t("goals.metricImport.unknown"),
-                  )
-                )}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                <span className="tabular-nums">
-                  {formatDateTime(entry.transitioned_at)}
+      {history.length === 0 ? (
+        <EmptyState
+          bare
+          size="sm"
+          message={t("goals.metricImport.detail.noTransitions")}
+        />
+      ) : (
+        <div className="divide-y divide-slate-100 dark:divide-slate-700/40">
+          {history.map((entry) => (
+            <div key={entry.id} className="px-5 py-4 space-y-2">
+              <div className="flex items-center gap-3 flex-wrap">
+                <StateBadgeFromColor
+                  name={entry.from_state_name}
+                  color={entry.from_state_color}
+                />
+                <ArrowRight className="w-4 h-4 text-slate-400 flex-shrink-0 rtl:-rotate-180" />
+                <StateBadgeFromColor
+                  name={entry.to_state_name}
+                  color={entry.to_state_color}
+                />
+                <span className="text-xs text-slate-400 dark:text-slate-500 mx-1">
+                  &middot;
                 </span>
-              </span>
-            </div>
-            {entry.comment && (
-              <div className="flex items-start gap-1.5 text-sm text-slate-600 dark:text-slate-400">
-                <MessageSquare className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-400" />
-                <span>{entry.comment}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {entry.transition_name}
+                </span>
               </div>
-            )}
-          </div>
-        ))}
-      </div>
-    )}
-  </div>
+              <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1">
+                  <User className="w-3.5 h-3.5" />
+                  {entry.is_system_action ? (
+                    <em className="text-slate-400 dark:text-slate-500">
+                      {t("goals.metricImport.system")}
+                    </em>
+                  ) : (
+                    getUserName(
+                      entry.performed_by,
+                      t("goals.metricImport.system"),
+                      t("goals.metricImport.unknown"),
+                    )
+                  )}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span className="tabular-nums">
+                    {formatDateTime(entry.transitioned_at)}
+                  </span>
+                </span>
+              </div>
+              {entry.comment && (
+                <div className="flex items-start gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+                  <MessageSquare className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-400" />
+                  <span>{entry.comment}</span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -520,12 +526,12 @@ export const MetricImportBatchDetailPage: React.FC = () => {
           <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
           {t("goals.metricImport.detail.backToBatches")}
         </Link>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-          <XCircle className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("goals.metricImport.detail.notFound")}
-          </p>
-        </div>
+        <EmptyState
+          icon={
+            <XCircle className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+          }
+          message={t("goals.metricImport.detail.notFound")}
+        />
       </div>
     );
   }

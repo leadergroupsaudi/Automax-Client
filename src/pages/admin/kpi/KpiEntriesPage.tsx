@@ -48,6 +48,7 @@ import {
   periodCodeLabel,
   periodWithYear,
 } from "../../../types/kpi";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const entryStatusColor: Record<string, string> = {
   draft: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
@@ -151,11 +152,7 @@ function EntryTransitionHistory({ entryId }: { entryId: string }) {
   }
 
   if (actions.length === 0) {
-    return (
-      <div className="py-8 text-center text-sm text-slate-400 dark:text-slate-500">
-        No transition history yet.
-      </div>
-    );
+    return <EmptyState bare size="sm" message="No transition history yet." />;
   }
 
   return (

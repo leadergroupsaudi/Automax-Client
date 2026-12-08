@@ -25,6 +25,7 @@ import {
 } from "../../hooks/useLicense";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const LICENSE_TYPE_COLORS: Record<string, string> = {
   trial: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
@@ -320,15 +321,13 @@ export const LicensePage: React.FC = () => {
 
       {/* No License State */}
       {!hasLicense && !canManage && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-8 text-center">
-          <Lock className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-          <p className="text-slate-600 dark:text-slate-300 text-lg font-medium">
-            {t("license.noActiveLicense")}
-          </p>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-            {t("license.contactYourAdministratorToActivateALicense")}
-          </p>
-        </div>
+        <EmptyState
+          bare
+          className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+          icon={<Lock className="w-12 h-12 text-slate-400" />}
+          title={t("license.noActiveLicense")}
+          message={t("license.contactYourAdministratorToActivateALicense")}
+        />
       )}
 
       {/* License Status */}

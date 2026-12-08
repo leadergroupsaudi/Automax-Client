@@ -5,6 +5,7 @@ import { Key, Filter, Search, Info } from "lucide-react";
 import { permissionApi } from "../../api/admin";
 import type { Permission } from "../../types";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const actionColors: Record<string, string> = {
   create: "from-[hsl(var(--success))] to-teal-500",
@@ -169,19 +170,21 @@ export const PermissionsPage: React.FC = () => {
           </p>
         </div>
       ) : Object.keys(filteredGroupedPermissions).length === 0 ? (
-        <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-12 text-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-            <Key className="w-8 h-8 text-white" />
-          </div>
-          <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-            {t("permissions.noPermissionsFound")}
-          </h3>
-          <p className="text-[hsl(var(--muted-foreground))]">
-            {searchQuery
+        <EmptyState
+          bare
+          className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))]"
+          icon={
+            <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+              <Key className="w-8 h-8 text-white" />
+            </div>
+          }
+          title={t("permissions.noPermissionsFound")}
+          message={
+            searchQuery
               ? t("permissions.adjustSearchQuery")
-              : t("permissions.noPermissionsAvailable")}
-          </p>
-        </div>
+              : t("permissions.noPermissionsAvailable")
+          }
+        />
       ) : (
         <div className="space-y-5">
           {Object.entries(filteredGroupedPermissions).map(([module, perms]) => {

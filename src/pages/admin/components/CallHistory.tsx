@@ -22,6 +22,7 @@ import CallablePhone from "../../../components/common/CallablePhone";
 import Select from "@/components/ui/SelectInput";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface CallHistoryProps {
   userId?: any;
@@ -279,25 +280,24 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
             <p className="text-slate-500">{t("users.loadingCallHistory")}</p>
           </div>
         ) : isPermissionError ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShieldAlert className="w-8 h-8 text-red-500" />
-            </div>
-            <h3 className="text-lg font-semibold  mb-2">
-              {t("users.accessDenied")}
-            </h3>
-            <p className="text-slate-500">
-              {t("users.youDonTHavePermissionToView")}
-            </p>
-            <p className="text-sm text-slate-400 mt-2">
-              {t("users.contactYourAdministratorForAccess")}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center">
+                <ShieldAlert className="w-8 h-8 text-red-500" />
+              </div>
+            }
+            title={t("users.accessDenied")}
+            message={`${t("users.youDonTHavePermissionToView")} ${t("users.contactYourAdministratorForAccess")}`}
+          />
         ) : calls.length === 0 ? (
-          <div className="p-12 text-center">
-            <Phone className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500">{t("users.noCallHistoryYet")}</p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <Phone className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+            }
+            message={t("users.noCallHistoryYet")}
+          />
         ) : (
           <>
             <div className="divide-y divide-slate-100">

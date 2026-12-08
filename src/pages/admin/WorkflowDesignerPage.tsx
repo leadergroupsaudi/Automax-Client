@@ -76,6 +76,7 @@ import {
   validateName,
   validateCode,
 } from "@/utils/validations";
+import { EmptyState } from "@/components/common/EmptyState";
 
 type TabType = "visual" | "states" | "transitions" | "matching" | "fields";
 
@@ -1984,21 +1985,23 @@ export const WorkflowDesignerPage: React.FC = () => {
 
   if (!workflow) {
     return (
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-12 text-center">
-        <AlertTriangle className="w-12 h-12 text-[hsl(var(--destructive))] mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-          {t("errors.notFound")}
-        </h3>
-        <p className="text-[hsl(var(--muted-foreground))] mb-6">
-          {t("workflows.noWorkflowsDesc")}
-        </p>
-        <Button
-          onClick={() => navigate("/workflows")}
-          leftIcon={<ArrowLeft className="w-4 h-4" />}
-        >
-          {t("workflows.allWorkflows")}
-        </Button>
-      </div>
+      <EmptyState
+        variant="error"
+        className="bg-[hsl(var(--card))] border-[hsl(var(--border))]"
+        icon={
+          <AlertTriangle className="w-12 h-12 text-[hsl(var(--destructive))]" />
+        }
+        title={t("errors.notFound")}
+        message={t("workflows.noWorkflowsDesc")}
+        action={
+          <Button
+            onClick={() => navigate("/workflows")}
+            leftIcon={<ArrowLeft className="w-4 h-4" />}
+          >
+            {t("workflows.allWorkflows")}
+          </Button>
+        }
+      />
     );
   }
 
@@ -2135,21 +2138,16 @@ export const WorkflowDesignerPage: React.FC = () => {
               </div>
 
               {states.length === 0 ? (
-                <div className="text-center py-12">
-                  <Circle className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-                    {t("workflows.noStates")}
-                  </h3>
-                  <p className="text-[hsl(var(--muted-foreground))] mb-4">
-                    {t("workflows.noStatesDesc")}
-                  </p>
-                  <Button
-                    onClick={openCreateStateModal}
-                    leftIcon={<Plus className="w-4 h-4" />}
-                  >
-                    {t("workflows.addState")}
-                  </Button>
-                </div>
+                <EmptyState
+                  bare
+                  icon={
+                    <Circle className="w-12 h-12 text-[hsl(var(--muted-foreground))]" />
+                  }
+                  title={t("workflows.noStates")}
+                  message={t("workflows.noStatesDesc")}
+                  actionLabel={t("workflows.addState")}
+                  onAction={openCreateStateModal}
+                />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -2352,15 +2350,14 @@ export const WorkflowDesignerPage: React.FC = () => {
               )}
 
               {transitions.length === 0 ? (
-                <div className="text-center py-12">
-                  <ArrowRight className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-                    {t("workflows.noTransitions")}
-                  </h3>
-                  <p className="text-[hsl(var(--muted-foreground))] mb-4">
-                    {t("workflows.noTransitionsDesc")}
-                  </p>
-                </div>
+                <EmptyState
+                  bare
+                  icon={
+                    <ArrowRight className="w-12 h-12 text-[hsl(var(--muted-foreground))]" />
+                  }
+                  title={t("workflows.noTransitions")}
+                  message={t("workflows.noTransitionsDesc")}
+                />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -5244,9 +5241,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                   </div>
                   <div className="space-y-3">
                     {requirements.length === 0 ? (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
-                        {t("common.noRequirementsConfigured")}
-                      </p>
+                      <EmptyState
+                        bare
+                        size="sm"
+                        icon={null}
+                        className="py-4"
+                        message={t("common.noRequirementsConfigured")}
+                      />
                     ) : (
                       requirements.map((req, index) => (
                         <div
@@ -5398,9 +5399,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                   </div>
                   <div className="space-y-3">
                     {fieldChanges.length === 0 ? (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
-                        {t("common.noFieldChangesConfigured")}
-                      </p>
+                      <EmptyState
+                        bare
+                        size="sm"
+                        icon={null}
+                        className="py-4"
+                        message={t("common.noFieldChangesConfigured")}
+                      />
                     ) : (
                       fieldChanges.map((fc, index) => (
                         <div
@@ -5596,9 +5601,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                   </div>
                   <div className="space-y-3">
                     {actions.length === 0 ? (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
-                        {t("common.noActionsConfigured")}
-                      </p>
+                      <EmptyState
+                        bare
+                        size="sm"
+                        icon={null}
+                        className="py-4"
+                        message={t("common.noActionsConfigured")}
+                      />
                     ) : (
                       actions.map((action, index) => {
                         // Parse email config if action type is email

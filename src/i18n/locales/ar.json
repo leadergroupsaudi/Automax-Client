@@ -1,5 +1,11 @@
 {
   "common": {
+    "emptyState": {
+      "emptyMessage": "لا يوجد شيء هنا حتى الآن.",
+      "errorMessage": "حدث خطأ أثناء التحميل. يرجى المحاولة مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "create": "إنشاء"
+    },
     "countryCode": "رمز الدولة",
     "searchCountry": "ابحث عن دولة...",
     "noCountryFound": "لم يتم العثور على دولة",

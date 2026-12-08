@@ -57,6 +57,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export const RequestDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -721,9 +722,11 @@ export const RequestDetailPage: React.FC = () => {
               {activeTab === "activity" && (
                 <div className="space-y-4">
                   {history.length === 0 ? (
-                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                      {t("requests.noActivity")}
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message={t("requests.noActivity")}
+                    />
                   ) : (
                     <div className="relative">
                       <div className="absolute left-4 top-0 bottom-0 w-px bg-[hsl(var(--border))]" />
@@ -841,9 +844,11 @@ export const RequestDetailPage: React.FC = () => {
                   {/* Comments List */}
                   <div className="space-y-4 mt-6">
                     {comments.length === 0 ? (
-                      <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                        {t("requests.noComments")}
-                      </p>
+                      <EmptyState
+                        bare
+                        size="sm"
+                        message={t("requests.noComments")}
+                      />
                     ) : (
                       comments.map((comment) => (
                         <div key={comment.id} className="flex gap-3">
@@ -896,9 +901,11 @@ export const RequestDetailPage: React.FC = () => {
               {activeTab === "attachments" && (
                 <div className="space-y-4">
                   {attachments.length === 0 ? (
-                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                      {t("requests.noAttachments")}
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message={t("requests.noAttachments")}
+                    />
                   ) : (
                     <>
                       {/* Audio Attachments */}

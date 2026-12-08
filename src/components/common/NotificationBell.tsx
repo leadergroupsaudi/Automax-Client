@@ -5,6 +5,7 @@ import { Bell, CheckCheck } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { emailApi, incidentApi } from "../../api/admin";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export const NotificationBell: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -131,12 +132,14 @@ export const NotificationBell: React.FC = () => {
           {/* List */}
           <div className="max-h-96 overflow-y-auto divide-y divide-slate-50">
             {notifications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
-                <Bell className="w-8 h-8 text-slate-300 mb-2" />
-                <p className="text-sm text-slate-500">
-                  {t("common.noNotifications")}
-                </p>
-              </div>
+              <EmptyState
+                bare
+                size="sm"
+                icon={
+                  <Bell className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                }
+                message={t("common.noNotifications")}
+              />
             ) : (
               notifications.map((notif) => (
                 <div

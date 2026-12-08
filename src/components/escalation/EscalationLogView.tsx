@@ -21,6 +21,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import usePermissions from "@/hooks/usePermissions";
 import { cn } from "@/lib/utils";
 import type { EscalationLogFilter } from "@/types";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const PAGE_LIMIT = 10;
 
@@ -433,15 +434,14 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
             </Button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="p-12 text-center">
-            <AlertTriangle className="w-10 h-10 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-            <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">
-              {t("escalation.breachLog.noRecords")}
-            </h3>
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              {t("escalation.breachLog.noRecordsHint")}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <AlertTriangle className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+            }
+            title={t("escalation.breachLog.noRecords")}
+            message={t("escalation.breachLog.noRecordsHint")}
+          />
         ) : (
           <>
             <div>

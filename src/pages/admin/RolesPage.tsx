@@ -33,6 +33,7 @@ import {
   validateRoleName,
   validateRequired,
 } from "@/utils/validations";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const normalizeImportHeader = (header: string | undefined) => {
   if (!header) return "";
@@ -801,25 +802,21 @@ export const RolesPage: React.FC = () => {
 
       {/* Empty state */}
       {!isLoading && filteredRoles.length === 0 && (
-        <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-12 text-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-            <Shield className="w-8 h-8 text-white" />
-          </div>
-          <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-            {t("roles.noRolesYet")}
-          </h3>
-          <p className="text-[hsl(var(--muted-foreground))] mb-6">
-            {t("roles.createFirstRole")}
-          </p>
-          {canCreateRole && (
-            <Button
-              onClick={() => navigate("/admin/roles/new")}
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              {t("roles.createRole")}
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          bare
+          className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))]"
+          icon={
+            <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+              <Shield className="w-8 h-8 text-white" />
+            </div>
+          }
+          title={t("roles.noRolesYet")}
+          message={t("roles.createFirstRole")}
+          actionLabel={t("roles.createRole")}
+          onAction={
+            canCreateRole ? () => navigate("/admin/roles/new") : undefined
+          }
+        />
       )}
 
       {/* Delete Confirmation Modal */}

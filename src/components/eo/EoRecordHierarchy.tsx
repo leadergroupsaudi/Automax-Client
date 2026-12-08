@@ -14,6 +14,7 @@ import { EoStateBadge } from "./EoStateBadge";
 import { GoalProgressBar } from "../goals/GoalProgressBar";
 import type { EoWorkflowState } from "../../types/eoRecord";
 import type { EoTreeNode } from "../../types/eoTracker";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface EoRecordHierarchyProps {
   recordId: string;
@@ -235,12 +236,16 @@ export const EoRecordHierarchy: React.FC<EoRecordHierarchyProps> = ({
       </div>
 
       {tree.root.children.length === 0 && (
-        <p className="text-sm text-slate-600 dark:text-slate-300 py-4 text-center">
-          {t(
+        <EmptyState
+          bare
+          size="sm"
+          icon={null}
+          className="py-4"
+          message={t(
             "eo.detail.hierarchy.empty",
             "Nothing has been created under this record yet.",
           )}
-        </p>
+        />
       )}
     </div>
   );

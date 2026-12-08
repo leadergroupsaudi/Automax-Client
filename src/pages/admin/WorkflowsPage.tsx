@@ -34,6 +34,7 @@ import {
 } from "@/utils/validations";
 import { WorkflowFilters } from "@/components/workflow";
 import WorkflowCard from "@/components/workflow/WorkflowCard";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface WorkflowFormData {
   name: string;
@@ -477,25 +478,27 @@ export const WorkflowsPage: React.FC = () => {
 
       {/* Empty state */}
       {!isLoading && workflowsData?.data?.length === 0 && (
-        <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-12 text-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-            <GitBranch className="w-8 h-8 text-white" />
-          </div>
-          <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-            {t("workflows.noWorkflows")}
-          </h3>
-          <p className="text-[hsl(var(--muted-foreground))] mb-6">
-            {t("workflows.noWorkflowsDesc")}
-          </p>
-          {canCreateWorkflow && (
-            <Button
-              onClick={openCreateModal}
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              {t("workflows.createWorkflow")}
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          bare
+          className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))]"
+          icon={
+            <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+              <GitBranch className="w-8 h-8 text-white" />
+            </div>
+          }
+          title={t("workflows.noWorkflows")}
+          message={t("workflows.noWorkflowsDesc")}
+          action={
+            canCreateWorkflow && (
+              <Button
+                onClick={openCreateModal}
+                leftIcon={<Plus className="w-4 h-4" />}
+              >
+                {t("workflows.createWorkflow")}
+              </Button>
+            )
+          }
+        />
       )}
 
       {/* Deleted Workflows Section */}
@@ -526,12 +529,15 @@ export const WorkflowsPage: React.FC = () => {
                 <div className="w-6 h-6 border-2 border-[hsl(var(--primary))] border-t-transparent rounded-full animate-spin" />
               </div>
             ) : deletedWorkflowsData?.data?.length === 0 ? (
-              <div className="bg-[hsl(var(--muted)/0.3)] rounded-xl p-6 text-center">
-                <Archive className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto mb-2" />
-                <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                  {t("workflows.noDeletedWorkflows")}
-                </p>
-              </div>
+              <EmptyState
+                bare
+                size="sm"
+                className="bg-[hsl(var(--muted)/0.3)] rounded-xl"
+                icon={
+                  <Archive className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
+                }
+                message={t("workflows.noDeletedWorkflows")}
+              />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {deletedWorkflowsData?.data?.map((workflow: Workflow) => (
@@ -894,9 +900,12 @@ export const WorkflowsPage: React.FC = () => {
 
                         <div className="border border-[hsl(var(--border))] rounded-xl overflow-hidden max-h-64 overflow-y-auto">
                           {flatClassifications.length === 0 ? (
-                            <div className="p-6 text-center text-[hsl(var(--muted-foreground))] text-sm">
-                              {t("workflows.noClassifications")}
-                            </div>
+                            <EmptyState
+                              bare
+                              size="sm"
+                              icon={null}
+                              message={t("workflows.noClassifications")}
+                            />
                           ) : (
                             <div className="p-3 space-y-2">
                               {flatClassifications.map((classification) => (
