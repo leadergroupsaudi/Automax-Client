@@ -15,7 +15,7 @@ import {
   Plus,
   Eye,
   Edit2,
-  Trash2,
+  UserX,
   CheckCircle2,
   XCircle,
   Users as UsersIcon,
@@ -2592,7 +2592,7 @@ export const UsersPage: React.FC = () => {
               }}
               className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] transition-colors"
             >
-              <Trash2 className="w-4 h-4" />
+              <UserX className="w-4 h-4" />
               {t("users.deleteUser")}
             </button>
           </div>
@@ -4453,11 +4453,11 @@ export const UsersPage: React.FC = () => {
       <ConfirmationModal
         isOpen={showDeleteConfirmation}
         onConfirm={handleConfirmDelete}
-        title={t("common.delete")}
-        confirmText={t("common.delete")}
+        title={t("users.deleteUser")}
+        confirmText={t("users.deactivate")}
         cancelText={t("common.cancel")}
         onClose={() => setShowDeleteConfirmation(false)}
-        message={`Are you sure you want to delete this user?`}
+        message={t("users.confirmDelete")}
         isLoading={deleteLoading}
       />
     </div>
