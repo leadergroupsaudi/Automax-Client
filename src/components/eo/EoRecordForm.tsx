@@ -79,6 +79,12 @@ const REPORT_ONLY_KEYS = new Set([
   "meeting_summoned",
   "meeting_attended",
   "meeting_outcome",
+  "he_statement",
+  "eo_opinion",
+  "he_direction",
+  "he_direction_date",
+  "he_direction_recorded_by",
+  "he_direction_recorded_at",
 ]);
 
 const isReasonField = (field: EoFieldDefinition): boolean =>
