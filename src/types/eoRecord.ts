@@ -162,6 +162,8 @@ export interface EoRecord {
   delay_reason: string;
   values: EoValues;
   documenta_folder_id?: string;
+  escalated?: boolean;
+  late?: boolean;
   created_at: string;
   updated_at: string;
 }

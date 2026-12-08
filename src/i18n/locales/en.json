@@ -6100,6 +6100,9 @@
       "searchPlaceholder": "Reference or subject…"
     },
     "form": {
+      "lateBanner": "This item is past its due date. Give the reason for the delay and the corrective action before saving.",
+      "lateReasonRequired": "This item is past its due date. Give the reason for the delay.",
+      "lateActionRequired": "This item is past its due date. Give the corrective action: what will be done to finish it.",
       "carriedOverFrom": "Carried over from {{reference}} — read only",
       "carriedOver": "Carried over from the directive — read only",
       "systemManaged": "Set automatically by the system",
