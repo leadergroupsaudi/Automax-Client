@@ -498,6 +498,32 @@ export function toFileIdList(value: unknown): string[] {
 }
 
 /**
+ * File fields that hold COMPLETION EVIDENCE — the proof attached when the
+ * work is finished (Task / Assignment `evidence`, Directive
+ * `completion_evidence`). Matched by key because the field definitions do not
+ * mark it consistently: required_mode is `never` on some types and the
+ * closing transition declares it only on others.
+ */
+export const EO_COMPLETION_EVIDENCE_KEYS = new Set([
+  "evidence",
+  "completion_evidence",
+]);
+
+/** A field that stores Documenta file ids. */
+export const isFileField = (f: Pick<EoFieldDefinition, "kind">): boolean =>
+  f.kind === "file" || f.kind === "multi_file";
+
+/** Every saved file id across a record's file fields (the tab badge). */
+export function eoAttachmentCount(
+  fields: EoFieldDefinition[],
+  values: EoValues,
+): number {
+  return fields
+    .filter(isFileField)
+    .reduce((n, f) => n + toFileIdList(values[f.key]).length, 0);
+}
+
+/**
  * The EO file routes' DEPLOYMENT-level refusal — "this deployment has no
  * Documenta" — as opposed to any other 503, returning the server's own
  * sentence or null.

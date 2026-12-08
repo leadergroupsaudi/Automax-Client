@@ -6,5 +6,6 @@ export { EoRecordForm } from "./EoRecordForm";
 export { EoTransitionModal } from "./EoTransitionModal";
 export { EoRecordPicker } from "./EoRecordPicker";
 export { EoFileField, EoFileLinks } from "./EoFileField";
+export { EoRecordAttachments } from "./EoRecordAttachments";
 export { EoExecutionTracker } from "./EoExecutionTracker";
 export { EoRecordTree } from "./EoRecordTree";
