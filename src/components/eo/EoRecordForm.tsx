@@ -5,6 +5,10 @@ import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
 import { EoFieldInput } from "./EoFieldInput";
 import {
+  EoChangeReasonModal,
+  type EoPendingChange,
+} from "./EoChangeReasonModal";
+import {
   useEoDepartmentDirectory,
   useEoEffectiveFields,
   useEoRecord,
@@ -152,7 +156,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             !(!record && f.required_mode === "at_state") &&
             !(
               isReasonField(f) &&
-              (!record || (LATE_REASON_KEYS.has(f.key) && !lateReasonsOpen))
+              (!record ||
+                f.key === "change_reason" ||
+                (LATE_REASON_KEYS.has(f.key) && !lateReasonsOpen))
             ) &&
             !(f.key === "plan_required" && planHidden),
         ),
@@ -350,6 +356,60 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return next;
   };
 
+  const asksReason =
+    !!record && editable.some((f) => f.key === "change_reason");
+  const [pending, setPending] = useState<EoPendingChange[] | null>(null);
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState<string | undefined>();
+
+  const sameValue = (a: unknown, b: unknown) => {
+    if (isEmptyValue(a) && isEmptyValue(b)) return true;
+    const norm = (v: unknown) =>
+      typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)
+        ? v.slice(0, 10)
+        : v;
+    return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
+  };
+
+  const submitValues = async (values: EoValues) => {
+    try {
+      await onSubmit(values);
+      setPending(null);
+    } catch (error: unknown) {
+      const apiErrors = eoFieldErrorMap(error);
+      const { change_reason: reasonErr, ...rest } = apiErrors;
+      if (pending && reasonErr && Object.keys(rest).length === 0) {
+        setReasonError(reasonErr);
+        return;
+      }
+      setPending(null);
+      if (Object.keys(apiErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...apiErrors }));
+      }
+      toast.error(
+        eoErrorMessage(
+          error,
+          t("eo.create.fixErrors", "Fix the highlighted fields and try again"),
+        ),
+      );
+    }
+  };
+
+  const confirmReason = () => {
+    const text = reason.trim();
+    if (!text) {
+      setReasonError(
+        t("eo.changeReason.required", "Give a reason for the change."),
+      );
+      return;
+    }
+    setReasonError(undefined);
+    void submitValues({
+      ...buildValuesPayload(fields, form ?? {}),
+      change_reason: text,
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const clientErrors = validateForm();
@@ -362,20 +422,35 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       return;
     }
     setErrors({});
-    try {
-      await onSubmit(buildValuesPayload(fields, form ?? {}));
-    } catch (error: unknown) {
-      const apiErrors = eoFieldErrorMap(error);
-      if (Object.keys(apiErrors).length > 0) {
-        setErrors((prev) => ({ ...prev, ...apiErrors }));
+    const payload = buildValuesPayload(fields, form ?? {});
+    if (asksReason) {
+      const changes = displayed
+        .filter(
+          (f) =>
+            f.key !== "change_reason" &&
+            Object.prototype.hasOwnProperty.call(payload, f.key) &&
+            !sameValue(persisted[f.key], payload[f.key]),
+        )
+        .map((f) => ({
+          field: f,
+          old: persisted[f.key],
+          next: payload[f.key],
+        }));
+      if (changes.length === 0) {
+        toast.info(
+          t(
+            "eo.changeReason.nothing",
+            "Nothing has changed, so there is nothing to save.",
+          ),
+        );
+        return;
       }
-      toast.error(
-        eoErrorMessage(
-          error,
-          t("eo.create.fixErrors", "Fix the highlighted fields and try again"),
-        ),
-      );
+      setReason("");
+      setReasonError(undefined);
+      setPending(changes);
+      return;
     }
+    await submitValues(payload);
   };
 
   if (isLoading || !form) {
@@ -527,6 +602,21 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           {submitLabel}
         </button>
       </div>
+
+      <EoChangeReasonModal
+        isOpen={!!pending}
+        changes={pending ?? []}
+        reason={reason}
+        error={reasonError}
+        submitting={!!isSubmitting}
+        recordId={record?.id}
+        onReasonChange={(v) => {
+          setReason(v);
+          if (reasonError) setReasonError(undefined);
+        }}
+        onCancel={() => setPending(null)}
+        onConfirm={confirmReason}
+      />
     </form>
   );
 };

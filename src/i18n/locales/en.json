@@ -6030,6 +6030,22 @@
     "uploadFailed": "Upload failed. Please try again."
   },
   "eo": {
+    "changeReason": {
+      "title": "Review your changes",
+      "subtitle": "Tell us why you are making these changes. The reason is saved in the record's history.",
+      "changed": "{{count}} field(s) changed",
+      "label": "Reason for the change",
+      "placeholder": "For example: the deadline moved after the meeting on 8 December",
+      "hint": "Press Ctrl + Enter to save.",
+      "back": "Back to editing",
+      "save": "Save changes",
+      "required": "Give a reason for the change.",
+      "nothing": "Nothing has changed, so there is nothing to save.",
+      "suggestCorrection": "Correcting a mistake",
+      "suggestRequest": "Requested by the owner",
+      "suggestScope": "Scope or plan changed",
+      "suggestDeadline": "Deadline adjusted"
+    },
     "title": "Executive Office register",
     "subtitle": "Directives, correspondence and executive records",
     "myAssignedTitle": "My assigned records",
