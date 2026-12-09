@@ -54,6 +54,7 @@ import {
   ShareIncidentsReportModal,
 } from "../../components/incidents";
 import LocationMap from "@/components/maps/LocationMap";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface MyIncidentsPageProps {
   type: "assigned" | "created";
@@ -610,33 +611,36 @@ export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
             </p>
           </div>
         ) : isShortSearch || incidents.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <PageIcon className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("incidents.noIncidents")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {hasActiveFilters
+          <EmptyState
+            bare
+            icon={
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl">
+                <PageIcon className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("incidents.noIncidents")}
+            message={
+              hasActiveFilters
                 ? t("incidents.noIncidentsMatch")
                 : isAssigned
                   ? t("incidents.noAssignedIncidents")
-                  : t("incidents.noCreatedIncidents")}
-            </p>
-            {hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
-                {t("common.clearFilters", "Clear Filters")}
-              </Button>
-            ) : canCreateIncident ? (
-              <Button
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={() => navigate("/incidents/new")}
-              >
-                {t("incidents.createIncident")}
-              </Button>
-            ) : null}
-          </div>
+                  : t("incidents.noCreatedIncidents")
+            }
+            action={
+              hasActiveFilters ? (
+                <Button variant="outline" onClick={clearFilters}>
+                  {t("common.clearFilters", "Clear Filters")}
+                </Button>
+              ) : canCreateIncident ? (
+                <Button
+                  leftIcon={<Plus className="w-4 h-4" />}
+                  onClick={() => navigate("/incidents/new")}
+                >
+                  {t("incidents.createIncident")}
+                </Button>
+              ) : null
+            }
+          />
         ) : (
           <>
             <div className="overflow-x-auto">

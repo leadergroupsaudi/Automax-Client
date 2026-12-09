@@ -53,6 +53,7 @@ import {
 import type { KpiAnnualRollupRow } from "../../../types/kpi";
 import { KpiNoAccess } from "../../../components/kpi/KpiNoAccess";
 import { isKpiAccessDenied } from "../../../utils/kpiAccess";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const typeColorMap: Record<string, string> = {
   strategic: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
@@ -411,9 +412,14 @@ export const KpiSingleDashboardPage: React.FC = () => {
             </h2>
           </div>
           {(annual_rollup ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500 text-center py-10">
-              {t("kpi.dashboard.noRollupData", "No annual data available")}
-            </p>
+            <EmptyState
+              bare
+              size="sm"
+              message={t(
+                "kpi.dashboard.noRollupData",
+                "No annual data available",
+              )}
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -555,9 +561,11 @@ export const KpiSingleDashboardPage: React.FC = () => {
           </div>
 
           {seriesPoints.length === 0 ? (
-            <p className="text-sm text-slate-500 text-center py-8">
-              {t("kpi.dashboard.noTrendData", "No trend data")}
-            </p>
+            <EmptyState
+              bare
+              size="sm"
+              message={t("kpi.dashboard.noTrendData", "No trend data")}
+            />
           ) : (
             <>
               <ResponsiveContainer width="100%" height={300}>
@@ -699,9 +707,11 @@ export const KpiSingleDashboardPage: React.FC = () => {
           {t("kpi.dashboard.targetVsActual", "Target vs Actual / Achievement")}
         </h3>
         {chartData.length === 0 ? (
-          <p className="text-sm text-slate-500 text-center py-8">
-            {t("kpi.dashboard.noTrendData", "No trend data")}
-          </p>
+          <EmptyState
+            bare
+            size="sm"
+            message={t("kpi.dashboard.noTrendData", "No trend data")}
+          />
         ) : (
           <ResponsiveContainer width="100%" height={300}>
             <ComposedChart

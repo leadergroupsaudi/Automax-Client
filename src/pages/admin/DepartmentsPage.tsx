@@ -49,6 +49,7 @@ import { Button, HierarchicalTreeSelect } from "../../components/ui";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface DepartmentFormData {
   name: string;
@@ -1275,41 +1276,41 @@ export const DepartmentsPage: React.FC = () => {
             </p>
           </div>
         ) : treeData?.data?.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-              <Building2 className="w-8 h-8 text-white" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("departments.noDepartmentsYet")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {t("departments.createFirstDepartment")}
-            </p>
-            {canCreateDepartment && (
-              <Button
-                onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
-              >
-                {t("departments.createDepartment")}
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+                <Building2 className="w-8 h-8 text-white" />
+              </div>
+            }
+            title={t("departments.noDepartmentsYet")}
+            message={t("departments.createFirstDepartment")}
+            action={
+              canCreateDepartment && (
+                <Button
+                  onClick={() => openCreateModal()}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  {t("departments.createDepartment")}
+                </Button>
+              )
+            }
+          />
         ) : displayedTreeNodes.length === 0 && search ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-[hsl(var(--muted))] rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Search className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("departments.noSearchResults", {
-                defaultValue: "No departments found",
-              })}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))]">
-              {t("departments.tryDifferentSearch", {
-                defaultValue: "Try a different search term",
-              })}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-[hsl(var(--muted))] rounded-2xl flex items-center justify-center">
+                <Search className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("departments.noSearchResults", {
+              defaultValue: "No departments found",
+            })}
+            message={t("departments.tryDifferentSearch", {
+              defaultValue: "Try a different search term",
+            })}
+          />
         ) : (
           <div className="divide-y divide-[hsl(var(--border))]">
             {displayedTreeNodes.map((dept: Department) => (
@@ -1805,14 +1806,16 @@ export const DepartmentsPage: React.FC = () => {
                     </div>
                   ) : !((deptUsersData?.data as unknown as User[]) ?? [])
                       .length ? (
-                    <div className="flex flex-col items-center justify-center py-8 text-center">
-                      <div className="w-10 h-10 rounded-xl bg-[hsl(var(--muted))] flex items-center justify-center mb-2">
-                        <UsersIcon className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
-                      </div>
-                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                        {t("roles.noUsersAssignedYet")}
-                      </p>
-                    </div>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      icon={
+                        <div className="w-10 h-10 rounded-xl bg-[hsl(var(--muted))] flex items-center justify-center">
+                          <UsersIcon className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
+                        </div>
+                      }
+                      message={t("roles.noUsersAssignedYet")}
+                    />
                   ) : (
                     <div className="border border-[hsl(var(--border))] rounded-xl overflow-hidden max-h-64 overflow-y-auto">
                       {(deptUsersData!.data as unknown as User[]).map(

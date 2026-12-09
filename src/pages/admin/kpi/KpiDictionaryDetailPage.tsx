@@ -101,6 +101,7 @@ import type {
 import { formatBaselinePeriod } from "../../../types/kpi";
 import type { KpiAction } from "../../../types/kpi";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const statusColorMap: Record<string, string> = {
   draft: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
@@ -2240,12 +2241,14 @@ export const KpiDictionaryDetailPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <BarChart3 className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                No metrics yet.
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <BarChart3 className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message="No metrics yet."
+            />
           )}
 
           {/* Metric Configuration ─ edit form for the selected metric */}
@@ -2810,12 +2813,14 @@ export const KpiDictionaryDetailPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <Paperclip className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                No evidence yet.
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <Paperclip className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message="No evidence yet."
+            />
           )}
         </div>
       )}
@@ -2985,12 +2990,14 @@ export const KpiDictionaryDetailPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <ClipboardCheck className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                No check-ins yet.
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <ClipboardCheck className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message="No check-ins yet."
+            />
           )}
         </div>
       )}
@@ -3103,12 +3110,14 @@ export const KpiDictionaryDetailPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                No comments yet.
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <MessageSquare className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message="No comments yet."
+            />
           )}
         </div>
       )}
@@ -3194,12 +3203,14 @@ export const KpiDictionaryDetailPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-              <History className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                No activity yet.
-              </p>
-            </div>
+            <EmptyState
+              bare
+              className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80"
+              icon={
+                <History className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+              }
+              message="No activity yet."
+            />
           )}
         </div>
       )}

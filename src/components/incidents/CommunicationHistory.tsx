@@ -20,6 +20,7 @@ import { incidentApi } from "../../api/admin";
 import type { Email } from "../../types";
 import { AppPagination } from "../ui/AppPagination";
 import DOMPurify from "dompurify";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface CommunicationHistoryProps {
   incidentId: string;
@@ -199,18 +200,19 @@ export const CommunicationHistory: React.FC<CommunicationHistoryProps> = ({
         </Button>
       </div>
       {communications.length === 0 ? (
-        <div className="text-center py-12 border border-dashed border-[hsl(var(--border))] rounded-lg">
-          <FileText className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-          <p className="text-[hsl(var(--foreground))] font-medium">
-            {t("incidents.noCommunications", "No communications found")}
-          </p>
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            {t(
-              "incidents.noCommunicationsDesc",
-              "SMS and email communications for this incident will appear here.",
-            )}
-          </p>
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          className="border border-dashed border-[hsl(var(--border))] rounded-lg"
+          icon={
+            <FileText className="w-12 h-12 text-[hsl(var(--muted-foreground))]" />
+          }
+          title={t("incidents.noCommunications", "No communications found")}
+          message={t(
+            "incidents.noCommunicationsDesc",
+            "SMS and email communications for this incident will appear here.",
+          )}
+        />
       ) : (
         <div className="space-y-2 max-h-screen overflow-y-auto ">
           {communications.map((comm) => {

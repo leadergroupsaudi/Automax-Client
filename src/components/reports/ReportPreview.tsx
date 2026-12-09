@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Link, Loader2 } from "lucide-react";
 import type { ReportFieldDefinition } from "../../types";
 import i18n from "@/i18n";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface ReportPreviewProps {
   data: Record<string, unknown>[];
@@ -352,13 +353,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   }
 
   if (data.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-[hsl(var(--muted-foreground))]">
-          {t("reports.reportPreview.noDataFound")}
-        </p>
-      </div>
-    );
+    return <EmptyState bare message={t("reports.reportPreview.noDataFound")} />;
   }
 
   const startItem = (page - 1) * limit + 1;

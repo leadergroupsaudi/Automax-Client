@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { ChevronRight, Circle, Play, Flag } from "lucide-react";
 import type { Workflow, WorkflowState } from "../../types";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface MiniWorkflowViewProps {
   workflow: Workflow;
@@ -125,9 +126,11 @@ export const MiniWorkflowView: React.FC<MiniWorkflowViewProps> = ({
 
   if (states.length === 0) {
     return (
-      <div className="text-center py-4 text-gray-500 text-sm">
-        {t("workflows.noStatesConfiguredInThisWorkflow")}
-      </div>
+      <EmptyState
+        bare
+        size="sm"
+        message={t("workflows.noStatesConfiguredInThisWorkflow")}
+      />
     );
   }
 

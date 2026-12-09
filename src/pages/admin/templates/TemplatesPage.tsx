@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Input } from "@/components/ui";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
+import { EmptyState } from "@/components/common/EmptyState";
 import { notificationTemplateApi } from "@/api/admin";
 import {
   ACTION_OPTIONS,
@@ -99,7 +100,7 @@ export default function TemplatesPage() {
     };
   }, [searchParams]);
 
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["notification-templates", filters],
 
     queryFn: () => notificationTemplateApi.list(filters),
@@ -502,10 +503,22 @@ export default function TemplatesPage() {
             </tbody>
           </table>
 
-          {!isLoading && templates.length === 0 && (
-            <div className="py-20 text-center text-muted-foreground">
-              {t("notificationTemplates.emptyState")}
-            </div>
+          {!isLoading && isError && (
+            <EmptyState
+              bare
+              variant="error"
+              onAction={() => refetch()}
+              isActionLoading={isFetching}
+            />
+          )}
+
+          {!isLoading && !isError && templates.length === 0 && (
+            <EmptyState
+              bare
+              message={t("notificationTemplates.emptyState")}
+              actionLabel={t("notificationTemplates.createButton")}
+              onAction={() => navigate("/admin/templates/new")}
+            />
           )}
         </div>
 

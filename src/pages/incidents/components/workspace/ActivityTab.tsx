@@ -12,6 +12,7 @@ import { cn, getLocalizedName } from "@/lib/utils";
 import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMentions";
 import type { TransitionHistory } from "../../../../types";
 import { actorName, actorRole, formatActivityDateTime } from "./workspaceUtils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 function stateChipStyle(color?: string): CSSProperties | undefined {
   if (!color) return undefined;
@@ -37,11 +38,7 @@ export function ActivityTab({
   );
 
   if (ordered.length === 0) {
-    return (
-      <p className="text-center text-[hsl(var(--muted-foreground))] text-xs py-8">
-        {t("incidents.noActivity")}
-      </p>
-    );
+    return <EmptyState bare size="sm" message={t("incidents.noActivity")} />;
   }
 
   return (

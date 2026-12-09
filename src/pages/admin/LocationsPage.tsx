@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 import { Button, HierarchicalTreeSelect } from "../../components/ui";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface LocationFormData {
   name: string;
@@ -1073,41 +1074,41 @@ export const LocationsPage: React.FC = () => {
             </p>
           </div>
         ) : treeData?.data?.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-              <MapPin className="w-8 h-8 text-white" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("locations.noLocationsYet")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {t("locations.createFirstLocation")}
-            </p>
-            {canCreateLocation && (
-              <Button
-                onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
-              >
-                {t("locations.createLocation")}
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+                <MapPin className="w-8 h-8 text-white" />
+              </div>
+            }
+            title={t("locations.noLocationsYet")}
+            message={t("locations.createFirstLocation")}
+            action={
+              canCreateLocation && (
+                <Button
+                  onClick={() => openCreateModal()}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  {t("locations.createLocation")}
+                </Button>
+              )
+            }
+          />
         ) : displayedTreeNodes.length === 0 && search ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-[hsl(var(--muted))] rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Search className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {t("locations.noSearchResults", {
-                defaultValue: "No locations found",
-              })}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))]">
-              {t("locations.tryDifferentSearch", {
-                defaultValue: "Try a different search term",
-              })}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-[hsl(var(--muted))] rounded-2xl flex items-center justify-center">
+                <Search className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("locations.noSearchResults", {
+              defaultValue: "No locations found",
+            })}
+            message={t("locations.tryDifferentSearch", {
+              defaultValue: "Try a different search term",
+            })}
+          />
         ) : (
           <div className="divide-y divide-[hsl(var(--border))]">
             {displayedTreeNodes.map((loc: Location) => (
@@ -1514,17 +1515,17 @@ export const LocationsPage: React.FC = () => {
                 </div>
               ) : viewTab === "users" ? (
                 viewUsers.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="w-12 h-12 bg-[hsl(var(--muted))] rounded-xl flex items-center justify-center mb-3">
-                      <Users className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-                    </div>
-                    <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-                      {t("locations.noUsersAssigned")}
-                    </p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                      {t("locations.noUsersAreAssignedToThisLocation")}
-                    </p>
-                  </div>
+                  <EmptyState
+                    bare
+                    size="sm"
+                    icon={
+                      <div className="w-12 h-12 bg-[hsl(var(--muted))] rounded-xl flex items-center justify-center">
+                        <Users className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+                      </div>
+                    }
+                    title={t("locations.noUsersAssigned")}
+                    message={t("locations.noUsersAreAssignedToThisLocation")}
+                  />
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {viewUsers.map((user) => (
@@ -1549,17 +1550,19 @@ export const LocationsPage: React.FC = () => {
                   </div>
                 )
               ) : viewDepartments.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="w-12 h-12 bg-[hsl(var(--muted))] rounded-xl flex items-center justify-center mb-3">
-                    <Briefcase className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-                  </div>
-                  <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-                    {t("users.noDepartmentsAssigned")}
-                  </p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                    {t("locations.noDepartmentsAreAssignedToThisLocation")}
-                  </p>
-                </div>
+                <EmptyState
+                  bare
+                  size="sm"
+                  icon={
+                    <div className="w-12 h-12 bg-[hsl(var(--muted))] rounded-xl flex items-center justify-center">
+                      <Briefcase className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+                    </div>
+                  }
+                  title={t("users.noDepartmentsAssigned")}
+                  message={t(
+                    "locations.noDepartmentsAreAssignedToThisLocation",
+                  )}
+                />
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {viewDepartments.map((dept) => (

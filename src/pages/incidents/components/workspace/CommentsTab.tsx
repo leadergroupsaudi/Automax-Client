@@ -6,6 +6,7 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { incidentApi } from "../../../../api/admin";
 import type { IncidentComment } from "../../../../types";
 import { formatActivityDateTime } from "./workspaceUtils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 /* Comments tab — same combined comments + feedbacks data as
    IncidentDetailPage (newest first): composer box with internal flag,
@@ -89,9 +90,7 @@ export function CommentsTab({
             {t("incidents.updating")}
           </div>
         ) : comments.length === 0 ? (
-          <p className="text-center text-xs text-[hsl(var(--muted-foreground))] py-6">
-            {t("incidents.noCommentsYet")}
-          </p>
+          <EmptyState bare size="sm" message={t("incidents.noCommentsYet")} />
         ) : (
           <div className="space-y-2.5">
             {comments.map((comment) => {

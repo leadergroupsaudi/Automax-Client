@@ -26,6 +26,7 @@ import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import i18n from "@/i18n";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const dataSourceInfo: Record<
   ReportDataSource,
@@ -388,18 +389,15 @@ export const ReportTemplatesPage: React.FC = () => {
           <Loader2 className="w-8 h-8 animate-spin text-[hsl(var(--primary))]" />
         </div>
       ) : templates.length === 0 ? (
-        <div className="text-center py-12 bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))]">
-          <FileBarChart className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-[hsl(var(--foreground))] mb-2">
-            {t("reports.noTemplatesYet")}
-          </h3>
-          <p className="text-[hsl(var(--muted-foreground))] mb-4">
-            {t("reports.createFirstTemplate")}
-          </p>
-          <Button onClick={() => navigate("/reports/builder")}>
-            {t("reports.createReport")}
-          </Button>
-        </div>
+        <EmptyState
+          icon={
+            <FileBarChart className="w-12 h-12 text-[hsl(var(--muted-foreground))]" />
+          }
+          title={t("reports.noTemplatesYet")}
+          message={t("reports.createFirstTemplate")}
+          actionLabel={t("reports.createReport")}
+          onAction={() => navigate("/reports/builder")}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-4">
           {templates.map((template) => (

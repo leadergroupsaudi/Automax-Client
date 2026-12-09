@@ -17,6 +17,7 @@ import type {
 } from "../../api/integration";
 import type { ApiResponse } from "../../types";
 import type { AxiosResponse } from "axios";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const STATUS_CONFIG: Record<
   string,
@@ -251,12 +252,13 @@ export const IntegrationLogsPage: React.FC<IntegrationLogsPageProps> = ({
             <span className="w-6 h-6 border-2 border-[hsl(var(--primary))]/30 border-t-[hsl(var(--primary))] rounded-full animate-spin" />
           </div>
         ) : logs.length === 0 ? (
-          <div className="p-12 flex flex-col items-center gap-3 text-center">
-            <ScrollText className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              No executions yet
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <ScrollText className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+            }
+            message="No executions yet"
+          />
         ) : (
           <table className="w-full">
             <thead>

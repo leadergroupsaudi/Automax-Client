@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import type { Permission, User } from "../../types";
 import { userApi } from "../../api/admin";
 import i18n from "@/i18n";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export type PermissionFilterMode = "all" | "selected" | "unselected";
 
@@ -262,9 +263,7 @@ export const PermissionsEditor: React.FC<PermissionsEditorProps> = ({
       {/* Module grid */}
       <div className="space-y-3">
         {visibleModules.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[hsl(var(--muted-foreground))] border border-dashed border-slate-300 dark:border-slate-600 rounded-lg">
-            {t("roles.noPermissionsFound")}
-          </div>
+          <EmptyState bare size="sm" message={t("roles.noPermissionsFound")} />
         ) : (
           visibleModules.map((mod) => {
             const allPerms = grouped[mod];
@@ -565,14 +564,16 @@ export const UsersTab: React.FC<UsersTabProps> = ({ roleId }) => {
           ))}
         </div>
       ) : currentMembers.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-10 text-center">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-2">
-            <UsersIcon className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
-          </div>
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            {t("roles.noUsersAssignedYet")}
-          </p>
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          icon={
+            <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+              <UsersIcon className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
+            </div>
+          }
+          message={t("roles.noUsersAssignedYet")}
+        />
       ) : (
         <div className="border border-slate-200 dark:border-slate-700/60 rounded-lg overflow-hidden max-h-96 overflow-y-auto">
           {currentMembers.map((user: User) => (

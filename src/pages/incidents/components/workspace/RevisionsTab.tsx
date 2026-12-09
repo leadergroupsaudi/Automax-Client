@@ -26,6 +26,7 @@ import type {
 import { stateTone } from "@/utils/incidentTone";
 import { saveAs } from "file-saver";
 import { loadExcelJS } from "@/utils/loadExcelJS";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const PAGE_LIMIT = 10;
 
@@ -296,15 +297,15 @@ export function RevisionsTab({
             {t("incidents.updating")}
           </div>
         ) : revisions.length === 0 ? (
-          <div className="text-center py-8">
-            <FileText className="h-8 w-8 text-[hsl(var(--muted-foreground))] mx-auto mb-2" />
-            <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">
-              {t("revisionHistory.noRevisionsFound")}
-            </p>
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-1">
-              {t("revisionHistory.noRevisionsDesc")}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            size="sm"
+            icon={
+              <FileText className="h-8 w-8 text-[hsl(var(--muted-foreground))]" />
+            }
+            title={t("revisionHistory.noRevisionsFound")}
+            message={t("revisionHistory.noRevisionsDesc")}
+          />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.4)]">
             <table className="w-full text-left border-collapse text-xs">

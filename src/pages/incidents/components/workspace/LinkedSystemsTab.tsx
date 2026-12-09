@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { integrationApi } from "../../../../api/integration";
 import type { IncidentBridge } from "../../../../api/integration";
 import { copyText } from "./workspaceUtils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 function bridgeDate(dateStr?: string): string {
   if (!dateStr) return "—";
@@ -113,15 +114,15 @@ export function LinkedSystemsTab({ incidentId }: { incidentId: string }) {
           {t("incidents.updating")}
         </div>
       ) : bridges.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-10 text-[hsl(var(--muted-foreground))]">
-          <ArrowRightLeft className="h-8 w-8 mb-2 opacity-40" />
-          <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">
-            {t("incidents.noLinkedSystems")}
-          </p>
-          <p className="text-[11px] mt-1 text-center max-w-xs">
-            {t("incidents.noLinkedSystemsDescription")}
-          </p>
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          icon={
+            <ArrowRightLeft className="h-8 w-8 text-[hsl(var(--muted-foreground))] opacity-40" />
+          }
+          title={t("incidents.noLinkedSystems")}
+          message={t("incidents.noLinkedSystemsDescription")}
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">

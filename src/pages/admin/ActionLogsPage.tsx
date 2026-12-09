@@ -29,6 +29,7 @@ import { PERMISSIONS } from "../../constants/permissions";
 import type { ActionLog, ActionLogFilter, Role } from "../../types";
 import { cn } from "@/lib/utils";
 import { loadExcelJS } from "@/utils/loadExcelJS";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const actionColors: Record<string, string> = {
   create: "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]",
@@ -683,19 +684,20 @@ export const ActionLogsPage: React.FC = () => {
             </p>
           </div>
         ) : data?.data?.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <Activity className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <p className="text-[hsl(var(--foreground))] font-medium mb-1">
-              {t("actionLogs.noActionLogsFound")}
-            </p>
-            <p className="text-[hsl(var(--muted-foreground))] text-sm">
-              {hasActiveFilters
+          <EmptyState
+            bare
+            icon={
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl">
+                <Activity className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={t("actionLogs.noActionLogsFound")}
+            message={
+              hasActiveFilters
                 ? t("actionLogs.tryAdjustingFilters")
-                : t("actionLogs.userActionsWillAppearHere")}
-            </p>
-          </div>
+                : t("actionLogs.userActionsWillAppearHere")
+            }
+          />
         ) : (
           <>
             <div className="overflow-x-auto">

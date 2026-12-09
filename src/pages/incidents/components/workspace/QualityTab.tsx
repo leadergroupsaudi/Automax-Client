@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Bot, FileText, MapPin, ShieldCheck } from "lucide-react";
 import { cn, getChangeSummary, getLocalizedField } from "@/lib/utils";
 import type { AIQualityFeedback } from "../../../../types";
+import { EmptyState } from "@/components/common/EmptyState";
 
 function formatQualityDate(dateStr?: string): string {
   if (!dateStr) return "—";
@@ -48,9 +49,11 @@ export function QualityTab({
   if (!feedback) {
     return (
       <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl p-5 shadow-sm">
-        <p className="py-6 text-center text-xs text-[hsl(var(--muted-foreground))]">
-          {t("incidents.noQualityAssessment")}
-        </p>
+        <EmptyState
+          bare
+          size="sm"
+          message={t("incidents.noQualityAssessment")}
+        />
       </div>
     );
   }

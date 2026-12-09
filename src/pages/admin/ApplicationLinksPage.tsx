@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const resolveImageUrl = (url: string) => {
   if (!url) return "";
@@ -134,7 +135,13 @@ const ApplicationLinksPage: React.FC = () => {
   });
 
   // Fetch application links
-  const { data: linksResponse, isLoading } = useQuery({
+  const {
+    data: linksResponse,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ["admin", "application-links"],
     queryFn: () => applicationLinkApi.list(),
   });
@@ -889,12 +896,24 @@ const ApplicationLinksPage: React.FC = () => {
             <tbody className="divide-y divide-[hsl(var(--border))]">
               {displayLinks.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={canUpdate || canDelete ? 6 : 5}
-                    className="px-6 py-12 text-center text-[hsl(var(--muted-foreground))]"
-                  >
-                    {t("applicationLinks.noLinksYet")}
-                    {canCreate ? ` ${t("applicationLinks.createOneNow")}` : ""}
+                  <td colSpan={canUpdate || canDelete ? 6 : 5} className="p-0">
+                    {isError ? (
+                      <EmptyState
+                        bare
+                        variant="error"
+                        onAction={() => refetch()}
+                        isActionLoading={isFetching}
+                      />
+                    ) : (
+                      <EmptyState
+                        bare
+                        message={t("applicationLinks.noLinksYet")}
+                        actionLabel={t("applicationLinks.addApplicationLink")}
+                        onAction={
+                          canCreate ? () => setIsCreating(true) : undefined
+                        }
+                      />
+                    )}
                   </td>
                 </tr>
               ) : (

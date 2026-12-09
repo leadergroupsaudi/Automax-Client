@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { NearbyIncident } from "../../api/admin";
 import { getIncidentDistance } from "../../utils/geoDistance";
 import { localizeNearbyIncident } from "../../utils/nearbyIncidentLocale";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface NearbyIncidentsSidebarProps {
   incidentId: string;
@@ -101,13 +102,15 @@ export default function NearbyIncidentsSidebar({
       {/* List of Nearby Incidents */}
       <div className="flex-1 overflow-y-auto divide-y divide-[hsl(var(--border))]">
         {filteredItems.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[hsl(var(--muted-foreground))]">
-            {searchFilter ? (
-              <span>No incidents match "{searchFilter}"</span>
-            ) : (
-              <span>{t("incidents.nearby.empty")}</span>
-            )}
-          </div>
+          <EmptyState
+            bare
+            size="sm"
+            message={
+              searchFilter
+                ? `No incidents match "${searchFilter}"`
+                : t("incidents.nearby.empty")
+            }
+          />
         ) : (
           filteredItems.map((item) => {
             const isSelected = selectedIncidentId === item.id;

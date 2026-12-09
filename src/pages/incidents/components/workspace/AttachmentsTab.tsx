@@ -31,6 +31,7 @@ import {
   getAttachmentPreviewUrl,
   getAttachmentUrl,
 } from "./workspaceUtils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 /* Attachments tab — same list/upload/delete/edit/compare flows as
    IncidentDetailPage: upload + compare header, image cards with hover
@@ -408,9 +409,11 @@ export function AttachmentsTab({
           </div>
         </div>
         {attachments.length === 0 ? (
-          <p className="text-center text-xs text-[hsl(var(--muted-foreground))] py-8">
-            {t("incidents.noAttachmentsYet")}
-          </p>
+          <EmptyState
+            bare
+            size="sm"
+            message={t("incidents.noAttachmentsYet")}
+          />
         ) : (
           <>
             {images.length > 0 ? (

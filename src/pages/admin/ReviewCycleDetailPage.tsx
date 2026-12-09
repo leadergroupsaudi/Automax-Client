@@ -26,6 +26,7 @@ import {
 import { userApi } from "../../api/admin";
 import type { ReviewAssignmentStatus } from "../../types/review";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -224,11 +225,7 @@ export const ReviewCycleDetailPage: React.FC = () => {
   }
 
   if (!cycle) {
-    return (
-      <div className="text-center py-20 text-slate-400">
-        {t("goals.reviews.detail.notFound")}
-      </div>
-    );
+    return <EmptyState bare message={t("goals.reviews.detail.notFound")} />;
   }
 
   return (

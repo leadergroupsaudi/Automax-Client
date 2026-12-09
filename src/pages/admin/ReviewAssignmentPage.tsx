@@ -22,6 +22,7 @@ import type {
   GoalScoreUpdateRequest,
   ReviewAssignmentStatus,
 } from "../../types/review";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -136,11 +137,7 @@ export const ReviewAssignmentPage: React.FC = () => {
   }
 
   if (!assignment) {
-    return (
-      <div className="text-center py-20 text-slate-400">
-        {t("goals.reviews.assignment.notFound")}
-      </div>
-    );
+    return <EmptyState bare message={t("goals.reviews.assignment.notFound")} />;
   }
 
   const handleSaveDraft = () => {

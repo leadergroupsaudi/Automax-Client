@@ -142,6 +142,7 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { localizeDurationLabel } from "@/utils/localizedDurationOptions";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const ImageEditor = lazy(() => import("@/components/common/ImageEditor"));
 
@@ -2750,9 +2751,11 @@ export const IncidentDetailPage: React.FC = () => {
               {activeTab === "activity" && (
                 <div className="space-y-4">
                   {history.length === 0 ? (
-                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                      {t("incidents.noActivity")}
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message={t("incidents.noActivity")}
+                    />
                   ) : (
                     <div className="relative">
                       <div className="absolute left-4 rtl:right-4 top-0 bottom-0 w-0.5 bg-[hsl(var(--border))]" />
@@ -3132,9 +3135,11 @@ export const IncidentDetailPage: React.FC = () => {
                   {/* Comments List */}
                   <div className="space-y-4 mt-6">
                     {comments.length === 0 ? (
-                      <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                        {t("incidents.noCommentsYet")}
-                      </p>
+                      <EmptyState
+                        bare
+                        size="sm"
+                        message={t("incidents.noCommentsYet")}
+                      />
                     ) : (
                       comments.map((comment: IncidentComment) => (
                         <div
@@ -3226,9 +3231,11 @@ export const IncidentDetailPage: React.FC = () => {
                   {/* Attachments List */}
                   <div className="space-y-3">
                     {attachments.length === 0 ? (
-                      <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                        {t("incidents.noAttachmentsYet")}
-                      </p>
+                      <EmptyState
+                        bare
+                        size="sm"
+                        message={t("incidents.noAttachmentsYet")}
+                      />
                     ) : (
                       <>
                         {/* Image Grid */}
@@ -4155,18 +4162,20 @@ export const IncidentDetailPage: React.FC = () => {
               {activeTab === "linked-systems" && (
                 <div className="space-y-3">
                   {bridges.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-[hsl(var(--muted-foreground))]">
-                      <ArrowRightLeft className="w-10 h-10 mb-3 opacity-30" />
-                      <p className="text-sm font-medium">
-                        {t("incidents.noLinkedSystems", "No linked systems")}
-                      </p>
-                      <p className="text-xs mt-1 text-center max-w-xs">
-                        {t(
-                          "incidents.noLinkedSystemsDescription",
-                          "When this incident is sent to or received from another Automax system, the link will appear here",
-                        )}
-                      </p>
-                    </div>
+                    <EmptyState
+                      bare
+                      icon={
+                        <ArrowRightLeft className="w-10 h-10 text-[hsl(var(--muted-foreground))] opacity-30" />
+                      }
+                      title={t(
+                        "incidents.noLinkedSystems",
+                        "No linked systems",
+                      )}
+                      message={t(
+                        "incidents.noLinkedSystemsDescription",
+                        "When this incident is sent to or received from another Automax system, the link will appear here",
+                      )}
+                    />
                   ) : (
                     bridges.map((bridge) => {
                       const isOutbound = bridge.direction === "outbound";

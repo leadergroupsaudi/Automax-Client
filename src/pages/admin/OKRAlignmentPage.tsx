@@ -4,6 +4,7 @@ import { GitBranch, Target, Filter } from "lucide-react";
 import { useOKRTree } from "../../hooks/useGoalAnalytics";
 import { DepartmentNode } from "../../components/goals/OKRTreeNode";
 import type { OKRTreeFilter } from "../../types/goalAnalytics";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export function OKRAlignmentPage() {
   const { t } = useTranslation();
@@ -142,17 +143,22 @@ export function OKRAlignmentPage() {
             ))}
           </div>
         ) : (
-          <div className="p-12 text-center">
-            <GitBranch className="w-10 h-10 mx-auto mb-3 text-slate-300 dark:text-slate-600" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {hasFilters
+          <EmptyState
+            bare
+            icon={
+              <GitBranch className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+            }
+            message={
+              hasFilters
                 ? t("goals.okr.noMatching")
-                : t("goals.okr.noGoalsDept")}
-            </p>
-            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-              {t("goals.okr.helpText")}
-            </p>
-          </div>
+                : t("goals.okr.noGoalsDept")
+            }
+            action={
+              <p className="-mt-4 text-xs text-slate-400 dark:text-slate-500">
+                {t("goals.okr.helpText")}
+              </p>
+            }
+          />
         )}
       </div>
     </div>

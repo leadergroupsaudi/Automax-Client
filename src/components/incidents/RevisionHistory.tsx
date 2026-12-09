@@ -23,6 +23,7 @@ import { saveAs } from "file-saver";
 import { useAllUsers } from "../../hooks/useAllUsers";
 import RenderWithIncidentMentions from "../common/RenderWithIncidentMentions";
 import CallablePhone from "../common/CallablePhone";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface RevisionHistoryProps {
   incidentId: string;
@@ -239,15 +240,16 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
 
       {/* Revision Table */}
       {revisions.length === 0 ? (
-        <div className="text-center py-12 border border-dashed border-[hsl(var(--border))] rounded-lg">
-          <FileText className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-          <p className="text-[hsl(var(--foreground))] font-medium">
-            {t("revisionHistory.noRevisionsFound")}
-          </p>
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            {t("revisionHistory.noRevisionsDesc")}
-          </p>
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          className="border border-dashed border-[hsl(var(--border))] rounded-lg"
+          icon={
+            <FileText className="w-12 h-12 text-[hsl(var(--muted-foreground))]" />
+          }
+          title={t("revisionHistory.noRevisionsFound")}
+          message={t("revisionHistory.noRevisionsDesc")}
+        />
       ) : (
         <div className="overflow-x-auto border border-[hsl(var(--border))] rounded-lg">
           <table className="min-w-full">

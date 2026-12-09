@@ -24,6 +24,7 @@ import type {
   IntegrationScriptRequest,
   IntegrationExecutionLog,
 } from "../../api/integration";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const HTTP_PLACEHOLDER = JSON.stringify(
   {
@@ -336,12 +337,14 @@ export const IntegrationScriptsPage: React.FC = () => {
                 <span className="w-5 h-5 border-2 border-[hsl(var(--primary))]/30 border-t-[hsl(var(--primary))] rounded-full animate-spin" />
               </div>
             ) : scripts.length === 0 ? (
-              <div className="p-8 flex flex-col items-center gap-3 text-center">
-                <FileCode2 className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
-                <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                  No scripts yet
-                </p>
-              </div>
+              <EmptyState
+                bare
+                size="sm"
+                icon={
+                  <FileCode2 className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+                }
+                message="No scripts yet"
+              />
             ) : (
               <div className="divide-y divide-[hsl(var(--border))]">
                 {scripts.map((s) => (
@@ -959,16 +962,15 @@ export const IntegrationScriptsPage: React.FC = () => {
                     <span className="w-6 h-6 border-2 border-[hsl(var(--primary))]/30 border-t-[hsl(var(--primary))] rounded-full animate-spin" />
                   </div>
                 ) : logs.length === 0 ? (
-                  <div className="flex flex-col items-center gap-3 py-16 text-center px-8">
-                    <ScrollText className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
-                    <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-                      No executions yet
-                    </p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                      Use the Test button to run this script against an
-                      incident.
-                    </p>
-                  </div>
+                  <EmptyState
+                    bare
+                    size="sm"
+                    icon={
+                      <ScrollText className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
+                    }
+                    title="No executions yet"
+                    message="Use the Test button to run this script against an incident."
+                  />
                 ) : (
                   <div className="divide-y divide-[hsl(var(--border))]">
                     {logs.map((log) => {

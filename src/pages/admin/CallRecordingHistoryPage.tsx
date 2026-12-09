@@ -27,6 +27,7 @@ import { AppPagination } from "@/components/ui/AppPagination";
 import { DatePickerWithRange } from "@/ui/date-range-picker";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const PAGE_SIZE = 20;
 const DATE_PARAM_FORMAT = "yyyy-MM-dd";
@@ -371,41 +372,43 @@ export const CallRecordingHistoryPage: React.FC = () => {
             <p className="text-muted-foreground">{t("common.loading")}</p>
           </div>
         ) : isForbidden ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShieldAlert className="w-8 h-8 text-red-500" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">
-              {t("users.accessDenied")}
-            </h3>
-            <p className="text-muted-foreground">
-              {t("users.contactYourAdministratorForAccess")}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+                <ShieldAlert className="w-8 h-8 text-red-500" />
+              </div>
+            }
+            title={t("users.accessDenied")}
+            message={t("users.contactYourAdministratorForAccess")}
+          />
         ) : error && !data ? (
-          <div className="p-12 text-center">
-            <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-            <p className="text-muted-foreground mb-4">
-              {(error as any)?.response?.data?.error ||
-                t("callCentre.recordingHistory.loadError")}
-            </p>
-            <button
-              onClick={() => refetch()}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors text-sm font-medium"
-            >
-              <RefreshCw
-                className={cn("w-4 h-4", isFetching && "animate-spin")}
-              />
-              {t("callCentre.recordingHistory.retry")}
-            </button>
-          </div>
+          <EmptyState
+            bare
+            variant="error"
+            icon={<AlertCircle className="w-12 h-12 text-red-400" />}
+            message={
+              (error as any)?.response?.data?.error ||
+              t("callCentre.recordingHistory.loadError")
+            }
+            action={
+              <button
+                onClick={() => refetch()}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors text-sm font-medium"
+              >
+                <RefreshCw
+                  className={cn("w-4 h-4", isFetching && "animate-spin")}
+                />
+                {t("callCentre.recordingHistory.retry")}
+              </button>
+            }
+          />
         ) : entries.length === 0 ? (
-          <div className="p-12 text-center">
-            <History className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-            <p className="text-muted-foreground">
-              {t("callCentre.recordingHistory.empty")}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            icon={<History className="w-12 h-12 text-muted-foreground/50" />}
+            message={t("callCentre.recordingHistory.empty")}
+          />
         ) : (
           <div
             className={cn(

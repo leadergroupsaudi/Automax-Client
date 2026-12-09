@@ -66,6 +66,7 @@ import { useAuthStore } from "../../stores/authStore";
 import i18n from "@/i18n";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { useSettings } from "@/contexts/SettingsContext";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface UserFormData {
   first_name: string;
@@ -3921,9 +3922,11 @@ export const UsersPage: React.FC = () => {
                       </div>
                     ))}
                   {adUsers.length === 0 && !adSearchQuery && (
-                    <p className="text-center text-sm text-[hsl(var(--muted-foreground))] py-8">
-                      No Active Directory users found
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message="No Active Directory users found"
+                    />
                   )}
                   {adUsers.length > 0 &&
                     adSearchQuery &&

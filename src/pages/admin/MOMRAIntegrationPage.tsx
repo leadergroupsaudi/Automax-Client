@@ -38,6 +38,7 @@ import { workflowApi } from "../../api/admin";
 import type { IntegrationExecutionLog } from "../../api/integration";
 import type { ApiResponse } from "../../types";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Docs: docs/MOMRA_Outbound_Integration_Spec_v1.0.md
 // Admin page covering:
@@ -405,11 +406,11 @@ export const MOMRAIntegrationPage: React.FC = () => {
             <span className="w-6 h-6 border-2 border-[hsl(var(--primary))]/30 border-t-[hsl(var(--primary))] rounded-full animate-spin" />
           </div>
         ) : mappings.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
-            No mappings yet for this workflow — every state used in this
-            workflow's incident lifecycle should have one, or status changes
-            won't sync to MOMRA.
-          </div>
+          <EmptyState
+            bare
+            size="sm"
+            message="No mappings yet for this workflow — every state used in this workflow's incident lifecycle should have one, or status changes won't sync to MOMRA."
+          />
         ) : (
           <table className="w-full">
             <thead>
@@ -514,9 +515,7 @@ export const MOMRAIntegrationPage: React.FC = () => {
         </div>
 
         {logs.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
-            No status-sync attempts yet
-          </div>
+          <EmptyState bare size="sm" message="No status-sync attempts yet" />
         ) : (
           <table className="w-full">
             <thead>

@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { integrationApi } from "../../api/integration";
 import type { IntegrationVariableCreateRequest } from "../../api/integration";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const emptyForm = (): IntegrationVariableCreateRequest => ({
   name: "",
@@ -285,26 +286,25 @@ export const IntegrationVariablesPage: React.FC = () => {
             <span className="w-6 h-6 border-2 border-[hsl(var(--primary))]/30 border-t-[hsl(var(--primary))] rounded-full animate-spin" />
           </div>
         ) : variables.length === 0 ? (
-          <div className="p-16 flex flex-col items-center gap-4 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--muted))] flex items-center justify-center">
-              <Lock className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <div>
-              <p className="text-[hsl(var(--foreground))] font-medium">
-                No variables yet
-              </p>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-                Add your first secret to use in integration scripts
-              </p>
-            </div>
-            <button
-              onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
-            >
-              <Plus className="w-4 h-4" />
-              Add Variable
-            </button>
-          </div>
+          <EmptyState
+            bare
+            icon={
+              <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--muted))] flex items-center justify-center">
+                <Lock className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title="No variables yet"
+            message="Add your first secret to use in integration scripts"
+            action={
+              <button
+                onClick={() => setShowForm(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
+              >
+                <Plus className="w-4 h-4" />
+                Add Variable
+              </button>
+            }
+          />
         ) : (
           <table className="w-full">
             <thead>

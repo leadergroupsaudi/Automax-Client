@@ -21,6 +21,7 @@ import { useAuthStore } from "@/stores/authStore";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // The native softphone panel (Softphone.tsx) renders its own SentimentStats
 // and never mounts in cintrix mode, so this is the only place caller
@@ -338,15 +339,16 @@ export default function IncidentLister() {
               </div>
             </div>
           ) : incidents.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 px-10 text-center">
-              <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                <Search className="w-8 h-8 text-gray-300" />
-              </div>
-              <h3 className="text-gray-900 font-semibold mb-1">
-                {t("common.noResults", "No incidents found")}
-              </h3>
-              <p className="text-sm text-gray-500">
-                {searchTerm
+            <EmptyState
+              bare
+              icon={
+                <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center">
+                  <Search className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                </div>
+              }
+              title={t("common.noResults", "No incidents found")}
+              message={
+                searchTerm
                   ? t(
                       "common.noSearchMatches",
                       'We couldn\'t find anything matching "{{term}}"',
@@ -355,9 +357,9 @@ export default function IncidentLister() {
                   : t(
                       "common.noActiveIncidents",
                       "There are no active incidents for this caller.",
-                    )}
-              </p>
-            </div>
+                    )
+              }
+            />
           ) : (
             <>
               {incidents.map((incident) => {

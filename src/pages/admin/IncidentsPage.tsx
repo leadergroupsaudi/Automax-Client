@@ -58,6 +58,7 @@ import {
 } from "@/stores/incidentFilterStore";
 import { LocationMap } from "@/components/maps";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Column configuration
 interface ColumnConfig {
@@ -976,38 +977,43 @@ export const IncidentsPage: React.FC = () => {
             </p>
           </div>
         ) : isShortSearch || incidents.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <AlertTriangle className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
-              {isShortSearch
+          <EmptyState
+            bare
+            icon={
+              <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl">
+                <AlertTriangle className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
+              </div>
+            }
+            title={
+              isShortSearch
                 ? t("search.minCharsTitle", "Keep Typing…")
-                : t("incidents.noIncidents")}
-            </h3>
-            <p className="text-[hsl(var(--muted-foreground))] mb-6">
-              {isShortSearch
+                : t("incidents.noIncidents")
+            }
+            message={
+              isShortSearch
                 ? t(
                     "search.minCharsDesc",
                     "Enter at least 3 characters to search",
                   )
                 : hasActiveFilters
                   ? t("incidents.adjustFilters")
-                  : t("incidents.noIncidentsDesc")}
-            </p>
-            {!isShortSearch && hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
-                {t("common.clearFilters")}
-              </Button>
-            ) : !isShortSearch && canCreateIncident ? (
-              <Button
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={() => navigate("/incidents/new")}
-              >
-                {t("incidents.createIncident")}
-              </Button>
-            ) : null}
-          </div>
+                  : t("incidents.noIncidentsDesc")
+            }
+            action={
+              !isShortSearch && hasActiveFilters ? (
+                <Button variant="outline" onClick={clearFilters}>
+                  {t("common.clearFilters")}
+                </Button>
+              ) : !isShortSearch && canCreateIncident ? (
+                <Button
+                  leftIcon={<Plus className="w-4 h-4" />}
+                  onClick={() => navigate("/incidents/new")}
+                >
+                  {t("incidents.createIncident")}
+                </Button>
+              ) : null
+            }
+          />
         ) : (
           <>
             <div
