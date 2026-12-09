@@ -565,6 +565,10 @@ export const EoRecordDetailPage: React.FC = () => {
             canCreate={
               canEoRecordType(activeChild.childType.key, "create") && !archived
             }
+            canTransition={
+              canEoRecordType(activeChild.childType.key, "transition") &&
+              !archived
+            }
             typeById={typeById}
             stateMap={stateMap}
           />

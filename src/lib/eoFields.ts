@@ -208,6 +208,7 @@ const EO_STAMPED_FIELD_KINDS: Record<string, string[]> = {
   approval_date: ["date"],
   verified_by: ["user", "user_date"],
   verified_on: ["date"],
+  receipt_date: ["date"],
 };
 
 export function isStampedField(

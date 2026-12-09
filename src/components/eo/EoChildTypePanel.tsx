@@ -8,7 +8,14 @@ import {
   Plus,
   RotateCw,
 } from "lucide-react";
-import { useEoChildren } from "../../hooks/useEoRecords";
+import { useEoChildren, useEoEffectiveFields } from "../../hooks/useEoRecords";
+import { flattenRecordValues } from "../../lib/eoFields";
+import { EoFieldValue } from "./EoFieldValue";
+import {
+  EO_ASSIGNMENT_TYPE_KEY,
+  EoAssignmentReceiptStatus,
+  EoConfirmReceiptButton,
+} from "./EoAssignmentReceipt";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EoStateBadge } from "./EoStateBadge";
 import type {
@@ -22,6 +29,7 @@ interface EoChildTypePanelProps {
   childType: EoRecordType;
   linkType: EoLinkType;
   canCreate: boolean;
+  canTransition?: boolean;
   typeById: Map<string, EoRecordType>;
   stateMap: Map<string, EoWorkflowState>;
 }
@@ -36,6 +44,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   childType,
   linkType,
   canCreate,
+  canTransition = false,
   typeById,
   stateMap,
 }) => {
@@ -43,6 +52,12 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const localize = useLocalizedField();
   const [childrenPage, setChildrenPage] = useState(1);
   const childrenQuery = useEoChildren(recordId, childrenPage, childType.id);
+  const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
+  const { fields: childFields } = useEoEffectiveFields(
+    isAssignments ? childType.id : undefined,
+  );
+  const bodyField = childFields.find((f) => f.key === "assigned_body");
+  const receiptField = childFields.find((f) => f.key === "receipt_date");
   const typeName =
     localize(childType as unknown as Record<string, unknown>, "name") ||
     childType.name;
@@ -236,11 +251,32 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                     <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       {t("eo.table.state", "State")}
                     </th>
+                    {isAssignments && (
+                      <>
+                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          {t("eo.detail.assignedBody", "Body")}
+                        </th>
+                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          {t("eo.detail.receipt", "Receipt")}
+                        </th>
+                      </>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
                   {children.map((child) => {
                     const childType = typeById.get(child.record_type_id);
+                    const childValues = isAssignments
+                      ? flattenRecordValues(child)
+                      : {};
+                    const childName =
+                      localize(
+                        child as unknown as Record<string, unknown>,
+                        "subject",
+                      ) ||
+                      child.subject_en ||
+                      child.subject_ar ||
+                      child.reference;
                     return (
                       <tr
                         key={child.id}
@@ -280,6 +316,40 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                             }
                           />
                         </td>
+                        {isAssignments && (
+                          <>
+                            <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                              {bodyField ? (
+                                <EoFieldValue
+                                  field={bodyField}
+                                  value={childValues.assigned_body}
+                                  compact
+                                  recordId={child.id}
+                                />
+                              ) : (
+                                "-"
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <EoAssignmentReceiptStatus
+                                  assignment={child}
+                                  receiptDate={childValues.receipt_date}
+                                  dateField={receiptField}
+                                />
+                                {canTransition &&
+                                  !childValues.receipt_date &&
+                                  !child.closed_at && (
+                                    <EoConfirmReceiptButton
+                                      assignment={child}
+                                      recordName={`${child.reference} — ${childName}`}
+                                      fields={childFields}
+                                    />
+                                  )}
+                              </div>
+                            </td>
+                          </>
+                        )}
                       </tr>
                     );
                   })}
