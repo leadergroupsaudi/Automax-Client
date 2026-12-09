@@ -4,9 +4,14 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowRight,
+  ArrowRightLeft,
   ChevronLeft,
   ChevronRight,
   Cog,
+  FolderX,
+  MessageSquare,
+  Pencil,
+  Plus,
   RotateCw,
 } from "lucide-react";
 import {
@@ -47,6 +52,47 @@ interface EoRecordHistoryProps {
  * A failure that arrives on top of rows already on screen keeps the rows AND
  * says so, rather than replacing a trail the officer is reading with a panel.
  */
+const TONES = {
+  created: {
+    dot: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  },
+  moved: {
+    dot: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  },
+  edited: {
+    dot: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  },
+  system: {
+    dot: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300",
+  },
+  warn: {
+    dot: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  },
+};
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("") || "?";
+
+const StatePill: React.FC<{ strong?: boolean; children: React.ReactNode }> = ({
+  strong,
+  children,
+}) => (
+  <bdi
+    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+      strong
+        ? "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200"
+        : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
+    }`}
+  >
+    {children}
+  </bdi>
+);
+
 const folderNote = (comment: string) =>
   comment.trim().startsWith("documenta folder not created");
 
@@ -116,6 +162,36 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
   /** "—" for a state the server could not name. Never an empty gap. */
   const stateText = (state: EoHistoryState) =>
     state.name || t("eo.table.unknownState", "—");
+
+  const locale = lang.startsWith("ar") ? "ar" : "en";
+  const dayLabel = (iso: string) => {
+    const at = new Date(iso);
+    if (Number.isNaN(at.getTime())) return "";
+    const today = new Date(query.dataUpdatedAt || iso);
+    const startOf = (d: Date) =>
+      new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diff = Math.round((startOf(today) - startOf(at)) / 86400000);
+    if (diff === 0) return t("eo.detail.history.today", "Today");
+    if (diff === 1) return t("eo.detail.history.yesterday", "Yesterday");
+    return at.toLocaleDateString(locale, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+  const relative = (iso: string) => {
+    const at = new Date(iso).getTime();
+    if (Number.isNaN(at)) return "";
+    const secs = Math.round((at - (query.dataUpdatedAt || at)) / 1000);
+    const abs = Math.abs(secs);
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    if (abs < 60) return rtf.format(secs, "second");
+    if (abs < 3600) return rtf.format(Math.round(secs / 60), "minute");
+    if (abs < 86400) return rtf.format(Math.round(secs / 3600), "hour");
+    if (abs < 7 * 86400) return rtf.format(Math.round(secs / 86400), "day");
+    return "";
+  };
 
   return (
     // The id is the stable hook the driven spec scopes to, in the same spirit
@@ -239,11 +315,17 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
 
       {entries.length > 0 && (
         <>
-          <ol className="divide-y divide-slate-100 dark:divide-slate-700/40">
-            {entries.map((row) => {
+          <ol className="relative">
+            {entries.map((row, index) => {
               const actor = eoHistoryActor(row);
               const step = eoHistoryStep(row, lang);
               const when = eoHistoryTime(row.created_at, lang);
+              const day = dayLabel(row.created_at);
+              const showDay =
+                index === 0 || dayLabel(entries[index - 1].created_at) !== day;
+              const isLast = index === entries.length - 1;
+              const changes = row.changes ?? [];
+              const isFolder = folderNote(row.comment);
               const actorName =
                 actor.kind === "person"
                   ? actor.name
@@ -255,149 +337,248 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
                           "A user who is no longer in the system",
                         )
                       : t("eo.detail.history.byUnknown", "Actor not recorded");
+              const tone = isFolder
+                ? TONES.warn
+                : actor.kind === "system" && step.kind === "noted"
+                  ? TONES.system
+                  : step.kind === "created"
+                    ? TONES.created
+                    : step.kind === "noted"
+                      ? TONES.edited
+                      : TONES.moved;
+              const Icon = isFolder
+                ? FolderX
+                : actor.kind === "system" && step.kind === "noted"
+                  ? Cog
+                  : step.kind === "created"
+                    ? Plus
+                    : step.kind === "noted"
+                      ? Pencil
+                      : ArrowRightLeft;
+              const commentTag =
+                isFolder || row.is_system_action || actor.kind === "system"
+                  ? {
+                      label: t("eo.detail.history.tagSystem", "System note"),
+                      cls: "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+                    }
+                  : step.kind === "noted"
+                    ? {
+                        label: t(
+                          "eo.detail.history.tagChangeReason",
+                          "Change reason",
+                        ),
+                        cls: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
+                      }
+                    : {
+                        label: t("eo.detail.history.tagComment", "Comment"),
+                        cls: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200",
+                      };
+              const summary =
+                step.kind === "created"
+                  ? t("eo.detail.history.sumCreated", "created the record")
+                  : step.kind === "moved" || step.kind === "left"
+                    ? t("eo.detail.history.sumMoved", "changed the status")
+                    : isFolder
+                      ? t(
+                          "eo.detail.history.folderTitle",
+                          "Attachments folder not ready",
+                        )
+                      : changes.length > 0
+                        ? t("eo.detail.history.sumUpdated", {
+                            count: changes.length,
+                            defaultValue: "updated {{count}} field(s)",
+                          })
+                        : t("eo.detail.history.noted", "Details updated");
 
               return (
-                <li key={row.id} className="py-4 first:pt-1 last:pb-1">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                      {/*
-                        The actor is named in English in both locales: there is
-                        no performed_by_name_ar, because models.User has no
-                        Arabic name column. Only the wording AROUND the name is
-                        translated — <bdi> keeps a Latin name from reordering
-                        the Arabic line around it.
-                      */}
-                      <bdi>{actorName}</bdi>
-                      {actor.automatic && actor.kind === "person" && (
-                        // Both true at once: an action that failed during this
-                        // person's move is journalled against them AND flagged
-                        // as written by the system.
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-500/10 text-xs font-medium text-slate-700 dark:text-slate-200">
-                          <Cog className="w-3 h-3" aria-hidden="true" />
-                          {t("eo.detail.history.automatic", "automatic")}
-                        </span>
-                      )}
-                    </p>
-                    {when.machine ? (
-                      <time
-                        dateTime={when.machine}
-                        className="text-xs text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap"
-                      >
-                        {when.readable}
-                      </time>
-                    ) : (
-                      <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                        {when.readable}
+                <li key={row.id} className="relative">
+                  {showDay && (
+                    <div className="flex items-center gap-3 pt-2 pb-3 first:pt-0">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        {day}
                       </span>
-                    )}
-                  </div>
-
-                  <p className="mt-1 text-sm text-slate-700 dark:text-slate-300 flex items-center gap-1.5 flex-wrap">
-                    {step.kind === "moved" && (
-                      <>
-                        <bdi className="font-medium">
-                          {stateText(step.from)}
-                        </bdi>
-                        <ArrowRight
-                          className="w-4 h-4 rtl:-rotate-180 text-slate-600 dark:text-slate-300 flex-shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="sr-only">
-                          {t("eo.detail.history.toState", "to")}
-                        </span>
-                        <bdi className="font-medium">{stateText(step.to)}</bdi>
-                      </>
-                    )}
-                    {/*
-                      A create row has NO from-state. It is an origin, and it
-                      says so in words — never "— → Received", which reads as a
-                      trail with a hole in it.
-                    */}
-                    {step.kind === "created" &&
-                      t("eo.detail.history.created", {
-                        state: stateText(step.to),
-                        defaultValue: "Record created in {{state}}",
-                      })}
-                    {step.kind === "left" &&
-                      t("eo.detail.history.left", {
-                        state: stateText(step.from),
-                        defaultValue: "Left {{state}}",
-                      })}
-                    {/*
-                      An edit journals a values diff with no state at all, and
-                      its comment is the change reason, which may be blank. The
-                      row would otherwise be an empty line in the register.
-                    */}
-                    {step.kind === "noted" &&
-                      (folderNote(row.comment)
-                        ? t(
-                            "eo.detail.history.folderTitle",
-                            "Attachments folder not ready",
-                          )
-                        : t("eo.detail.history.noted", "Details updated"))}
-                  </p>
-
-                  {(row.changes?.length ?? 0) > 0 && (
-                    <div className="mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 px-3 py-2">
-                      <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
-                        {actor.kind === "person"
-                          ? t("eo.detail.history.changedBy", {
-                              name: actorName,
-                              defaultValue: "Changed by {{name}}",
-                            })
-                          : t(
-                              "eo.detail.history.changedAutomatically",
-                              "Changed automatically",
-                            )}
-                      </p>
-                      <dl className="space-y-1.5">
-                        {row.changes!.map((c) => (
-                          <div
-                            key={c.key}
-                            className="grid grid-cols-1 sm:grid-cols-[minmax(8rem,12rem)_1fr] gap-x-3 text-sm"
-                          >
-                            <dt className="text-slate-600 dark:text-slate-400">
-                              <bdi>{changeLabel(c)}</bdi>
-                            </dt>
-                            <dd className="flex items-center gap-1.5 flex-wrap text-slate-800 dark:text-slate-200">
-                              <span className="line-through decoration-slate-400 text-slate-500 dark:text-slate-400">
-                                <EoFieldValue
-                                  field={fieldFor(c)}
-                                  value={c.old}
-                                  recordId={row.record_id}
-                                />
-                              </span>
-                              <ArrowRight
-                                className="w-3.5 h-3.5 rtl:-rotate-180 text-slate-500 flex-shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span className="sr-only">
-                                {t("eo.detail.history.toState", "to")}
-                              </span>
-                              <EoFieldValue
-                                field={fieldFor(c)}
-                                value={c.new}
-                                recordId={row.record_id}
-                              />
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
+                      <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
                     </div>
                   )}
+                  <div className="relative flex gap-3 pb-5">
+                    {!isLast && (
+                      <span
+                        className="absolute top-9 bottom-0 start-[15px] w-px bg-slate-200 dark:bg-slate-700"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-slate-800 ${tone.dot}`}
+                      aria-hidden="true"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
 
-                  {row.comment.trim() && (
-                    <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">
-                      <bdi>
-                        {folderNote(row.comment)
-                          ? t(
-                              "eo.detail.history.folderNote",
-                              "The folder for this record's attachments could not be created when the record was saved. It will be created automatically the first time someone attaches a file. If attaching a file still fails, contact the system administrator.",
-                            )
-                          : row.comment}
-                      </bdi>
-                    </p>
-                  )}
+                    <div className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 shadow-sm">
+                      <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                              actor.kind === "person"
+                                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200"
+                                : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {actor.kind === "person" ? (
+                              initials(actorName)
+                            ) : (
+                              <Cog className="h-3.5 w-3.5" />
+                            )}
+                          </span>
+                          <p className="min-w-0 text-sm text-slate-700 dark:text-slate-300">
+                            <bdi className="font-semibold text-slate-900 dark:text-white">
+                              {actorName}
+                            </bdi>{" "}
+                            <span>{summary}</span>
+                            {actor.automatic && actor.kind === "person" && (
+                              <span className="ms-2 inline-flex items-center gap-1 rounded-md bg-slate-500/10 px-1.5 py-0.5 align-middle text-xs font-medium text-slate-700 dark:text-slate-200">
+                                <Cog className="h-3 w-3" aria-hidden="true" />
+                                {t("eo.detail.history.automatic", "automatic")}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        {when.machine ? (
+                          <time
+                            dateTime={when.machine}
+                            title={when.readable}
+                            className="whitespace-nowrap text-xs tabular-nums text-slate-500 dark:text-slate-400"
+                          >
+                            {relative(row.created_at) || when.readable}
+                          </time>
+                        ) : (
+                          <span className="whitespace-nowrap text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                            {when.readable}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-3 px-4 pb-3 pt-2">
+                        {step.kind === "moved" && (
+                          <div className="flex flex-wrap items-center gap-2 text-sm">
+                            <StatePill>{stateText(step.from)}</StatePill>
+                            <ArrowRight
+                              className="h-4 w-4 flex-shrink-0 text-slate-400 rtl:-rotate-180"
+                              aria-hidden="true"
+                            />
+                            <span className="sr-only">
+                              {t("eo.detail.history.toState", "to")}
+                            </span>
+                            <StatePill strong>{stateText(step.to)}</StatePill>
+                          </div>
+                        )}
+                        {step.kind === "created" && (
+                          <p className="flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                            {t("eo.detail.history.createdIn", "Created in")}
+                            <StatePill strong>{stateText(step.to)}</StatePill>
+                          </p>
+                        )}
+                        {step.kind === "left" && (
+                          <p className="text-sm text-slate-700 dark:text-slate-300">
+                            {t("eo.detail.history.left", {
+                              state: stateText(step.from),
+                              defaultValue: "Left {{state}}",
+                            })}
+                          </p>
+                        )}
+
+                        {changes.length > 0 && (
+                          <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
+                            <div className="hidden grid-cols-[minmax(8rem,14rem)_1fr_1fr] bg-slate-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-900/40 dark:text-slate-400 sm:grid">
+                              <span>
+                                {t("eo.detail.history.colField", "Field")}
+                              </span>
+                              <span>
+                                {t("eo.detail.history.colBefore", "Before")}
+                              </span>
+                              <span>
+                                {t("eo.detail.history.colAfter", "After")}
+                              </span>
+                            </div>
+                            <dl className="divide-y divide-slate-100 dark:divide-slate-700/60">
+                              {changes.map((c) => (
+                                <div
+                                  key={c.key}
+                                  className="grid grid-cols-1 gap-1 px-3 py-2 text-sm sm:grid-cols-[minmax(8rem,14rem)_1fr_1fr] sm:gap-3"
+                                >
+                                  <dt className="font-medium text-slate-700 dark:text-slate-300">
+                                    <bdi>{changeLabel(c)}</bdi>
+                                  </dt>
+                                  <dd className="min-w-0 rounded-md bg-red-50 px-2 py-1 text-red-800 dark:bg-red-900/20 dark:text-red-200">
+                                    <span className="sr-only">
+                                      {t(
+                                        "eo.detail.history.colBefore",
+                                        "Before",
+                                      )}
+                                      :{" "}
+                                    </span>
+                                    <EoFieldValue
+                                      field={fieldFor(c)}
+                                      value={c.old}
+                                      recordId={row.record_id}
+                                    />
+                                  </dd>
+                                  <dd className="min-w-0 rounded-md bg-emerald-50 px-2 py-1 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-200">
+                                    <span className="sr-only">
+                                      {t("eo.detail.history.colAfter", "After")}
+                                      :{" "}
+                                    </span>
+                                    <EoFieldValue
+                                      field={fieldFor(c)}
+                                      value={c.new}
+                                      recordId={row.record_id}
+                                    />
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
+                        )}
+
+                        {row.comment.trim() &&
+                          !(
+                            step.kind === "created" &&
+                            row.comment.trim() === "record created"
+                          ) && (
+                            <div
+                              className={`flex gap-2 rounded-lg px-3 py-2 text-sm ${
+                                isFolder
+                                  ? "bg-amber-50 text-amber-900 dark:bg-amber-900/20 dark:text-amber-100"
+                                  : "bg-slate-50 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300"
+                              }`}
+                            >
+                              <MessageSquare
+                                className="mt-0.5 h-4 w-4 flex-shrink-0 opacity-60"
+                                aria-hidden="true"
+                              />
+                              <div className="min-w-0">
+                                <span
+                                  className={`mb-1 inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${commentTag.cls}`}
+                                >
+                                  {commentTag.label}
+                                </span>
+                                <p className="whitespace-pre-wrap break-words">
+                                  <bdi>
+                                    {isFolder
+                                      ? t(
+                                          "eo.detail.history.folderNote",
+                                          "The folder for this record's attachments could not be created when the record was saved. It will be created automatically the first time someone attaches a file. If attaching a file still fails, contact the system administrator.",
+                                        )
+                                      : row.comment}
+                                  </bdi>
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                      </div>
+                    </div>
+                  </div>
                 </li>
               );
             })}
