@@ -134,6 +134,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const editable = useMemo(() => writableFields(fields), [fields]);
   const late = !!record?.late;
   const lateReasonsOpen = !!record && (late || !!record.escalated);
+  const planHidden =
+    recordType.key === "eo_directive" && form?.record_kind !== "decision";
   const displayed = useMemo(
     () =>
       mandatoryFirst(
@@ -148,10 +150,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             !(
               isReasonField(f) &&
               (!record || (LATE_REASON_KEYS.has(f.key) && !lateReasonsOpen))
-            ),
+            ) &&
+            !(f.key === "plan_required" && planHidden),
         ),
       ),
-    [fields, record, lateReasonsOpen],
+    [fields, record, lateReasonsOpen, planHidden],
   );
 
   /**
@@ -221,10 +224,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const handleChange = (key: string, value: unknown) => {
     const head =
       fillsBodyHead && key === "assigned_body" ? bodyHead(value) : undefined;
+    const clearsPlan =
+      recordType.key === "eo_directive" &&
+      key === "record_kind" &&
+      value !== "decision";
     setForm((prev) => ({
       ...(prev ?? {}),
       [key]: value,
       ...(head ? { supporting_user: head } : {}),
+      ...(clearsPlan ? { plan_required: "" } : {}),
     }));
     setErrors((prev) => ({ ...prev, [key]: undefined, submit: undefined }));
   };

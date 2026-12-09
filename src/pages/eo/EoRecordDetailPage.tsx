@@ -197,9 +197,14 @@ export const EoRecordDetailPage: React.FC = () => {
             "state_id",
             "record_type_id",
             "parent_record_id",
-          ].includes(f.key),
+          ].includes(f.key) &&
+          !(
+            f.key === "plan_required" &&
+            "record_kind" in values &&
+            values.record_kind !== "decision"
+          ),
       ),
-    [fields],
+    [fields, values],
   );
 
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.

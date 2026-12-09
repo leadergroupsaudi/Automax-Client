@@ -6106,6 +6106,7 @@
       "lateActionRequired": "This item is past its due date. Give the corrective action: what will be done to finish it.",
       "carriedOverFrom": "Carried over from {{reference}} — read only",
       "carriedOver": "Carried over from the directive — read only",
+      "hijriDate": "Hijri date",
       "systemManaged": "Set automatically by the system",
       "selectPlaceholder": "Select…",
       "options": {
