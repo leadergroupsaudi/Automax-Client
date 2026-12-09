@@ -242,6 +242,15 @@ export interface EoRecordListResponse {
  *  - both state ids null — an edit or a note, which changed values rather than
  *    state.
  */
+export interface EoHistoryChange {
+  key: string;
+  label: string;
+  label_ar: string;
+  kind: string;
+  old: unknown;
+  new: unknown;
+}
+
 export interface EoRecordHistoryEntry {
   id: string;
   record_id: string;
@@ -256,6 +265,7 @@ export interface EoRecordHistoryEntry {
   comment: string;
   old_values: EoValues | null;
   new_values: EoValues | null;
+  changes?: EoHistoryChange[];
   is_system_action: boolean;
   created_at: string;
   /** "" when the actor cannot be named. NEVER a placeholder sentence. */

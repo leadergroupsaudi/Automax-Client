@@ -26,7 +26,7 @@ import {
   toFileIdList,
 } from "../../lib/eoFields";
 import type { EoFieldDefinition } from "../../types/eoRecord";
-import type { User } from "../../types";
+import type { Department, User } from "../../types";
 import {
   eoDepartmentTreeNodes,
   eoUserDisplayName,
@@ -54,6 +54,7 @@ interface EoFieldInputProps {
    * to decide which files already have a working download link.
    */
   persistedValue?: unknown;
+  usersOfBody?: string | null;
 }
 
 /**
@@ -211,6 +212,7 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   locked = false,
   recordId,
   persistedValue,
+  usersOfBody,
 }) => {
   const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
@@ -225,24 +227,52 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   const disabled = disabledProp || locked;
 
   const needsUsers = field.kind === "user";
+  const filtersByBody = field.kind === "user" && usersOfBody !== undefined;
   const needsDepartments =
     field.kind === "org_unit" ||
     field.kind === "multi_org_unit" ||
-    field.kind === "external_body";
+    field.kind === "external_body" ||
+    filtersByBody;
 
   const usersQuery = useEoUserDirectory(needsUsers);
   const departmentsQuery = useEoDepartmentDirectory(needsDepartments);
 
+  const bodyScope = useMemo(() => {
+    if (!filtersByBody) return null;
+    if (!usersOfBody) return new Set<string>();
+    const find = (list: Department[]): Department | undefined => {
+      for (const d of list) {
+        if (d.id === usersOfBody) return d;
+        const hit = find(d.children ?? []);
+        if (hit) return hit;
+      }
+      return undefined;
+    };
+    const root = find(departmentsQuery.data?.data ?? []);
+    return new Set(
+      root ? flattenEoDepartments([root]).map((d) => d.id) : [usersOfBody],
+    );
+  }, [filtersByBody, usersOfBody, departmentsQuery.data]);
+
   const userOptions = useMemo(
     () =>
-      ((usersQuery.data?.data ?? []) as User[])
+      (
+        (usersQuery.data?.data ?? []) as (User & {
+          department_ids?: string[];
+        })[]
+      )
         .filter((u) => u.is_active !== false)
+        .filter(
+          (u) =>
+            !bodyScope ||
+            (u.department_ids ?? []).some((id) => bodyScope.has(id)),
+        )
         .map((u) => ({
           value: u.id,
           label: eoUserDisplayName(u),
           description: u.email,
         })),
-    [usersQuery.data],
+    [usersQuery.data, bodyScope],
   );
 
   const departmentTree = useMemo(
@@ -507,16 +537,36 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
             options={userOptions}
             value={asString(value)}
             onChange={set}
-            disabled={disabled || usersQuery.isLoading}
+            disabled={
+              disabled ||
+              usersQuery.isLoading ||
+              (filtersByBody && !usersOfBody)
+            }
             searchable
             clearable={!required}
             placeholder={
               usersQuery.isLoading
                 ? t("common.loading", "Loading…")
-                : t("eo.form.selectUser", "Select a user")
+                : filtersByBody && !usersOfBody
+                  ? t(
+                      "eo.form.selectBodyFirst",
+                      "Select the organizational unit first",
+                    )
+                  : t("eo.form.selectUser", "Select a user")
             }
             error={error}
           />
+          {filtersByBody &&
+            usersOfBody &&
+            !usersQuery.isLoading &&
+            userOptions.length === 0 && (
+              <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                {t(
+                  "eo.form.noUsersInBody",
+                  "No users belong to the selected organizational unit.",
+                )}
+              </p>
+            )}
           {help && (
             <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
               {help}

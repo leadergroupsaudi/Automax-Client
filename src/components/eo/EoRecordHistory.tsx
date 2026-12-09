@@ -15,12 +15,18 @@ import {
   eoHistoryTime,
   type EoHistoryState,
 } from "../../lib/eoHistory";
-import type { EoRecordHistoryResponse } from "../../types/eoRecord";
+import type {
+  EoFieldDefinition,
+  EoHistoryChange,
+  EoRecordHistoryResponse,
+} from "../../types/eoRecord";
+import { EoFieldValue } from "./EoFieldValue";
 
 interface EoRecordHistoryProps {
   query: UseQueryResult<EoRecordHistoryResponse, unknown>;
   page: number;
   onPageChange: (page: number) => void;
+  fields?: EoFieldDefinition[];
 }
 
 /**
@@ -41,12 +47,26 @@ interface EoRecordHistoryProps {
  * A failure that arrives on top of rows already on screen keeps the rows AND
  * says so, rather than replacing a trail the officer is reading with a panel.
  */
+const folderNote = (comment: string) =>
+  comment.trim().startsWith("documenta folder not created");
+
 export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
   query,
   page,
   onPageChange,
+  fields = [],
 }) => {
   const { t, i18n } = useTranslation();
+  const fieldFor = (c: EoHistoryChange): EoFieldDefinition =>
+    fields.find((f) => f.key === c.key) ??
+    ({
+      key: c.key,
+      label: c.label,
+      label_ar: c.label_ar,
+      kind: c.kind,
+    } as unknown as EoFieldDefinition);
+  const changeLabel = (c: EoHistoryChange) =>
+    (lang.startsWith("ar") ? c.label_ar : c.label) || c.label || c.key;
   const lang = i18n.language;
 
   const entries = query.data?.data ?? [];
@@ -309,12 +329,73 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
                       row would otherwise be an empty line in the register.
                     */}
                     {step.kind === "noted" &&
-                      t("eo.detail.history.noted", "Details updated")}
+                      (folderNote(row.comment)
+                        ? t(
+                            "eo.detail.history.folderTitle",
+                            "Attachments folder not ready",
+                          )
+                        : t("eo.detail.history.noted", "Details updated"))}
                   </p>
+
+                  {(row.changes?.length ?? 0) > 0 && (
+                    <div className="mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 px-3 py-2">
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                        {actor.kind === "person"
+                          ? t("eo.detail.history.changedBy", {
+                              name: actorName,
+                              defaultValue: "Changed by {{name}}",
+                            })
+                          : t(
+                              "eo.detail.history.changedAutomatically",
+                              "Changed automatically",
+                            )}
+                      </p>
+                      <dl className="space-y-1.5">
+                        {row.changes!.map((c) => (
+                          <div
+                            key={c.key}
+                            className="grid grid-cols-1 sm:grid-cols-[minmax(8rem,12rem)_1fr] gap-x-3 text-sm"
+                          >
+                            <dt className="text-slate-600 dark:text-slate-400">
+                              <bdi>{changeLabel(c)}</bdi>
+                            </dt>
+                            <dd className="flex items-center gap-1.5 flex-wrap text-slate-800 dark:text-slate-200">
+                              <span className="line-through decoration-slate-400 text-slate-500 dark:text-slate-400">
+                                <EoFieldValue
+                                  field={fieldFor(c)}
+                                  value={c.old}
+                                  recordId={row.record_id}
+                                />
+                              </span>
+                              <ArrowRight
+                                className="w-3.5 h-3.5 rtl:-rotate-180 text-slate-500 flex-shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="sr-only">
+                                {t("eo.detail.history.toState", "to")}
+                              </span>
+                              <EoFieldValue
+                                field={fieldFor(c)}
+                                value={c.new}
+                                recordId={row.record_id}
+                              />
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
 
                   {row.comment.trim() && (
                     <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">
-                      <bdi>{row.comment}</bdi>
+                      <bdi>
+                        {folderNote(row.comment)
+                          ? t(
+                              "eo.detail.history.folderNote",
+                              "The folder for this record's attachments could not be created when the record was saved. It will be created automatically the first time someone attaches a file. If attaching a file still fails, contact the system administrator.",
+                            )
+                          : row.comment}
+                      </bdi>
                     </p>
                   )}
                 </li>

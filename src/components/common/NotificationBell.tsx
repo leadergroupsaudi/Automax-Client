@@ -50,6 +50,10 @@ export const NotificationBell: React.FC = () => {
       navigate(`/admin/error-logs?search=${errorMatch[1]}`);
       return;
     }
+    if (type && id && type.startsWith("eo:")) {
+      navigate(`/eo/${type.slice(3)}/${id}`);
+      return;
+    }
     if (type && id) {
       switch (type.toLowerCase()) {
         case "incident":

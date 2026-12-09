@@ -92,6 +92,8 @@ const REPORT_ONLY_KEYS = new Set([
   "he_direction_recorded_at",
 ]);
 
+const CLOSURE_KEYS = new Set(["closure_notes", "completion_evidence"]);
+
 const isReasonField = (field: EoFieldDefinition): boolean =>
   field.required_mode === "never" &&
   (field.key === "change_reason" || LATE_REASON_KEYS.has(field.key));
@@ -146,6 +148,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               isScheduledDue(f)) &&
             !isStampedField(f) &&
             !REPORT_ONLY_KEYS.has(f.key) &&
+            !(!record && CLOSURE_KEYS.has(f.key)) &&
             !(!record && f.required_mode === "at_state") &&
             !(
               isReasonField(f) &&
@@ -221,6 +224,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return walk(departmentsQuery.data?.data ?? [])?.manager_id ?? undefined;
   };
 
+  const delegatesByBody = recordType.key === "eo_directive";
+  const asBodyId = (v: unknown): string | null =>
+    typeof v === "string" && v ? v : null;
+
   const handleChange = (key: string, value: unknown) => {
     const head =
       fillsBodyHead && key === "assigned_body" ? bodyHead(value) : undefined;
@@ -228,8 +235,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       recordType.key === "eo_directive" &&
       key === "record_kind" &&
       value !== "decision";
+    const clearsDelegate =
+      delegatesByBody &&
+      key === "owning_body_id" &&
+      value !== form?.owning_body_id;
     setForm((prev) => ({
       ...(prev ?? {}),
+      ...(clearsDelegate ? { assigned_user_id: "" } : {}),
       [key]: value,
       ...(head ? { supporting_user: head } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
@@ -405,6 +417,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           locked={locked}
           recordId={record?.id}
           persistedValue={persisted[field.key]}
+          usersOfBody={
+            delegatesByBody && field.key === "assigned_user_id"
+              ? asBodyId(form.owning_body_id)
+              : undefined
+          }
         />
       </div>
     );

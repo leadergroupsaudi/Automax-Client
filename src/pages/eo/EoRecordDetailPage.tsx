@@ -505,6 +505,7 @@ export const EoRecordDetailPage: React.FC = () => {
               query={historyQuery}
               page={historyPage}
               onPageChange={setHistoryPage}
+              fields={fields}
             />
           </div>
         ) : tab === "attachments" ? (

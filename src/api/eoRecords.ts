@@ -83,6 +83,7 @@ export interface EoDirectoryUser {
   username: string;
   email: string;
   is_active: boolean;
+  department_ids?: string[];
 }
 
 export interface EoDirectoryBody {
