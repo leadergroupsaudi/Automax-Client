@@ -56,6 +56,8 @@ interface EoTransitionModalProps {
   fields: EoFieldDefinition[];
   /** Where to send a user who must supply a value this modal cannot take. */
   editPath?: string;
+  usersOfBody?: Record<string, string | null>;
+  defaults?: EoValues;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -111,6 +113,8 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   transitionsQuery,
   fields,
   editPath,
+  usersOfBody,
+  defaults,
   isOpen,
   onClose,
 }) => {
@@ -262,7 +266,19 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     setSelectedTransitionId(id);
     // Each transition declares its own fields; carrying the previous one's
     // answers over would post keys the new transition does not declare.
-    setValues({});
+    const declared = new Set(
+      (transitions.find((tr) => tr.id === id)?.field_changes ?? []).map(
+        (c) => c.field_name,
+      ),
+    );
+    setValues(
+      Object.fromEntries(
+        Object.entries(defaults ?? {}).filter(
+          ([k, v]) =>
+            declared.has(k) && v !== undefined && v !== null && v !== "",
+        ),
+      ),
+    );
     setFiles([]);
     resetErrors();
   };
@@ -702,6 +718,11 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                       error={fieldErrors[field.key]}
                       disabled={executeTransition.isPending}
                       recordId={recordId}
+                      usersOfBody={
+                        usersOfBody && field.key in usersOfBody
+                          ? usersOfBody[field.key]
+                          : undefined
+                      }
                     />
                   ))}
                 </div>
