@@ -1,13 +1,25 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarClock,
+  Loader2,
+  Lock,
+  Pencil,
+  Save,
+} from "lucide-react";
 import { toast } from "sonner";
 import { EoFieldInput } from "./EoFieldInput";
 import {
   EoChangeReasonModal,
   type EoPendingChange,
 } from "./EoChangeReasonModal";
+import {
+  EoDelayReasonModal,
+  type EoDelayKey,
+  type EoDelayValues,
+} from "./EoDelayReasonModal";
 import {
   useEoDepartmentDirectory,
   useEoEffectiveFields,
@@ -158,12 +170,12 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               isReasonField(f) &&
               (!record ||
                 f.key === "change_reason" ||
-                (LATE_REASON_KEYS.has(f.key) && !lateReasonsOpen))
+                (LATE_REASON_KEYS.has(f.key) && (!lateReasonsOpen || late)))
             ) &&
             !(f.key === "plan_required" && planHidden),
         ),
       ),
-    [fields, record, lateReasonsOpen, planHidden],
+    [fields, record, lateReasonsOpen, late, planHidden],
   );
 
   /**
@@ -216,7 +228,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   const fillsBodyHead =
     recordType.key === "eo_assignment" &&
-    editable.some((f) => f.key === "supporting_user");
+    editable.some(
+      (f) => f.key === "supporting_user" || f.key === "assigned_user_id",
+    );
   const departmentsQuery = useEoDepartmentDirectory(fillsBodyHead);
   const bodyHead = (bodyId: unknown): string | undefined => {
     const walk = (list: Department[]): Department | undefined => {
@@ -230,6 +244,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return walk(departmentsQuery.data?.data ?? [])?.manager_id ?? undefined;
   };
 
+  const bodyKeyOf: Record<string, string> =
+    recordType.key === "eo_directive"
+      ? { assigned_user_id: "owning_body_id" }
+      : recordType.key === "eo_assignment"
+        ? {
+            assigned_user_id: "assigned_body",
+            assignment_owner: "assigned_body",
+          }
+        : {};
   const delegatesByBody = recordType.key === "eo_directive";
   const asBodyId = (v: unknown): string | null =>
     typeof v === "string" && v ? v : null;
@@ -245,11 +268,18 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       delegatesByBody &&
       key === "owning_body_id" &&
       value !== form?.owning_body_id;
+    const movesAssignee =
+      fillsBodyHead &&
+      key === "assigned_body" &&
+      value !== form?.assigned_body &&
+      (isEmptyValue(form?.assigned_user_id) ||
+        form?.assigned_user_id === bodyHead(form?.assigned_body));
     setForm((prev) => ({
       ...(prev ?? {}),
       ...(clearsDelegate ? { assigned_user_id: "" } : {}),
       [key]: value,
       ...(head ? { supporting_user: head } : {}),
+      ...(movesAssignee ? { assigned_user_id: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
     }));
     setErrors((prev) => ({ ...prev, [key]: undefined, submit: undefined }));
@@ -272,23 +302,6 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           field: label,
           defaultValue: `${label} is required`,
         });
-      }
-    }
-
-    if (late) {
-      for (const field of editable) {
-        if (!isReasonField(field) || !LATE_REASON_KEYS.has(field.key)) continue;
-        if (!isEmptyValue(form?.[field.key])) continue;
-        next[field.key] =
-          field.key === "delay_reason"
-            ? t(
-                "eo.form.lateReasonRequired",
-                "This item is past its due date. Give the reason for the delay.",
-              )
-            : t(
-                "eo.form.lateActionRequired",
-                "This item is past its due date. Give the corrective action: what will be done to finish it.",
-              );
       }
     }
 
@@ -358,7 +371,42 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   const asksReason =
     !!record && editable.some((f) => f.key === "change_reason");
+  const asksDelay =
+    late &&
+    editable.some((f) => f.key === "delay_reason") &&
+    editable.some((f) => f.key === "corrective_action");
   const [pending, setPending] = useState<EoPendingChange[] | null>(null);
+  const [pendingPayload, setPendingPayload] = useState<EoValues | null>(null);
+  const [delayOpen, setDelayOpen] = useState(false);
+  const [delayThenSave, setDelayThenSave] = useState(false);
+  const [delayDraft, setDelayDraft] = useState<EoDelayValues>({
+    delay_reason: "",
+    corrective_action: "",
+  });
+  const [delayErrors, setDelayErrors] = useState<
+    Partial<Record<EoDelayKey, string>>
+  >({});
+  const [openedAt, setOpenedAt] = useState(0);
+
+  const textOf = (v: unknown) => (typeof v === "string" ? v : "");
+  const delayMissing = (values: EoValues | null) =>
+    isEmptyValue(textOf(values?.delay_reason).trim()) ||
+    isEmptyValue(textOf(values?.corrective_action).trim());
+
+  const openDelay = (
+    thenSave: boolean,
+    errs: Partial<Record<EoDelayKey, string>> = {},
+    from: EoValues | null = form,
+  ) => {
+    setDelayDraft({
+      delay_reason: textOf(from?.delay_reason),
+      corrective_action: textOf(from?.corrective_action),
+    });
+    setDelayErrors(errs);
+    setDelayThenSave(thenSave);
+    setOpenedAt(Date.now());
+    setDelayOpen(true);
+  };
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | undefined>();
 
@@ -383,6 +431,22 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         return;
       }
       setPending(null);
+      const {
+        delay_reason: delayErr,
+        corrective_action: actionErr,
+        ...others
+      } = apiErrors;
+      if (asksDelay && (delayErr || actionErr)) {
+        openDelay(
+          true,
+          { delay_reason: delayErr, corrective_action: actionErr },
+          values,
+        );
+        if (Object.keys(others).length > 0) {
+          setErrors((prev) => ({ ...prev, ...others }));
+        }
+        return;
+      }
       if (Object.keys(apiErrors).length > 0) {
         setErrors((prev) => ({ ...prev, ...apiErrors }));
       }
@@ -405,9 +469,87 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     }
     setReasonError(undefined);
     void submitValues({
-      ...buildValuesPayload(fields, form ?? {}),
+      ...(pendingPayload ?? buildValuesPayload(fields, form ?? {})),
       change_reason: text,
     });
+  };
+
+  const proceed = async (payload: EoValues) => {
+    if (asksReason) {
+      const changes = displayed
+        .filter(
+          (f) =>
+            f.key !== "change_reason" &&
+            Object.prototype.hasOwnProperty.call(payload, f.key) &&
+            !sameValue(persisted[f.key], payload[f.key]),
+        )
+        .map((f) => ({
+          field: f,
+          old: persisted[f.key],
+          next: payload[f.key],
+        }));
+      const delayChanged = Array.from(LATE_REASON_KEYS).some(
+        (k) =>
+          Object.prototype.hasOwnProperty.call(payload, k) &&
+          !sameValue(persisted[k], payload[k]),
+      );
+      if (changes.length === 0) {
+        if (delayChanged) {
+          await submitValues(payload);
+          return;
+        }
+        toast.info(
+          t(
+            "eo.changeReason.nothing",
+            "Nothing has changed, so there is nothing to save.",
+          ),
+        );
+        return;
+      }
+      setReason("");
+      setReasonError(undefined);
+      setPendingPayload(payload);
+      setPending(changes);
+      return;
+    }
+    await submitValues(payload);
+  };
+
+  const confirmDelay = () => {
+    const next: Partial<Record<EoDelayKey, string>> = {};
+    if (!delayDraft.delay_reason.trim()) {
+      next.delay_reason = t(
+        "eo.form.lateReasonRequired",
+        "This item is past its due date. Give the reason for the delay.",
+      );
+    }
+    if (!delayDraft.corrective_action.trim()) {
+      next.corrective_action = t(
+        "eo.form.lateActionRequired",
+        "This item is past its due date. Give the corrective action: what will be done to finish it.",
+      );
+    }
+    if (Object.keys(next).length > 0) {
+      setDelayErrors(next);
+      return;
+    }
+    const filled = {
+      delay_reason: delayDraft.delay_reason.trim(),
+      corrective_action: delayDraft.corrective_action.trim(),
+    };
+    setForm((prev) => ({ ...(prev ?? {}), ...filled }));
+    setErrors((prev) => ({
+      ...prev,
+      delay_reason: undefined,
+      corrective_action: undefined,
+    }));
+    setDelayOpen(false);
+    if (delayThenSave) {
+      void proceed({
+        ...buildValuesPayload(fields, { ...(form ?? {}), ...filled }),
+        ...filled,
+      });
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -422,35 +564,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       return;
     }
     setErrors({});
-    const payload = buildValuesPayload(fields, form ?? {});
-    if (asksReason) {
-      const changes = displayed
-        .filter(
-          (f) =>
-            f.key !== "change_reason" &&
-            Object.prototype.hasOwnProperty.call(payload, f.key) &&
-            !sameValue(persisted[f.key], payload[f.key]),
-        )
-        .map((f) => ({
-          field: f,
-          old: persisted[f.key],
-          next: payload[f.key],
-        }));
-      if (changes.length === 0) {
-        toast.info(
-          t(
-            "eo.changeReason.nothing",
-            "Nothing has changed, so there is nothing to save.",
-          ),
-        );
-        return;
-      }
-      setReason("");
-      setReasonError(undefined);
-      setPending(changes);
+    if (asksDelay && delayMissing(form)) {
+      openDelay(true);
       return;
     }
-    await submitValues(payload);
+    const payload = buildValuesPayload(fields, form ?? {});
+    if (asksDelay) {
+      for (const k of LATE_REASON_KEYS) payload[k] = textOf(form?.[k]).trim();
+    }
+    await proceed(payload);
   };
 
   if (isLoading || !form) {
@@ -493,8 +615,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           recordId={record?.id}
           persistedValue={persisted[field.key]}
           usersOfBody={
-            delegatesByBody && field.key === "assigned_user_id"
-              ? asBodyId(form.owning_body_id)
+            bodyKeyOf[field.key]
+              ? asBodyId(form[bodyKeyOf[field.key]])
               : undefined
           }
         />
@@ -526,7 +648,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {late && (
+      {late && !asksDelay && (
         <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
@@ -536,6 +658,56 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 "This item is past its due date. Give the reason for the delay and the corrective action before saving.",
               )}
             </p>
+          </div>
+        </div>
+      )}
+      {asksDelay && (
+        <div className="rounded-xl border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-900/20 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <CalendarClock className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-red-800 dark:text-red-200">
+                {t("eo.delayReason.title", "This item is late")}
+              </p>
+              {delayMissing(form) ? (
+                <p className="mt-0.5 text-sm text-red-700 dark:text-red-300">
+                  {t(
+                    "eo.delayReason.missing",
+                    "The reason for the delay and the corrective action are required before it can be updated.",
+                  )}
+                </p>
+              ) : (
+                <dl className="mt-2 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-red-700/80 dark:text-red-300/80">
+                      {t("eo.delayReason.reasonLabel", "Reason for the delay")}
+                    </dt>
+                    <dd className="whitespace-pre-line break-words text-red-900 dark:text-red-100">
+                      {textOf(form.delay_reason)}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-red-700/80 dark:text-red-300/80">
+                      {t("eo.delayReason.actionLabel", "Corrective action")}
+                    </dt>
+                    <dd className="whitespace-pre-line break-words text-red-900 dark:text-red-100">
+                      {textOf(form.corrective_action)}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => openDelay(false)}
+              disabled={isSubmitting}
+              className="inline-flex flex-shrink-0 items-center gap-1.5 self-start rounded-lg border border-red-300 dark:border-red-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors disabled:opacity-50"
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              {delayMissing(form)
+                ? t("eo.delayReason.give", "Give the reason")
+                : t("eo.delayReason.change", "Change")}
+            </button>
           </div>
         </div>
       )}
@@ -616,6 +788,32 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         }}
         onCancel={() => setPending(null)}
         onConfirm={confirmReason}
+      />
+
+      <EoDelayReasonModal
+        isOpen={delayOpen}
+        dueDate={record?.due_date}
+        now={openedAt}
+        values={delayDraft}
+        errors={delayErrors}
+        submitting={!!isSubmitting}
+        cancelLabel={t("eo.changeReason.back", "Back to editing")}
+        saveLabel={
+          delayThenSave
+            ? t("eo.delayReason.saveAndContinue", "Save and continue")
+            : t("eo.delayReason.done", "Done")
+        }
+        onChange={(patch) => {
+          setDelayDraft((prev) => ({ ...prev, ...patch }));
+          setDelayErrors((prev) => ({
+            ...prev,
+            ...Object.fromEntries(
+              Object.keys(patch).map((k) => [k, undefined]),
+            ),
+          }));
+        }}
+        onCancel={() => setDelayOpen(false)}
+        onConfirm={confirmDelay}
       />
     </form>
   );

@@ -5,6 +5,8 @@ import { useEoTransitions, eoKeys } from "../../hooks/useEoRecords";
 import { EoTransitionModal } from "./EoTransitionModal";
 import { EoFieldValue } from "./EoFieldValue";
 import type { EoFieldDefinition, EoRecord } from "../../types/eoRecord";
+import { eoAssignmentPeople } from "../../lib/eoAssignment";
+import { flattenRecordValues } from "../../lib/eoFields";
 
 export const EO_ASSIGNMENT_TYPE_KEY = "eo_assignment";
 
@@ -59,6 +61,10 @@ export const EoConfirmReceiptButton: React.FC<EoConfirmReceiptButtonProps> = ({
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const transitionsQuery = useEoTransitions(open ? assignment.id : "");
+  const people = eoAssignmentPeople(
+    EO_ASSIGNMENT_TYPE_KEY,
+    flattenRecordValues(assignment),
+  );
 
   return (
     <>
@@ -76,6 +82,8 @@ export const EoConfirmReceiptButton: React.FC<EoConfirmReceiptButtonProps> = ({
           transitions={transitionsQuery.data?.data ?? []}
           transitionsQuery={transitionsQuery}
           fields={fields}
+          usersOfBody={people.usersOfBody}
+          defaults={people.defaults}
           isOpen={open}
           onClose={() => {
             setOpen(false);

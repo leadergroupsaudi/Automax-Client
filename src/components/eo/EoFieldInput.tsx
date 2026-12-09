@@ -239,7 +239,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
 
   const bodyScope = useMemo(() => {
     if (!filtersByBody) return null;
-    if (!usersOfBody) return new Set<string>();
+    if (!usersOfBody)
+      return { ids: new Set<string>(), heads: new Set<string>() };
     const find = (list: Department[]): Department | undefined => {
       for (const d of list) {
         if (d.id === usersOfBody) return d;
@@ -249,9 +250,15 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
       return undefined;
     };
     const root = find(departmentsQuery.data?.data ?? []);
-    return new Set(
-      root ? flattenEoDepartments([root]).map((d) => d.id) : [usersOfBody],
-    );
+    const units = root ? flattenEoDepartments([root]) : [];
+    return {
+      ids: new Set(units.length ? units.map((d) => d.id) : [usersOfBody]),
+      heads: new Set(
+        units
+          .flatMap((d) => [d.manager_id, d.supervisor_id])
+          .filter((id): id is string => !!id),
+      ),
+    };
   }, [filtersByBody, usersOfBody, departmentsQuery.data]);
 
   const userOptions = useMemo(
@@ -265,7 +272,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
         .filter(
           (u) =>
             !bodyScope ||
-            (u.department_ids ?? []).some((id) => bodyScope.has(id)),
+            bodyScope.heads.has(u.id) ||
+            (u.department_ids ?? []).some((id) => bodyScope.ids.has(id)),
         )
         .map((u) => ({
           value: u.id,
