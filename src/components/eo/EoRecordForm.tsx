@@ -4,7 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
 import { EoFieldInput } from "./EoFieldInput";
-import { useEoEffectiveFields, useEoRecord } from "../../hooks/useEoRecords";
+import {
+  useEoDepartmentDirectory,
+  useEoEffectiveFields,
+  useEoRecord,
+} from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   EO_NOT_FUTURE_DATE_KEYS,
@@ -29,6 +33,7 @@ import type {
   EoRecordType,
   EoValues,
 } from "../../types/eoRecord";
+import type { Department } from "../../types";
 
 interface EoRecordFormProps {
   recordType: EoRecordType;
@@ -197,8 +202,30 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return persisted.due_date ?? "";
   };
 
+  const fillsBodyHead =
+    recordType.key === "eo_assignment" &&
+    editable.some((f) => f.key === "supporting_user");
+  const departmentsQuery = useEoDepartmentDirectory(fillsBodyHead);
+  const bodyHead = (bodyId: unknown): string | undefined => {
+    const walk = (list: Department[]): Department | undefined => {
+      for (const d of list) {
+        if (d.id === bodyId) return d;
+        const hit = walk(d.children ?? []);
+        if (hit) return hit;
+      }
+      return undefined;
+    };
+    return walk(departmentsQuery.data?.data ?? [])?.manager_id ?? undefined;
+  };
+
   const handleChange = (key: string, value: unknown) => {
-    setForm((prev) => ({ ...(prev ?? {}), [key]: value }));
+    const head =
+      fillsBodyHead && key === "assigned_body" ? bodyHead(value) : undefined;
+    setForm((prev) => ({
+      ...(prev ?? {}),
+      [key]: value,
+      ...(head ? { supporting_user: head } : {}),
+    }));
     setErrors((prev) => ({ ...prev, [key]: undefined, submit: undefined }));
   };
 
