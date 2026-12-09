@@ -319,7 +319,7 @@ export const EoRecordsPage: React.FC = () => {
           >
             <Plus className="w-4 h-4" />
             {routeType.key === "eo_directive"
-              ? t("eo.registerDirective", "Register Directive")
+              ? t("eo.registerDirective", "Register")
               : t("eo.newRecord", "New record")}
           </Link>
         )}

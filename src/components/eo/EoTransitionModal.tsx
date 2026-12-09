@@ -183,6 +183,15 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     [fields],
   );
 
+  const [fieldElsewhere, conditionErrors] = useMemo(() => {
+    const onFields: [string, string][] = [];
+    const conditions: [string, string][] = [];
+    for (const entry of Object.entries(elsewhereErrors)) {
+      (fieldByKey.has(entry[0]) ? onFields : conditions).push(entry);
+    }
+    return [onFields, conditions];
+  }, [elsewhereErrors, fieldByKey]);
+
   /**
    * The controls this transition asks for: its declared field changes in
    * configuration order, each paired with the type's own field definition so
@@ -737,7 +746,33 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
               {/* Case 2: values the server demands that this modal cannot
                   post. Shown verbatim — they are English by backend design —
                   with the one instruction that can resolve them. */}
-              {Object.keys(elsewhereErrors).length > 0 && (
+              {conditionErrors.length > 0 && (
+                <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                        {t(
+                          "eo.transition.blockedByConditions",
+                          "This step can't run yet:",
+                        )}
+                      </p>
+                      <ul className="mt-2 space-y-1">
+                        {conditionErrors.map(([key, message]) => (
+                          <li
+                            key={key}
+                            className="text-sm text-amber-700 dark:text-amber-400"
+                          >
+                            {message}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {fieldElsewhere.length > 0 && (
                 <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-4">
                   <div className="flex items-start gap-3">
                     <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
@@ -749,30 +784,28 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                         )}
                       </p>
                       <ul className="mt-2 space-y-1">
-                        {Object.entries(elsewhereErrors).map(
-                          ([key, message]) => (
-                            <li
-                              key={key}
-                              className="text-sm text-red-700 dark:text-red-400"
-                            >
-                              {fieldByKey.get(key) ? (
-                                <>
-                                  <span className="font-medium">
-                                    {localize(
-                                      fieldByKey.get(key) as unknown as Record<
-                                        string,
-                                        unknown
-                                      >,
-                                      "label",
-                                    )}
-                                  </span>
-                                  {": "}
-                                </>
-                              ) : null}
-                              {message}
-                            </li>
-                          ),
-                        )}
+                        {fieldElsewhere.map(([key, message]) => (
+                          <li
+                            key={key}
+                            className="text-sm text-red-700 dark:text-red-400"
+                          >
+                            {fieldByKey.get(key) ? (
+                              <>
+                                <span className="font-medium">
+                                  {localize(
+                                    fieldByKey.get(key) as unknown as Record<
+                                      string,
+                                      unknown
+                                    >,
+                                    "label",
+                                  )}
+                                </span>
+                                {": "}
+                              </>
+                            ) : null}
+                            {message}
+                          </li>
+                        ))}
                       </ul>
                       <p className="mt-2 text-sm text-red-700 dark:text-red-400">
                         {t(

@@ -78,24 +78,23 @@ const FIELD_RULES: Rule[] = [
   {
     test: /plan .*not approved|not approved yet/i,
     key: "eo.errors.planNotApproved",
-    fallback: "The execution plan must be approved first.",
+    fallback: "The decision plan must be approved first.",
   },
   {
-    test: /has no execution plan|prepare it and/i,
+    test: /has no (execution|decision) plan|prepare it and/i,
     key: "eo.errors.planMissing",
-    fallback: "Prepare the execution plan and have it approved first.",
+    fallback: "Prepare the decision plan and have it approved first.",
   },
   {
-    test: /requires an execution plan|cannot be assigned directly/i,
+    test: /requires an? (execution|decision) plan|cannot be assigned directly/i,
     key: "eo.errors.planNeeded",
-    fallback:
-      "This directive needs an approved execution plan before it can be assigned.",
+    fallback: "This needs an approved decision plan before it can be assigned.",
   },
   {
-    test: /does not require an execution plan|assign it directly/i,
+    test: /does not require an? (execution|decision) plan|assign it directly/i,
     key: "eo.errors.planNotNeeded",
     fallback:
-      "This directive doesn't need an execution plan. Use “Assign directly” instead.",
+      "This doesn't need a decision plan. Use “Assign directly” instead.",
   },
   {
     test: /comment/i,
