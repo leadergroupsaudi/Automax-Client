@@ -6111,6 +6111,7 @@
       "lateActionRequired": "تجاوز هذا العنصر تاريخ استحقاقه. اذكر الإجراء التصحيحي: ما الذي سيتم لإنجاز العمل.",
       "carriedOverFrom": "منقول من {{reference}} — للقراءة فقط",
       "carriedOver": "منقول من التوجيه — للقراءة فقط",
+      "hijriDate": "التاريخ الهجري",
       "systemManaged": "يُحدَّد تلقائيًا من النظام",
       "selectPlaceholder": "اختر…",
       "options": {

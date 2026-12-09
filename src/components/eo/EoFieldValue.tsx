@@ -8,7 +8,12 @@ import {
   useEoRecord,
   useEoUserDirectory,
 } from "../../hooks/useEoRecords";
-import { eoRecordLabel, toFileIdList } from "../../lib/eoFields";
+import {
+  EO_HIJRI_DATE_KEYS,
+  eoHijriDate,
+  eoRecordLabel,
+  toFileIdList,
+} from "../../lib/eoFields";
 import { EoFileLinks } from "./EoFileField";
 import type { EoFieldDefinition } from "../../types/eoRecord";
 import type { Department, User } from "../../types";
@@ -63,7 +68,7 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
   compact = false,
   recordId,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
   // A dropdown's labels come from its static list or its option source (§7.3).
   const resolvedOptions = useEoFieldOptions(
@@ -215,8 +220,21 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
       );
     }
 
-    case "date":
-      return <span className={textClass}>{formatDate(value)}</span>;
+    case "date": {
+      const hijri = EO_HIJRI_DATE_KEYS.has(field.key)
+        ? eoHijriDate(value, i18n.language)
+        : "";
+      return (
+        <span className={textClass}>
+          {formatDate(value)}
+          {hijri && (
+            <span className="ms-2 text-[hsl(var(--muted-foreground))]">
+              ({hijri})
+            </span>
+          )}
+        </span>
+      );
+    }
 
     case "date_time":
       return <span className={textClass}>{formatDate(value, true)}</span>;
