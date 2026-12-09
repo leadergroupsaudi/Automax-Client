@@ -5,12 +5,23 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { X, ArrowRight, AlertCircle, Loader2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
-import { eoKeys, useExecuteEoTransition } from "../../hooks/useEoRecords";
+import {
+  eoKeys,
+  useEoRecord,
+  useExecuteEoTransition,
+  useUpdateEoRecord,
+} from "../../hooks/useEoRecords";
+import {
+  EoDelayReasonModal,
+  type EoDelayKey,
+  type EoDelayValues,
+} from "./EoDelayReasonModal";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   eoErrorMessage,
   eoFieldErrorMap,
   eoRefusalMessage,
+  flattenRecordValues,
   isStampedField,
 } from "../../lib/eoFields";
 import {
@@ -244,7 +255,115 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     } as EoFieldDefinition;
   }, [attachmentRequirement, fieldByKey]);
 
+  const delayRecordQuery = useEoRecord(isOpen ? recordId : "");
+  const delayRecord = delayRecordQuery.data?.data;
+  const updateRecord = useUpdateEoRecord();
+  const [delayDraft, setDelayDraft] = useState<EoDelayValues | null>(null);
+  const [delayErrors, setDelayErrors] = useState<
+    Partial<Record<EoDelayKey, string>>
+  >({});
+  const delayText = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const delayStored = delayRecord ? flattenRecordValues(delayRecord) : {};
+  const delayMissing =
+    !!delayRecord?.late &&
+    fieldByKey.has("delay_reason") &&
+    fieldByKey.has("corrective_action") &&
+    (!delayText(delayStored.delay_reason) ||
+      !delayText(delayStored.corrective_action));
+
   if (!isOpen) return null;
+
+  if (delayMissing && delayRecord) {
+    const draft = delayDraft ?? {
+      delay_reason: delayText(delayStored.delay_reason),
+      corrective_action: delayText(delayStored.corrective_action),
+    };
+    const saveDelay = async () => {
+      const next: Partial<Record<EoDelayKey, string>> = {};
+      if (!draft.delay_reason.trim()) {
+        next.delay_reason = t(
+          "eo.form.lateReasonRequired",
+          "This item is past its due date. Give the reason for the delay.",
+        );
+      }
+      if (!draft.corrective_action.trim()) {
+        next.corrective_action = t(
+          "eo.form.lateActionRequired",
+          "This item is past its due date. Give the corrective action: what will be done to finish it.",
+        );
+      }
+      if (Object.keys(next).length > 0) {
+        setDelayErrors(next);
+        return;
+      }
+      try {
+        await updateRecord.mutateAsync({
+          id: delayRecord.id,
+          data: {
+            record_type_id: delayRecord.record_type_id,
+            values: {
+              delay_reason: draft.delay_reason.trim(),
+              corrective_action: draft.corrective_action.trim(),
+            },
+          },
+        });
+        await delayRecordQuery.refetch();
+        setDelayDraft(null);
+        setDelayErrors({});
+        toast.success(
+          t(
+            "eo.delayReason.savedMove",
+            "The reason for the delay is saved. Now choose the step.",
+          ),
+        );
+      } catch (error: unknown) {
+        const apiErrors = eoFieldErrorMap(error);
+        if (apiErrors.delay_reason || apiErrors.corrective_action) {
+          setDelayErrors({
+            delay_reason: apiErrors.delay_reason,
+            corrective_action: apiErrors.corrective_action,
+          });
+          return;
+        }
+        toast.error(
+          eoErrorMessage(
+            error,
+            t(
+              "eo.delayReason.failed",
+              "The reason could not be saved. Try again.",
+            ),
+          ),
+        );
+      }
+    };
+    return (
+      <EoDelayReasonModal
+        isOpen
+        dueDate={delayRecord.due_date}
+        now={delayRecordQuery.dataUpdatedAt}
+        values={draft}
+        errors={delayErrors}
+        submitting={updateRecord.isPending}
+        cancelLabel={t("common.cancel", "Cancel")}
+        saveLabel={t("eo.delayReason.saveAndContinue", "Save and continue")}
+        onChange={(patch) => {
+          setDelayDraft({ ...draft, ...patch });
+          setDelayErrors((prev) => ({
+            ...prev,
+            ...Object.fromEntries(
+              Object.keys(patch).map((k) => [k, undefined]),
+            ),
+          }));
+        }}
+        onCancel={() => {
+          setDelayDraft(null);
+          setDelayErrors({});
+          onClose();
+        }}
+        onConfirm={() => void saveDelay()}
+      />
+    );
+  }
 
   const resetErrors = () => {
     setFieldErrors({});

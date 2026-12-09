@@ -6055,6 +6055,7 @@
       "missing": "The reason for the delay and the corrective action are required before it can be updated.",
       "missingOther": "The reason for the delay and the corrective action have not been given yet.",
       "saved": "The reason for the delay is saved.",
+      "savedMove": "The reason for the delay is saved. Now choose the step.",
       "failed": "The reason could not be saved. Try again."
     },
     "changeReason": {
