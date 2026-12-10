@@ -7,6 +7,7 @@ import {
   ChevronRight,
   AlertCircle,
   Briefcase,
+  CalendarClock,
 } from "lucide-react";
 import {
   useEoRecordTypes,
@@ -137,7 +138,14 @@ export const EoRecordsPage: React.FC = () => {
     data,
     isLoading: listLoading,
     error,
+    dataUpdatedAt,
   } = isMyAssigned ? mineQuery : allQuery;
+  const daysLate = (due?: string | null) => {
+    if (!due) return 0;
+    const day = new Date(`${due.slice(0, 10)}T00:00:00`).getTime();
+    if (Number.isNaN(day)) return 0;
+    return Math.max(1, Math.floor((dataUpdatedAt - day) / 86400000));
+  };
   // A disabled query is not "loading", so the catalogue's own wait has to be
   // counted here — otherwise the empty state flashes "No records yet" while
   // the route's record type is still being resolved.
@@ -437,13 +445,33 @@ export const EoRecordsPage: React.FC = () => {
                           </td>
                         )}
                         <td className="px-6 py-4">
-                          <EoStateBadge
-                            state={
-                              rec.state_id
-                                ? stateMap.get(rec.state_id)
-                                : undefined
-                            }
-                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <EoStateBadge
+                              state={
+                                rec.state_id
+                                  ? stateMap.get(rec.state_id)
+                                  : undefined
+                              }
+                            />
+                            {rec.late && (
+                              <span
+                                title={t("eo.table.lateTitle", {
+                                  date: formatDate(rec.due_date),
+                                  defaultValue: "Past its due date ({{date}})",
+                                })}
+                                className="inline-flex items-center gap-1 rounded-full border border-red-600/40 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-700 dark:border-red-400/40 dark:text-red-300"
+                              >
+                                <CalendarClock
+                                  className="h-3 w-3"
+                                  aria-hidden="true"
+                                />
+                                {t("eo.table.late", {
+                                  count: daysLate(rec.due_date),
+                                  defaultValue: "Late · {{count}}d",
+                                })}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-6 py-4">
                           <span

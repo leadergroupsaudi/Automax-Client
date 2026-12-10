@@ -6131,6 +6131,9 @@
       "state": "State",
       "priority": "Priority",
       "dueDate": "Due date",
+      "late_one": "Late · {{count}} day",
+      "late_other": "Late · {{count}} days",
+      "lateTitle": "Past its due date ({{date}})",
       "unknownState": "—"
     },
     "priority": {
