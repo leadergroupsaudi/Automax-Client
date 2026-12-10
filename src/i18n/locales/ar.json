@@ -6334,6 +6334,7 @@
       "noChildrenOfType": "لا توجد سجلات {{name}} بعد.",
       "addChildOfType": "إضافة {{name}}",
       "tabs": {
+        "closure": "متطلبات الإغلاق",
         "details": "التفاصيل",
         "children": "السجلات الفرعية",
         "hierarchy": "التسلسل الهرمي",
@@ -6405,6 +6406,8 @@
       },
       "plannedPercent": "النسبة المخططة",
       "actualPercent": "النسبة الفعلية",
+      "closureLocked": "يُتاح عندما تصل مهام أحد التكليفات إلى 100%.",
+      "closureHint": "استخدم نقل ← طلب الإغلاق لتقديم النتيجة والمخرجات والأدلة.",
       "planVersion": "الإصدار",
       "planVersionN": "الإصدار {{n}}",
       "planRejectedOn": "رُفضت في {{date}}"

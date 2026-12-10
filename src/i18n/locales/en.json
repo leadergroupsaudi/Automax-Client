@@ -6313,6 +6313,7 @@
       "noChildrenOfType": "No {{name}} records yet.",
       "addChildOfType": "Add {{name}}",
       "tabs": {
+        "closure": "Closure Requirements",
         "details": "Details",
         "children": "Children",
         "hierarchy": "Hierarchy",
@@ -6384,6 +6385,8 @@
       },
       "plannedPercent": "Planned %",
       "actualPercent": "Actual %",
+      "closureLocked": "Opens once an assignment's tasks reach 100%.",
+      "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
       "planRejectedOn": "Rejected on {{date}}"
