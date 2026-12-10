@@ -790,17 +790,16 @@ export function useEoTaskPlanOnlyKeys(
   const parent = useEoRecord(isTask ? (parentId ?? "") : "", { retry: false })
     .data?.data;
   const parentValues = parent?.values ?? {};
-  const parentIsDirective = Object.hasOwn(parentValues, "record_kind");
+  const parentIsAssignment = Object.hasOwn(parentValues, "assigned_body");
   const grand = useEoRecord(
-    isTask && parent && !parentIsDirective
-      ? (parent.parent_record_id ?? "")
-      : "",
+    isTask && parentIsAssignment ? (parent?.parent_record_id ?? "") : "",
     { retry: false },
   ).data?.data;
-  if (!isTask) return EMPTY_KEYS;
-  const directive = parentIsDirective ? parent : grand;
-  const values = directive?.values ?? {};
-  if (!directive || !Object.hasOwn(values, "record_kind")) return EMPTY_KEYS;
+  if (!isTask || !parent) return EMPTY_KEYS;
+  const top = parentIsAssignment ? grand : parent;
+  if (!top) return EMPTY_KEYS;
+  const values = top.values ?? {};
+  if (Object.hasOwn(values, "plan_end")) return EMPTY_KEYS;
   const planned =
     values.record_kind === "decision" && values.plan_required === "plan";
   return planned ? EMPTY_KEYS : EO_TASK_PLAN_ONLY_KEYS;

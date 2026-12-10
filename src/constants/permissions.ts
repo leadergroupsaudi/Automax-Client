@@ -263,7 +263,7 @@ export type EoTypeAction = "view" | "create" | "update" | "transition";
 /** The MODULE code each action demands, the first half of the AND. */
 export const EO_MODULE_CODE: Record<EoTypeAction, string> = {
   view: PERMISSIONS.EO_VIEW,
-  create: PERMISSIONS.EO_CREATE,
+  create: PERMISSIONS.EO_VIEW,
   update: PERMISSIONS.EO_UPDATE,
   transition: PERMISSIONS.EO_TRANSITION,
 };
