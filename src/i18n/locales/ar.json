@@ -6140,6 +6140,13 @@
       "state": "الحالة",
       "priority": "الأولوية",
       "dueDate": "تاريخ الاستحقاق",
+      "late_zero": "متأخر",
+      "late_one": "متأخر · يوم واحد",
+      "late_two": "متأخر · يومان",
+      "late_few": "متأخر · {{count}} أيام",
+      "late_many": "متأخر · {{count}} يوماً",
+      "late_other": "متأخر · {{count}} يوم",
+      "lateTitle": "تجاوز تاريخ الاستحقاق ({{date}})",
       "unknownState": "—"
     },
     "priority": {
