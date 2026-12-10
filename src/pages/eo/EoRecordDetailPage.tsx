@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   AlertCircle,
   Archive,
-  CalendarClock,
   GitBranch,
   Paperclip,
   Pencil,
@@ -16,14 +15,7 @@ import {
   useEoEffectiveFields,
   useEoTransitions,
   useEoStateMap,
-  useUpdateEoRecord,
 } from "../../hooks/useEoRecords";
-import { toast } from "sonner";
-import {
-  EoDelayReasonModal,
-  type EoDelayKey,
-  type EoDelayValues,
-} from "../../components/eo/EoDelayReasonModal";
 import { useEoHistory } from "../../hooks/useEoHistory";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
@@ -45,12 +37,7 @@ import type {
   EoTrackerStatus,
 } from "../../types/eoTracker";
 import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
-import {
-  eoAttachmentCount,
-  eoErrorMessage,
-  eoFieldErrorMap,
-  flattenRecordValues,
-} from "../../lib/eoFields";
+import { eoAttachmentCount, flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
 import { eoAssignmentPeople } from "../../lib/eoAssignment";
 
@@ -232,93 +219,6 @@ export const EoRecordDetailPage: React.FC = () => {
   const registerPath = typeKey ? `/eo/${typeKey}` : "/eo/records";
 
   const assignmentPeople = eoAssignmentPeople(recordType?.key, values);
-  const updateRecord = useUpdateEoRecord();
-  const textOf = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-  const takesDelay =
-    fields.some((f) => f.key === "delay_reason") &&
-    fields.some((f) => f.key === "corrective_action");
-  const delayMissing =
-    !!record?.late &&
-    takesDelay &&
-    (!textOf(values.delay_reason) || !textOf(values.corrective_action));
-  const asksDelay = delayMissing && canUpdate;
-  const [delayOpen, setDelayOpen] = useState(false);
-  const [delayPromptedFor, setDelayPromptedFor] = useState<string | null>(null);
-  const [delayDraft, setDelayDraft] = useState<EoDelayValues>({
-    delay_reason: "",
-    corrective_action: "",
-  });
-  const [delayErrors, setDelayErrors] = useState<
-    Partial<Record<EoDelayKey, string>>
-  >({});
-  const openDelay = () => {
-    setDelayDraft({
-      delay_reason: textOf(values.delay_reason),
-      corrective_action: textOf(values.corrective_action),
-    });
-    setDelayErrors({});
-    setDelayOpen(true);
-  };
-  if (asksDelay && record && delayPromptedFor !== record.id) {
-    setDelayPromptedFor(record.id);
-    openDelay();
-  }
-  const saveDelay = async () => {
-    if (!record) return;
-    const next: Partial<Record<EoDelayKey, string>> = {};
-    if (!delayDraft.delay_reason.trim()) {
-      next.delay_reason = t(
-        "eo.form.lateReasonRequired",
-        "This item is past its due date. Give the reason for the delay.",
-      );
-    }
-    if (!delayDraft.corrective_action.trim()) {
-      next.corrective_action = t(
-        "eo.form.lateActionRequired",
-        "This item is past its due date. Give the corrective action: what will be done to finish it.",
-      );
-    }
-    if (Object.keys(next).length > 0) {
-      setDelayErrors(next);
-      return;
-    }
-    try {
-      await updateRecord.mutateAsync({
-        id: record.id,
-        data: {
-          record_type_id: record.record_type_id,
-          values: {
-            delay_reason: delayDraft.delay_reason.trim(),
-            corrective_action: delayDraft.corrective_action.trim(),
-          },
-        },
-      });
-      setDelayOpen(false);
-      toast.success(
-        t("eo.delayReason.saved", "The reason for the delay is saved."),
-      );
-    } catch (error: unknown) {
-      const apiErrors = eoFieldErrorMap(error);
-      const own = {
-        delay_reason: apiErrors.delay_reason,
-        corrective_action: apiErrors.corrective_action,
-      };
-      if (own.delay_reason || own.corrective_action) {
-        setDelayErrors(own);
-        return;
-      }
-      toast.error(
-        eoErrorMessage(
-          error,
-          t(
-            "eo.delayReason.failed",
-            "The reason could not be saved. Try again.",
-          ),
-        ),
-      );
-    }
-  };
-
   if (recordQuery.isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -478,40 +378,6 @@ export const EoRecordDetailPage: React.FC = () => {
           typeById={typeById}
         />
       </div>
-
-      {delayMissing && (
-        <div className="rounded-xl border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-900/20 p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <CalendarClock className="w-5 h-5 shrink-0 text-red-600 dark:text-red-400" />
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-medium text-red-800 dark:text-red-300">
-                {t("eo.delayReason.title", "This item is late")}
-              </h3>
-              <p className="mt-0.5 text-sm text-red-700 dark:text-red-400">
-                {canUpdate
-                  ? t(
-                      "eo.delayReason.missing",
-                      "The reason for the delay and the corrective action are required before it can be updated.",
-                    )
-                  : t(
-                      "eo.delayReason.missingOther",
-                      "The reason for the delay and the corrective action have not been given yet.",
-                    )}
-              </p>
-            </div>
-            {canUpdate && (
-              <button
-                type="button"
-                onClick={openDelay}
-                className="inline-flex shrink-0 items-center gap-1.5 self-start sm:self-center rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors"
-              >
-                <Pencil className="w-4 h-4" aria-hidden="true" />
-                {t("eo.delayReason.give", "Give the reason")}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
 
       {archived && (
         <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">
@@ -733,28 +599,6 @@ export const EoRecordDetailPage: React.FC = () => {
           defaults={assignmentPeople.defaults}
           isOpen={showTransitions}
           onClose={() => setShowTransitions(false)}
-        />
-      )}
-
-      {canUpdate && takesDelay && (
-        <EoDelayReasonModal
-          isOpen={delayOpen}
-          dueDate={record.due_date}
-          now={recordQuery.dataUpdatedAt}
-          values={delayDraft}
-          errors={delayErrors}
-          submitting={updateRecord.isPending}
-          onChange={(patch) => {
-            setDelayDraft((prev) => ({ ...prev, ...patch }));
-            setDelayErrors((prev) => ({
-              ...prev,
-              ...Object.fromEntries(
-                Object.keys(patch).map((k) => [k, undefined]),
-              ),
-            }));
-          }}
-          onCancel={() => setDelayOpen(false)}
-          onConfirm={() => void saveDelay()}
         />
       )}
     </div>
