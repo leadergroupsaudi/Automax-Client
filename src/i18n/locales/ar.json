@@ -6403,6 +6403,8 @@
         "failed": "تعذّر تحميل التسلسل الهرمي",
         "truncated": "لا يُعرض كل ما تحت هذا السجل. افتح سجلاً في مستوى أدنى لعرض الباقي."
       },
+      "plannedPercent": "النسبة المخططة",
+      "actualPercent": "النسبة الفعلية",
       "planVersion": "الإصدار",
       "planVersionN": "الإصدار {{n}}",
       "planRejectedOn": "رُفضت في {{date}}"

@@ -6382,6 +6382,8 @@
         "failed": "The hierarchy could not be loaded",
         "truncated": "Not everything under this record is shown. Open a record further down to see the rest."
       },
+      "plannedPercent": "Planned %",
+      "actualPercent": "Actual %",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
       "planRejectedOn": "Rejected on {{date}}"
