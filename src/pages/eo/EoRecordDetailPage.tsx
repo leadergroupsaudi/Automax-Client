@@ -40,7 +40,7 @@ import type {
 import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
 import { eoAttachmentCount, flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
-import { eoAssignmentPeople } from "../../lib/eoAssignment";
+import { eoAssignmentPeople, eoChildCreateOpen } from "../../lib/eoAssignment";
 
 type TabKey =
   | "details"
@@ -577,7 +577,14 @@ export const EoRecordDetailPage: React.FC = () => {
             childType={activeChild.childType}
             linkType={activeChild.linkType}
             canCreate={
-              canEoRecordType(activeChild.childType.key, "create") && !archived
+              canEoRecordType(activeChild.childType.key, "create") &&
+              !archived &&
+              eoChildCreateOpen(
+                activeChild.childType.key,
+                record.state_id
+                  ? stateMap.get(record.state_id)?.code
+                  : undefined,
+              )
             }
             canTransition={
               canEoRecordType(activeChild.childType.key, "transition") &&

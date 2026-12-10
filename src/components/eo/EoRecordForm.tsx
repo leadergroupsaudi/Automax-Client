@@ -8,7 +8,7 @@ import {
   EoChangeReasonModal,
   type EoPendingChange,
 } from "./EoChangeReasonModal";
-import { eoUserBodyKeys } from "../../lib/eoAssignment";
+import { eoMilestoneNames, eoUserBodyKeys } from "../../lib/eoAssignment";
 import {
   useEoDepartmentDirectory,
   useEoEffectiveFields,
@@ -145,6 +145,20 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const taskPlanOnly = useEoTaskPlanOnlyKeys(
     recordType.key,
     record?.parent_record_id ?? parentRecord?.id,
+  );
+  const milestonePlanId =
+    recordType.key === "eo_task" && typeof form?.parent_plan === "string"
+      ? form.parent_plan
+      : "";
+  const milestonePlan = useEoRecord(milestonePlanId, { retry: false }).data
+    ?.data;
+  const milestoneOptions = useMemo(
+    () =>
+      eoMilestoneNames(milestonePlan?.values?.milestones).map((name) => ({
+        value: name,
+        label: name,
+      })),
+    [milestonePlan],
   );
   const displayed = useMemo(
     () =>
@@ -489,7 +503,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return (
       <div key={field.key} className={wide ? "md:col-span-2" : ""}>
         <EoFieldInput
-          field={field}
+          field={
+            recordType.key === "eo_task" && field.key === "milestone"
+              ? {
+                  ...field,
+                  kind: "dropdown",
+                  config: { ...field.config, options: milestoneOptions },
+                }
+              : field
+          }
           value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
