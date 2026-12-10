@@ -6030,34 +6030,6 @@
     "uploadFailed": "Upload failed. Please try again."
   },
   "eo": {
-    "delayReason": {
-      "title": "This item is late",
-      "subtitle": "Record why it is late and what will be done to finish it. Both are required before the item can be updated.",
-      "dueOn": "Due on {{date}}",
-      "daysLate_one": "{{count}} day late",
-      "daysLate_other": "{{count}} days late",
-      "reasonLabel": "Reason for the delay",
-      "reasonPlaceholder": "For example: the supporting body sent its input two weeks late",
-      "reasonHint": "Pick a common reason or write your own.",
-      "actionLabel": "Corrective action",
-      "actionPlaceholder": "For example: weekly follow-up with the supporting body; finish by 30 December",
-      "actionHint": "What will be done, by whom and by when. Press Ctrl + Enter to save.",
-      "suggestWaiting": "Waiting on another body",
-      "suggestResources": "Resources not available",
-      "suggestApprovals": "Approvals took longer than planned",
-      "suggestScope": "The scope of work grew",
-      "later": "Later",
-      "save": "Save the reason",
-      "saveAndContinue": "Save and continue",
-      "done": "Done",
-      "give": "Give the reason",
-      "change": "Change",
-      "missing": "The reason for the delay and the corrective action are required before it can be updated.",
-      "missingOther": "The reason for the delay and the corrective action have not been given yet.",
-      "saved": "The reason for the delay is saved.",
-      "savedMove": "The reason for the delay is saved. Now choose the step.",
-      "failed": "The reason could not be saved. Try again."
-    },
     "changeReason": {
       "title": "Review your changes",
       "subtitle": "Tell us why you are making these changes. The reason is saved in the record's history.",
@@ -6139,6 +6111,9 @@
     "priority": {
       "normal": "Normal",
       "high": "High",
+      "critical": "Critical",
+      "medium": "Medium",
+      "low": "Low",
       "urgent": "Urgent"
     },
     "filters": {

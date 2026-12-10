@@ -29,9 +29,14 @@ import {
 import type { EoRecord, EoRecordFilter } from "../../types/eoRecord";
 
 const PRIORITY_CLASSES: Record<string, string> = {
+  critical:
+    "bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30",
   urgent:
     "bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30",
   high: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30",
+  medium:
+    "bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30",
+  low: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/30",
   normal:
     "bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/30",
 };

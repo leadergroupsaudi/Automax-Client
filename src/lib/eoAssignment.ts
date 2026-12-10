@@ -15,13 +15,10 @@ export const eoAssignmentPeople = (
   if (typeKey !== EO_ASSIGNMENT_KEY) return {};
   const body = asId(values.assigned_body);
   return {
-    usersOfBody: { assignment_owner: body, assigned_user_id: body },
+    usersOfBody: { assignment_owner: body, supporting_user: body },
     defaults: {
       assignment_owner:
-        asId(values.assignment_owner) ??
-        asId(values.assigned_user_id) ??
-        asId(values.supporting_user) ??
-        "",
+        asId(values.assignment_owner) ?? asId(values.supporting_user) ?? "",
     },
   };
 };
