@@ -209,7 +209,7 @@ export const EoRecordDetailPage: React.FC = () => {
             "record_kind" in values &&
             values.record_kind !== "decision"
           ) &&
-          !taskPlanOnly.has(f.key),
+          !(taskPlanOnly.has(f.key) && !values.parent_plan),
       ),
     [fields, values, taskPlanOnly],
   );

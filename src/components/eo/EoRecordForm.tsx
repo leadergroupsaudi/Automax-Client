@@ -165,10 +165,14 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 LATE_REASON_KEYS.has(f.key))
             ) &&
             !(f.key === "plan_required" && planHidden) &&
-            !taskPlanOnly.has(f.key),
+            !(
+              taskPlanOnly.has(f.key) &&
+              !record?.values?.parent_plan &&
+              !errors[f.key]
+            ),
         ),
       ),
-    [fields, record, planHidden, taskPlanOnly],
+    [fields, record, planHidden, taskPlanOnly, errors],
   );
 
   /**

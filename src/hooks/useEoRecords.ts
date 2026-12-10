@@ -795,13 +795,12 @@ export function useEoTaskPlanOnlyKeys(
     isTask && parentIsAssignment ? (parent?.parent_record_id ?? "") : "",
     { retry: false },
   ).data?.data;
-  if (!isTask || !parent) return EMPTY_KEYS;
+  if (!isTask) return EMPTY_KEYS;
   const top = parentIsAssignment ? grand : parent;
-  if (!top) return EMPTY_KEYS;
-  const values = top.values ?? {};
-  if (Object.hasOwn(values, "plan_end")) return EMPTY_KEYS;
+  const values = top?.values ?? {};
   const planned =
-    values.record_kind === "decision" && values.plan_required === "plan";
+    Object.hasOwn(values, "plan_end") ||
+    (values.record_kind === "decision" && values.plan_required === "plan");
   return planned ? EMPTY_KEYS : EO_TASK_PLAN_ONLY_KEYS;
 }
 
