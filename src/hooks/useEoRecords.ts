@@ -774,3 +774,36 @@ export function useEoThumbnailUrl(blob?: Blob): string | undefined {
   // A URL made for an earlier blob is never handed out for the current one.
   return blob && made?.blob === blob ? made.url : undefined;
 }
+
+const EO_TASK_PLAN_ONLY_KEYS = new Set([
+  "parent_plan",
+  "sequence",
+  "planned_percent",
+  "time_standard_days",
+]);
+
+export function useEoTaskPlanOnlyKeys(
+  typeKey: string | undefined,
+  parentId: string | null | undefined,
+): Set<string> {
+  const isTask = typeKey === "eo_task";
+  const parent = useEoRecord(isTask ? (parentId ?? "") : "", { retry: false })
+    .data?.data;
+  const parentValues = parent?.values ?? {};
+  const parentIsDirective = Object.hasOwn(parentValues, "record_kind");
+  const grand = useEoRecord(
+    isTask && parent && !parentIsDirective
+      ? (parent.parent_record_id ?? "")
+      : "",
+    { retry: false },
+  ).data?.data;
+  if (!isTask) return EMPTY_KEYS;
+  const directive = parentIsDirective ? parent : grand;
+  const values = directive?.values ?? {};
+  if (!directive || !Object.hasOwn(values, "record_kind")) return EMPTY_KEYS;
+  const planned =
+    values.record_kind === "decision" && values.plan_required === "plan";
+  return planned ? EMPTY_KEYS : EO_TASK_PLAN_ONLY_KEYS;
+}
+
+const EMPTY_KEYS = new Set<string>();

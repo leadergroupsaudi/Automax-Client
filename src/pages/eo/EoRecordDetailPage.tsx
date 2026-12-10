@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   useEoRecord,
+  useEoTaskPlanOnlyKeys,
   useEoRecordTypes,
   useEoEffectiveFields,
   useEoTransitions,
@@ -189,6 +190,10 @@ export const EoRecordDetailPage: React.FC = () => {
    * header already shows (reference, state) and the two structural ids that
    * would otherwise render as raw UUIDs.
    */
+  const taskPlanOnly = useEoTaskPlanOnlyKeys(
+    recordType?.key,
+    record?.parent_record_id,
+  );
   const displayFields = useMemo(
     () =>
       fields.filter(
@@ -203,9 +208,10 @@ export const EoRecordDetailPage: React.FC = () => {
             f.key === "plan_required" &&
             "record_kind" in values &&
             values.record_kind !== "decision"
-          ),
+          ) &&
+          !taskPlanOnly.has(f.key),
       ),
-    [fields, values],
+    [fields, values, taskPlanOnly],
   );
 
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.

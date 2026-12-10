@@ -8,10 +8,12 @@ import {
   EoChangeReasonModal,
   type EoPendingChange,
 } from "./EoChangeReasonModal";
+import { eoUserBodyKeys } from "../../lib/eoAssignment";
 import {
   useEoDepartmentDirectory,
   useEoEffectiveFields,
   useEoRecord,
+  useEoTaskPlanOnlyKeys,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
@@ -140,6 +142,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const editable = useMemo(() => writableFields(fields), [fields]);
   const planHidden =
     recordType.key === "eo_directive" && form?.record_kind !== "decision";
+  const taskPlanOnly = useEoTaskPlanOnlyKeys(
+    recordType.key,
+    record?.parent_record_id ?? parentRecord?.id,
+  );
   const displayed = useMemo(
     () =>
       mandatoryFirst(
@@ -158,10 +164,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 f.key === "change_reason" ||
                 LATE_REASON_KEYS.has(f.key))
             ) &&
-            !(f.key === "plan_required" && planHidden),
+            !(f.key === "plan_required" && planHidden) &&
+            !taskPlanOnly.has(f.key),
         ),
       ),
-    [fields, record, planHidden],
+    [fields, record, planHidden, taskPlanOnly],
   );
 
   /**
@@ -228,16 +235,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return walk(departmentsQuery.data?.data ?? [])?.manager_id ?? undefined;
   };
 
-  const bodyKeyOf: Record<string, string> =
-    recordType.key === "eo_directive"
-      ? { assigned_user_id: "owning_body_id" }
-      : recordType.key === "eo_assignment"
-        ? {
-            supporting_user: "assigned_body",
-            assignment_owner: "assigned_body",
-          }
-        : {};
-  const delegatesByBody = recordType.key === "eo_directive";
+  const bodyKeyOf = useMemo(
+    () =>
+      eoUserBodyKeys(
+        recordType.key,
+        fields.map((f) => f.key),
+      ),
+    [recordType.key, fields],
+  );
+  const delegatesByBody = bodyKeyOf.assigned_user_id === "owning_body_id";
   const asBodyId = (v: unknown): string | null =>
     typeof v === "string" && v ? v : null;
 
