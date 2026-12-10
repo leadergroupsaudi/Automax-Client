@@ -780,6 +780,7 @@ const EO_TASK_PLAN_ONLY_KEYS = new Set([
   "sequence",
   "planned_percent",
   "time_standard_days",
+  "milestone",
 ]);
 
 export function useEoTaskPlanOnlyKeys(

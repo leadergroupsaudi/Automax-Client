@@ -40,3 +40,24 @@ export const eoAssignmentPeople = (
     },
   };
 };
+
+const EO_PLAN_KEY = "eo_execution_plan";
+const PLAN_OPEN_PARENT_STATES = new Set([
+  "send_to_plan_adding",
+  "plan_rejected",
+]);
+
+export const eoChildCreateOpen = (
+  childTypeKey: string,
+  parentStateCode: string | undefined,
+): boolean =>
+  childTypeKey !== EO_PLAN_KEY ||
+  (!!parentStateCode && PLAN_OPEN_PARENT_STATES.has(parentStateCode));
+
+export const eoMilestoneNames = (value: unknown): string[] =>
+  typeof value === "string"
+    ? value
+        .split("\n")
+        .map((line) => line.split("|")[0].trim())
+        .filter((name) => name !== "")
+    : [];
