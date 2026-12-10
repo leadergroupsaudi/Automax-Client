@@ -6381,7 +6381,10 @@
         "empty": "Nothing has been created under this record yet.",
         "failed": "The hierarchy could not be loaded",
         "truncated": "Not everything under this record is shown. Open a record further down to see the rest."
-      }
+      },
+      "planVersion": "Version",
+      "planVersionN": "Version {{n}}",
+      "planRejectedOn": "Rejected on {{date}}"
     },
     "transition": {
       "title": "Move record",

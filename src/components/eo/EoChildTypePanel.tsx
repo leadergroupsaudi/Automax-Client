@@ -9,7 +9,7 @@ import {
   RotateCw,
 } from "lucide-react";
 import { useEoChildren, useEoEffectiveFields } from "../../hooks/useEoRecords";
-import { flattenRecordValues } from "../../lib/eoFields";
+import { eoHijriDate, flattenRecordValues } from "../../lib/eoFields";
 import { EoFieldValue } from "./EoFieldValue";
 import {
   EO_ASSIGNMENT_TYPE_KEY,
@@ -48,11 +48,12 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   typeById,
   stateMap,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
   const [childrenPage, setChildrenPage] = useState(1);
   const childrenQuery = useEoChildren(recordId, childrenPage, childType.id);
   const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
+  const isPlans = childType.key === "eo_execution_plan";
   const { fields: childFields } = useEoEffectiveFields(
     isAssignments ? childType.id : undefined,
   );
@@ -251,6 +252,11 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                     <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       {t("eo.table.state", "State")}
                     </th>
+                    {isPlans && (
+                      <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        {t("eo.detail.planVersion", "Version")}
+                      </th>
+                    )}
                     {isAssignments && (
                       <>
                         <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -266,9 +272,17 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                 <tbody>
                   {children.map((child) => {
                     const childType = typeById.get(child.record_type_id);
-                    const childValues = isAssignments
-                      ? flattenRecordValues(child)
-                      : {};
+                    const childValues =
+                      isAssignments || isPlans
+                        ? flattenRecordValues(child)
+                        : {};
+                    const childState = child.state_id
+                      ? stateMap.get(child.state_id)
+                      : undefined;
+                    const rejectedOn =
+                      isPlans && childState?.code === "rejected"
+                        ? child.closed_at
+                        : null;
                     const childName =
                       localize(
                         child as unknown as Record<string, unknown>,
@@ -316,6 +330,29 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                             }
                           />
                         </td>
+                        {isPlans && (
+                          <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                            <div>
+                              {t("eo.detail.planVersionN", {
+                                n: String(childValues.version ?? "-"),
+                                defaultValue: "Version {{n}}",
+                              })}
+                              {rejectedOn &&
+                                ` – ${t("eo.detail.planRejectedOn", {
+                                  date: `${rejectedOn.slice(0, 10)} (${eoHijriDate(rejectedOn, i18n.language)})`,
+                                  defaultValue: "Rejected on {{date}}",
+                                })}`}
+                            </div>
+                            {rejectedOn &&
+                              typeof childValues.rejection_reason ===
+                                "string" &&
+                              childValues.rejection_reason && (
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 whitespace-pre-line">
+                                  {childValues.rejection_reason}
+                                </p>
+                              )}
+                          </td>
+                        )}
                         {isAssignments && (
                           <>
                             <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">

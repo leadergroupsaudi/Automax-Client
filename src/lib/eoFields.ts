@@ -209,6 +209,7 @@ const EO_STAMPED_FIELD_KINDS: Record<string, string[]> = {
   verified_by: ["user", "user_date"],
   verified_on: ["date"],
   receipt_date: ["date"],
+  rejection_reason: ["long_text"],
 };
 
 export function isStampedField(
@@ -236,7 +237,11 @@ export const EO_NOT_PAST_DATE_KEYS = new Set([
   "needed_by",
 ]);
 
-export const EO_HIJRI_DATE_KEYS = new Set(["origin_date", "due_date"]);
+export const EO_HIJRI_DATE_KEYS = new Set([
+  "origin_date",
+  "due_date",
+  "approval_date",
+]);
 
 export function eoHijriDate(value: unknown, language: string): string {
   if (typeof value !== "string" || !value) return "";
