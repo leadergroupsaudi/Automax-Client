@@ -55,6 +55,9 @@ interface EoFieldInputProps {
    */
   persistedValue?: unknown;
   usersOfBody?: string | null;
+  staged?: File[];
+  // eslint-disable-next-line no-unused-vars
+  onStage?: (files: File[]) => void;
 }
 
 /**
@@ -213,6 +216,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   recordId,
   persistedValue,
   usersOfBody,
+  staged,
+  onStage,
 }) => {
   const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
@@ -661,6 +666,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
           onChange={set}
           recordId={recordId}
           persistedIds={toFileIdList(persistedValue)}
+          staged={staged}
+          onStage={onStage}
           invalid={!!error}
           disabled={disabled}
         />,

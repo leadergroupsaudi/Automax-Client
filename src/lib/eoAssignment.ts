@@ -2,6 +2,7 @@ import type { EoValues } from "../types/eoRecord";
 
 const EO_ASSIGNMENT_KEY = "eo_assignment";
 const OWNING_BODY_KEY = "owning_body_id";
+const ORG_UNIT_MANAGER_KEY = "org_unit_manager";
 
 const asId = (v: unknown): string | null =>
   typeof v === "string" && v ? v : null;
@@ -17,8 +18,23 @@ export const eoUserBodyKeys = (
     };
   }
   const keys = new Set(fieldKeys);
-  return keys.has(OWNING_BODY_KEY) ? { assigned_user_id: OWNING_BODY_KEY } : {};
+  if (!keys.has(OWNING_BODY_KEY)) return {};
+  return keys.has(ORG_UNIT_MANAGER_KEY)
+    ? {
+        assigned_user_id: OWNING_BODY_KEY,
+        [ORG_UNIT_MANAGER_KEY]: OWNING_BODY_KEY,
+      }
+    : { assigned_user_id: OWNING_BODY_KEY };
 };
+
+export const eoBodyHeadKeys = (
+  typeKey: string | undefined,
+): Record<string, string> =>
+  typeKey === EO_ASSIGNMENT_KEY
+    ? { assigned_body: "supporting_user" }
+    : typeKey === "eo_directive"
+      ? { [OWNING_BODY_KEY]: ORG_UNIT_MANAGER_KEY }
+      : {};
 
 export const eoAssignmentPeople = (
   typeKey: string | undefined,

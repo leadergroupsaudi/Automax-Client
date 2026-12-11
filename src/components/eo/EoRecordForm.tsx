@@ -8,7 +8,11 @@ import {
   EoChangeReasonModal,
   type EoPendingChange,
 } from "./EoChangeReasonModal";
-import { eoMilestoneNames, eoUserBodyKeys } from "../../lib/eoAssignment";
+import {
+  eoBodyHeadKeys,
+  eoMilestoneNames,
+  eoUserBodyKeys,
+} from "../../lib/eoAssignment";
 import {
   useEoDepartmentDirectory,
   useEoEffectiveFields,
@@ -41,6 +45,14 @@ import type {
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
 
+/* eslint-disable no-unused-vars */
+type EoRecordFormSubmit = (
+  values: EoValues,
+  staged: StagedFiles,
+) => Promise<unknown>;
+/* eslint-enable no-unused-vars */
+type StagedFiles = Record<string, File[]>;
+
 interface EoRecordFormProps {
   recordType: EoRecordType;
   /** Present when editing; absent when creating. */
@@ -51,9 +63,9 @@ interface EoRecordFormProps {
   validateExtra?: () => boolean;
   submitLabel: string;
   isSubmitting: boolean;
-  // eslint-disable-next-line no-unused-vars
-  onSubmit: (values: EoValues) => Promise<unknown>;
+  onSubmit: EoRecordFormSubmit;
   cancelTo: string;
+  initialValues?: EoValues;
 }
 
 /** Kinds that deserve the full row width. */
@@ -114,6 +126,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   isSubmitting,
   onSubmit,
   cancelTo,
+  initialValues,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -121,6 +134,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const { fields, isLoading } = useEoEffectiveFields(recordType.id);
 
   const [form, setForm] = useState<EoValues | null>(null);
+  const [staged, setStaged] = useState<Record<string, File[]>>({});
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [seedKey, setSeedKey] = useState<string | null>(null);
 
@@ -136,7 +150,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     : null;
   if (nextSeedKey && nextSeedKey !== seedKey) {
     setSeedKey(nextSeedKey);
-    setForm(seedFormValues(fields, record));
+    setForm({
+      ...seedFormValues(fields, record),
+      ...(record ? {} : (initialValues ?? {})),
+    });
   }
 
   const editable = useMemo(() => writableFields(fields), [fields]);
@@ -179,6 +196,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 LATE_REASON_KEYS.has(f.key))
             ) &&
             !(f.key === "plan_required" && planHidden) &&
+            !(recordType.key === "eo_assignment" && f.key === "role") &&
             !(
               taskPlanOnly.has(f.key) &&
               !record?.values?.parent_plan &&
@@ -186,7 +204,17 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             ),
         ),
       ),
-    [fields, record, planHidden, taskPlanOnly, errors],
+    [fields, record, planHidden, taskPlanOnly, errors, recordType.key],
+  );
+  const ordered = useMemo(
+    () =>
+      recordType.key === "eo_directive"
+        ? [
+            ...displayed.filter((f) => f.key === "record_kind"),
+            ...displayed.filter((f) => f.key !== "record_kind"),
+          ]
+        : displayed,
+    [displayed, recordType.key],
   );
 
   /**
@@ -237,9 +265,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return persisted.due_date ?? "";
   };
 
-  const fillsBodyHead =
-    recordType.key === "eo_assignment" &&
-    editable.some((f) => f.key === "supporting_user");
+  const headKeyOf = eoBodyHeadKeys(recordType.key);
+  const fillsBodyHead = Object.values(headKeyOf).some((k) =>
+    editable.some((f) => f.key === k),
+  );
   const departmentsQuery = useEoDepartmentDirectory(fillsBodyHead);
   const bodyHead = (bodyId: unknown): string | undefined => {
     const walk = (list: Department[]): Department | undefined => {
@@ -266,8 +295,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     typeof v === "string" && v ? v : null;
 
   const handleChange = (key: string, value: unknown) => {
-    const head =
-      fillsBodyHead && key === "assigned_body" ? bodyHead(value) : undefined;
+    const headKey = fillsBodyHead ? headKeyOf[key] : undefined;
+    const head = headKey ? bodyHead(value) : undefined;
     const clearsPlan =
       recordType.key === "eo_directive" &&
       key === "record_kind" &&
@@ -280,7 +309,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       ...(prev ?? {}),
       ...(clearsDelegate ? { assigned_user_id: "" } : {}),
       [key]: value,
-      ...(head ? { supporting_user: head } : {}),
+      ...(headKey ? { [headKey]: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
     }));
     setErrors((prev) => ({ ...prev, [key]: undefined, submit: undefined }));
@@ -387,7 +416,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   const submitValues = async (values: EoValues) => {
     try {
-      await onSubmit(values);
+      await onSubmit(values, record ? {} : staged);
       setPending(null);
     } catch (error: unknown) {
       const apiErrors = eoFieldErrorMap(error);
@@ -483,12 +512,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   // Errors the API reported for keys this form does not render (rare — an
   // engine-owned key, or a conditional rule naming a field of another type).
   const renderedKeys = new Set(displayed.map((f) => f.key));
-  const lockedFields = displayed.filter(
+  const lockedFields = ordered.filter(
     (f) => inheritedSourceTypeKey(f) !== null,
   );
-  const openFields = displayed.filter(
-    (f) => inheritedSourceTypeKey(f) === null,
-  );
+  const openFields = ordered.filter((f) => inheritedSourceTypeKey(f) === null);
   const renderField = (
     field: EoFieldDefinition,
     wide: boolean = WIDE_KINDS.has(field.kind),
@@ -519,6 +546,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           locked={locked}
           recordId={record?.id}
           persistedValue={persisted[field.key]}
+          staged={record ? undefined : staged[field.key]}
+          onStage={
+            record
+              ? undefined
+              : (files) =>
+                  setStaged((prev) => ({ ...prev, [field.key]: files }))
+          }
           usersOfBody={
             bodyKeyOf[field.key]
               ? asBodyId(form[bodyKeyOf[field.key]])

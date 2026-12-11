@@ -11,6 +11,7 @@ import {
 import { useEoChildren, useEoEffectiveFields } from "../../hooks/useEoRecords";
 import { eoHijriDate, flattenRecordValues } from "../../lib/eoFields";
 import { EoFieldValue } from "./EoFieldValue";
+import { GoalProgressBar } from "../goals/GoalProgressBar";
 import {
   EO_ASSIGNMENT_TYPE_KEY,
   EoAssignmentReceiptStatus,
@@ -54,6 +55,13 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const childrenQuery = useEoChildren(recordId, childrenPage, childType.id);
   const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
   const isPlans = childType.key === "eo_execution_plan";
+  const isTasks = childType.key === "eo_task";
+  const percentOf = (v: unknown): number | null => {
+    const n = typeof v === "number" ? v : Number(v);
+    return v === null || v === undefined || v === "" || Number.isNaN(n)
+      ? null
+      : n;
+  };
   const { fields: childFields } = useEoEffectiveFields(
     isAssignments ? childType.id : undefined,
   );
@@ -252,6 +260,16 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                     <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       {t("eo.table.state", "State")}
                     </th>
+                    {isTasks && (
+                      <>
+                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                          {t("eo.detail.plannedPercent", "Planned %")}
+                        </th>
+                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                          {t("eo.detail.actualPercent", "Actual %")}
+                        </th>
+                      </>
+                    )}
                     {isPlans && (
                       <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         {t("eo.detail.planVersion", "Version")}
@@ -273,7 +291,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                   {children.map((child) => {
                     const childType = typeById.get(child.record_type_id);
                     const childValues =
-                      isAssignments || isPlans
+                      isAssignments || isPlans || isTasks
                         ? flattenRecordValues(child)
                         : {};
                     const childState = child.state_id
@@ -330,6 +348,22 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                             }
                           />
                         </td>
+                        {isTasks &&
+                          ["planned_percent", "completion_rate"].map((key) => {
+                            const pct = percentOf(childValues[key]);
+                            return (
+                              <td
+                                key={key}
+                                className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300"
+                              >
+                                {pct === null ? (
+                                  "-"
+                                ) : (
+                                  <GoalProgressBar progress={pct} size="sm" />
+                                )}
+                              </td>
+                            );
+                          })}
                         {isPlans && (
                           <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
                             <div>

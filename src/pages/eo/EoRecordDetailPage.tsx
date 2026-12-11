@@ -10,6 +10,7 @@ import {
   Pencil,
 } from "lucide-react";
 import {
+  useEoChildren,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
   useEoRecordTypes,
@@ -42,12 +43,22 @@ import { eoAttachmentCount, flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
 import { eoAssignmentPeople, eoChildCreateOpen } from "../../lib/eoAssignment";
 
+const EO_CLOSURE_KEYS = new Set([
+  "implementation_outcome",
+  "actual_completion_date",
+  "final_deliverables",
+  "completion_evidence",
+  "closure_notes",
+]);
+const EO_CLOSURE_STATES = new Set(["completed", "closure_rejected", "closed"]);
+
 type TabKey =
   | "details"
   | "attachments"
   | "hierarchy"
   | "history"
   | "tracker"
+  | "closure"
   // One tab per child type this record can take: `child:<record type id>`.
   | `child:${string}`;
 
@@ -104,6 +115,15 @@ export const EoRecordDetailPage: React.FC = () => {
             )
         : [],
     [linkTypesQuery.data, record, typeById],
+  );
+  const isDirective = recordType?.key === "eo_directive";
+  const assignmentTypeId = allTypes.find(
+    (rt) => rt.key === "eo_assignment",
+  )?.id;
+  const assignmentsQuery = useEoChildren(
+    isDirective && assignmentTypeId ? (id ?? "") : "",
+    1,
+    assignmentTypeId,
   );
   const activeChild = tab.startsWith("child:")
     ? childTabs.find((c) => `child:${c.childType.id}` === tab)
@@ -209,10 +229,23 @@ export const EoRecordDetailPage: React.FC = () => {
             "record_kind" in values &&
             values.record_kind !== "decision"
           ) &&
-          !(taskPlanOnly.has(f.key) && !values.parent_plan),
+          !(taskPlanOnly.has(f.key) && !values.parent_plan) &&
+          !(isDirective && EO_CLOSURE_KEYS.has(f.key)),
       ),
-    [fields, values, taskPlanOnly],
+    [fields, values, taskPlanOnly, isDirective],
   );
+  const closureFields = useMemo(
+    () => (isDirective ? fields.filter((f) => EO_CLOSURE_KEYS.has(f.key)) : []),
+    [fields, isDirective],
+  );
+  const recordStateCode = record?.state_id
+    ? stateMap.get(record.state_id)?.code
+    : undefined;
+  const closureOpen =
+    (!!recordStateCode && EO_CLOSURE_STATES.has(recordStateCode)) ||
+    (assignmentsQuery.data?.data ?? []).some(
+      (a) => Number(flattenRecordValues(a).completion_rate) >= 100,
+    );
 
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.
   const archived = record?.archived === true;
@@ -439,6 +472,23 @@ export const EoRecordDetailPage: React.FC = () => {
               ))}
             </div>
           )}
+          {closureFields.length > 0 && (
+            <button
+              onClick={() => closureOpen && setTab("closure")}
+              disabled={!closureOpen}
+              title={
+                closureOpen
+                  ? undefined
+                  : t(
+                      "eo.detail.closureLocked",
+                      "Opens once an assignment's tasks reach 100%.",
+                    )
+              }
+              className={`${tabClass("closure")} disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              {t("eo.detail.tabs.closure", "Closure Requirements")}
+            </button>
+          )}
           <button
             onClick={() => setTab("hierarchy")}
             className={tabClass("hierarchy")}
@@ -524,6 +574,41 @@ export const EoRecordDetailPage: React.FC = () => {
               values={values}
               canUpdate={canUpdate}
             />
+          </div>
+        ) : tab === "closure" ? (
+          <div className="p-6 space-y-5">
+            {!recordStateCode || !EO_CLOSURE_STATES.has(recordStateCode) ? (
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {t(
+                  "eo.detail.closureHint",
+                  "Use Move → Request closure to submit the outcome, deliverables and evidence.",
+                )}
+              </p>
+            ) : null}
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+              {closureFields.map((field) => (
+                <div
+                  key={field.key}
+                  className={
+                    field.kind === "long_text" ? "md:col-span-2" : undefined
+                  }
+                >
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    {localize(
+                      field as unknown as Record<string, unknown>,
+                      "label",
+                    ) || field.key}
+                  </dt>
+                  <dd>
+                    <EoFieldValue
+                      field={field}
+                      value={values[field.key]}
+                      recordId={record.id}
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ) : tab === "hierarchy" ? (
           <div className="p-6">

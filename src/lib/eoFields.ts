@@ -13,8 +13,13 @@ import { friendlyFieldMessage, friendlyHeadline } from "./eoFriendlyErrors";
 type EoOrderable = Pick<EoFieldDefinition, "key" | "required_mode">;
 
 /** `subject_ar` / `subject_en` → `subject`; any other key is its own unit. */
+const EO_FIELD_PARTNERS: Record<string, string> = {
+  org_unit_manager: "owning_body_id",
+  supporting_user: "assigned_body",
+};
+
 export function eoFieldPairKey(key: string): string {
-  return key.replace(/_(ar|en)$/, "");
+  return EO_FIELD_PARTNERS[key] ?? key.replace(/_(ar|en)$/, "");
 }
 
 /**

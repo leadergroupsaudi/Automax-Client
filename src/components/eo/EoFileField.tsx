@@ -301,6 +301,9 @@ interface EoFileFieldProps {
   persistedIds: string[];
   invalid?: boolean;
   disabled?: boolean;
+  staged?: File[];
+  // eslint-disable-next-line no-unused-vars
+  onStage?: (files: File[]) => void;
 }
 
 interface FailedUpload {
@@ -347,6 +350,8 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
   persistedIds,
   invalid = false,
   disabled = false,
+  staged,
+  onStage,
 }) => {
   const { t } = useTranslation();
   const documenta = useEoDocumentaStatus();
@@ -445,7 +450,54 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
 
   return (
     <div id={id} className="flex flex-col gap-2">
-      {!recordId ? (
+      {!recordId && onStage ? (
+        <div className="flex flex-col gap-2">
+          <label
+            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed cursor-pointer text-sm text-[hsl(var(--muted-foreground))] ${invalid ? "border-red-400" : "border-[hsl(var(--border))]"} ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-[hsl(var(--muted)/0.3)]"}`}
+          >
+            <input
+              type="file"
+              className="hidden"
+              multiple={multiple}
+              disabled={disabled}
+              onChange={(e) => {
+                const picked = Array.from(e.target.files ?? []).filter(
+                  (f) => f.size > 0,
+                );
+                e.target.value = "";
+                if (picked.length === 0) return;
+                onStage(
+                  multiple
+                    ? [...(staged ?? []), ...picked]
+                    : picked.slice(0, 1),
+                );
+              }}
+            />
+            {t(
+              "eo.file.chooseStaged",
+              "Choose files — they are attached when the record is saved",
+            )}
+          </label>
+          {(staged ?? []).map((file, i) => (
+            <div
+              key={`${file.name}-${i}`}
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[hsl(var(--border))] text-sm"
+            >
+              <span className="truncate">{file.name}</span>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() =>
+                  onStage((staged ?? []).filter((_, j) => j !== i))
+                }
+                className="text-xs text-red-600 hover:underline"
+              >
+                {t("common.remove", "Remove")}
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : !recordId ? (
         <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl border-2 border-dashed border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
           <Info className="w-4 h-4 mt-0.5 shrink-0 text-[hsl(var(--muted-foreground))]" />
           <p className="text-sm text-[hsl(var(--muted-foreground))] text-start">
