@@ -6050,6 +6050,13 @@
     "subtitle": "Directives, correspondence and executive records",
     "myAssignedTitle": "My assigned records",
     "newRecord": "New record",
+    "registerKind": {
+      "title": "What do you want to register?",
+      "directive": "Directive",
+      "decision": "Decision",
+      "directiveHint": "Assigned directly, no plan.",
+      "decisionHint": "May need a plan before it is assigned."
+    },
     "registerDirective": "Register",
     "empty": "No records yet",
     "emptyHint": "Adjust the filters, or create the first record.",
@@ -6183,6 +6190,7 @@
       "loadFailed": "Attachments could not be loaded"
     },
     "file": {
+      "chooseStaged": "Choose files — they are attached when the record is saved",
       "saveFirst": "Save the record first — files can be attached from the record once it exists.",
       "storageOff": "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
       "hintSingle": "One file is filed on this record.",
@@ -6264,6 +6272,7 @@
         "required": "{{field}} is required"
       },
       "forbidden": "You cannot create records of this type",
+      "someFilesFailed": "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
       "underParent": "This record will be created under {{reference}}."
     },
     "edit": {

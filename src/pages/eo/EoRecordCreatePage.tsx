@@ -11,7 +11,10 @@ import { toast } from "sonner";
 import {
   useEoRecordTypes,
   useCreateEoRecord,
+  useEoEffectiveFields,
   useEoRecord,
+  useUpdateEoRecord,
+  useUploadEoRecordFile,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -47,6 +50,9 @@ export const EoRecordCreatePage: React.FC = () => {
   );
 
   const createRecord = useCreateEoRecord();
+  const updateRecord = useUpdateEoRecord();
+  const uploadFile = useUploadEoRecordFile();
+  const { fields: createFields } = useEoEffectiveFields(recordType?.id);
 
   /**
    * The parent this record is being created UNDER, carried in the query string
@@ -61,6 +67,7 @@ export const EoRecordCreatePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const parentId = searchParams.get("parent") ?? "";
   const parentLinkKey = searchParams.get("link") ?? "";
+  const presetKind = searchParams.get("kind") ?? "";
   const hasParent = !!parentId && !!parentLinkKey;
 
   // Named, not just referenced: a bare uuid in the URL tells the user nothing
@@ -146,7 +153,46 @@ export const EoRecordCreatePage: React.FC = () => {
     return failed;
   };
 
-  const handleSubmit = async (values: EoValues) => {
+  const attachStaged = async (
+    recordId: string,
+    staged: Record<string, File[]>,
+  ): Promise<number> => {
+    if (!recordType) return 0;
+    let failed = 0;
+    const values: EoValues = {};
+    for (const [key, files] of Object.entries(staged)) {
+      if (files.length === 0) continue;
+      const ids: string[] = [];
+      for (const file of files) {
+        try {
+          const res = await uploadFile.mutateAsync({ recordId, file });
+          const fileId = res?.data?.documenta_file_id;
+          if (fileId) ids.push(fileId);
+          else failed++;
+        } catch {
+          failed++;
+        }
+      }
+      if (ids.length === 0) continue;
+      const multiple = createFields.find((f) => f.key === key)?.kind !== "file";
+      values[key] = multiple ? ids : ids[0];
+    }
+    if (Object.keys(values).length === 0) return failed;
+    try {
+      await updateRecord.mutateAsync({
+        id: recordId,
+        data: { record_type_id: recordType.id, values },
+      });
+    } catch {
+      failed += Object.values(values).flat().length;
+    }
+    return failed;
+  };
+
+  const handleSubmit = async (
+    values: EoValues,
+    staged: Record<string, File[]> = {},
+  ) => {
     if (!recordType) return;
     const res = await createRecord.mutateAsync({
       record_type_id: recordType.id,
@@ -167,6 +213,16 @@ export const EoRecordCreatePage: React.FC = () => {
       } finally {
         setSavingStages(false);
       }
+    }
+    const failedFiles = created ? await attachStaged(created.id, staged) : 0;
+    if (failedFiles > 0) {
+      toast.warning(
+        t("eo.create.someFilesFailed", {
+          count: failedFiles,
+          defaultValue:
+            "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
+        }),
+      );
     }
     if (failedStages > 0) {
       toast.warning(
@@ -288,6 +344,12 @@ export const EoRecordCreatePage: React.FC = () => {
 
       <EoRecordForm
         recordType={recordType}
+        initialValues={
+          recordType.key === "eo_directive" &&
+          (presetKind === "directive" || presetKind === "decision")
+            ? { record_kind: presetKind }
+            : undefined
+        }
         parentRecord={hasParent ? parentRecord : undefined}
         parentTypeKey={hasParent ? parentTypeKey : undefined}
         extraSection={

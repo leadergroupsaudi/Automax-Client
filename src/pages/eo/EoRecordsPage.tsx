@@ -62,6 +62,7 @@ export const EoRecordsPage: React.FC = () => {
   const { pathname } = useLocation();
   const { canEoRecordType } = usePermissions();
   const localize = useLocalizedField();
+  const [choosingKind, setChoosingKind] = useState(false);
 
   const isMyAssigned = pathname.endsWith("/my-assigned");
 
@@ -325,16 +326,83 @@ export const EoRecordsPage: React.FC = () => {
             </p>
           </div>
         </div>
-        {canCreate && routeType && (
+        {canCreate && routeType && routeType.key === "eo_directive" && (
+          <button
+            type="button"
+            onClick={() => setChoosingKind(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            {t("eo.registerDirective", "Register")}
+          </button>
+        )}
+        {canCreate && routeType && routeType.key !== "eo_directive" && (
           <Link
             to={`/eo/${routeType.key}/new`}
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
-            {routeType.key === "eo_directive"
-              ? t("eo.registerDirective", "Register")
-              : t("eo.newRecord", "New record")}
+            {t("eo.newRecord", "New record")}
           </Link>
+        )}
+        {choosingKind && routeType && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            onClick={() => setChoosingKind(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="eo-register-kind-title"
+              className="w-full max-w-md mx-4 rounded-xl bg-white dark:bg-slate-800 shadow-xl p-6 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2
+                id="eo-register-kind-title"
+                className="text-lg font-semibold text-slate-900 dark:text-white"
+              >
+                {t("eo.registerKind.title", "What do you want to register?")}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(["directive", "decision"] as const).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() =>
+                      navigate(`/eo/${routeType.key}/new?kind=${kind}`)
+                    }
+                    className="flex flex-col items-start gap-1 p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-start transition-colors"
+                  >
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {kind === "directive"
+                        ? t("eo.registerKind.directive", "Directive")
+                        : t("eo.registerKind.decision", "Decision")}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      {kind === "directive"
+                        ? t(
+                            "eo.registerKind.directiveHint",
+                            "Assigned directly, no plan.",
+                          )
+                        : t(
+                            "eo.registerKind.decisionHint",
+                            "May need a plan before it is assigned.",
+                          )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setChoosingKind(false)}
+                  className="px-4 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+                >
+                  {t("common.cancel", "Cancel")}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
