@@ -19,6 +19,7 @@ import {
   useEoDepartmentDirectory,
   useEoEffectiveFields,
   useEoRecordTypes,
+  useEoWorkflowStates,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
 } from "../../hooks/useEoRecords";
@@ -52,6 +53,32 @@ const EO_CREATE_AT_STATE_KEYS = new Set([
   "eo_execution_plan:milestones",
   "eo_task:owner",
 ]);
+const EO_TASK_FROZEN_KEYS = [
+  "subject_ar",
+  "subject_en",
+  "due_date",
+  "start_date",
+  "task_text",
+  "responsible_party",
+  "time_standard_days",
+  "planned_percent",
+  "milestone",
+];
+const EO_PLAN_HEADER_KEYS = [
+  "plan_name",
+  "plan_summary",
+  "plan_owner",
+  "plan_start",
+  "plan_submission_date",
+  "key_deliverables",
+  "targets",
+  "monitoring_indicators",
+  "key_risks",
+  "milestones",
+  "approving_body",
+  "approved_by",
+  "approval_date",
+];
 const EO_TASK_PLAN_REQUIRED_KEYS = new Set([
   "time_standard_days",
   "planned_percent",
@@ -273,9 +300,38 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     recordType.key === "eo_task" && !record && form
       ? (parentValues.assigned_body as string | undefined)
       : undefined;
-  const planTypeId = useEoRecordTypes().data?.data?.find(
+  const planType = useEoRecordTypes().data?.data?.find(
     (rt) => rt.key === "eo_execution_plan",
-  )?.id;
+  );
+  const planTypeId = planType?.id;
+  const planStates = useEoWorkflowStates(
+    record &&
+      (recordType.key === "eo_task" || recordType.key === "eo_execution_plan")
+      ? planType?.workflow_id
+      : undefined,
+  ).data?.data;
+  const planCodeOf = (stateId: string | null | undefined) =>
+    planStates?.find((st) => st.id === stateId)?.code;
+  const frozenKeys = useMemo(() => {
+    if (!record) return new Set<string>();
+    if (recordType.key === "eo_task") {
+      const code = planCodeOf(milestonePlan?.state_id);
+      if (!code || !["submitted", "approved", "closed"].includes(code))
+        return new Set<string>();
+      return new Set([
+        ...EO_TASK_FROZEN_KEYS,
+        ...(isEmptyValue(persisted.owner) ? [] : ["owner"]),
+      ]);
+    }
+    if (recordType.key === "eo_execution_plan") {
+      const code = planCodeOf(record.state_id);
+      if (code === "rejected") return new Set(fields.map((f) => f.key));
+      if (code === "approved" || code === "closed")
+        return new Set(EO_PLAN_HEADER_KEYS);
+    }
+    return new Set<string>();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [record, recordType.key, milestonePlan, planStates, persisted, fields]);
   const decisionPlans = useEoChildren(
     planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
     1,
@@ -592,7 +648,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             value={form[field.key]}
             onChange={(v) => handleChange(field.key, v)}
             error={errors[field.key]}
-            disabled={isSubmitting}
+            disabled={isSubmitting || frozenKeys.has(field.key)}
           />
         </div>
       );
@@ -649,7 +705,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
-          disabled={isSubmitting}
+          disabled={isSubmitting || frozenKeys.has(field.key)}
           locked={locked}
           recordId={record?.id}
           persistedValue={persisted[field.key]}
@@ -704,6 +760,28 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               ))}
             </ul>
           </div>
+        </div>
+      )}
+
+      {frozenKeys.size > 0 && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300"
+        >
+          {recordType.key === "eo_task"
+            ? t(
+                "eo.form.frozen.task",
+                "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+              )
+            : planCodeOf(record?.state_id) === "rejected"
+              ? t(
+                  "eo.form.frozen.planRejected",
+                  "This plan was rejected and is read-only. Prepare a new version instead.",
+                )
+              : t(
+                  "eo.form.frozen.planApproved",
+                  "This plan has been approved, so its header is read-only.",
+                )}
         </div>
       )}
 

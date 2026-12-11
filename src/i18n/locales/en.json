@@ -6164,6 +6164,11 @@
         "unrecognisedHint": "This code is not in the current list of choices (it may have been deactivated or removed)."
       },
       "selectUser": "Select a user",
+      "frozen": {
+        "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+        "planRejected": "This plan was rejected and is read-only. Prepare a new version instead.",
+        "planApproved": "This plan has been approved, so its header is read-only."
+      },
       "milestone": {
         "choosePlan": "Choose the parent plan first to pick one of its stages.",
         "none": "This plan has no stages yet. Add them on the plan while it is a draft."
