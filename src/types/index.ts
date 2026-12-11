@@ -2363,6 +2363,9 @@ export interface EscalationPolicy {
   name: string;
   description: string;
   is_active: boolean;
+  // set when this is a department's policy for late EO records
+  department_id?: string;
+  department?: Department;
   steps: EscalationPolicyStep[];
   created_at: string;
   updated_at: string;
@@ -2387,6 +2390,7 @@ export interface CreateEscalationPolicyRequest {
   name: string;
   description?: string;
   is_active?: boolean;
+  department_id?: string;
   steps: EscalationPolicyStepRequest[];
 }
 
@@ -2394,6 +2398,7 @@ export interface UpdateEscalationPolicyRequest {
   name?: string;
   description?: string;
   is_active?: boolean;
+  department_id?: string; // "" removes the department
   steps?: EscalationPolicyStepRequest[];
 }
 
