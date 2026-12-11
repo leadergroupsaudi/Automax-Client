@@ -46,7 +46,25 @@ import type {
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
 
-const EO_CREATE_AT_STATE_KEYS = new Set(["milestones"]);
+const EO_CREATE_AT_STATE_KEYS = new Set([
+  "eo_execution_plan:milestones",
+  "eo_task:owner",
+]);
+const EO_TASK_PLAN_REQUIRED_KEYS = new Set([
+  "task_reference",
+  "time_standard_days",
+  "planned_percent",
+]);
+
+const EO_INHERITED_FROM: Record<string, string> = {
+  responsible_party: "assigned_body",
+};
+
+const isInherited = (
+  f: Pick<EoFieldDefinition, "key" | "provenance" | "formula">,
+): boolean =>
+  inheritedSourceTypeKey(f) !== null ||
+  (f.provenance === "derived" && Object.hasOwn(EO_INHERITED_FROM, f.key));
 
 /* eslint-disable no-unused-vars */
 type EoRecordFormSubmit = (
@@ -134,7 +152,23 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const localize = useLocalizedField();
-  const { fields, isLoading } = useEoEffectiveFields(recordType.id);
+  const { fields: typeFields, isLoading } = useEoEffectiveFields(recordType.id);
+  const taskPlanOnly = useEoTaskPlanOnlyKeys(
+    recordType.key,
+    record?.parent_record_id ?? parentRecord?.id,
+  );
+  const planTask = recordType.key === "eo_task" && taskPlanOnly.size === 0;
+  const fields = useMemo(
+    () =>
+      planTask
+        ? typeFields.map((f) =>
+            EO_TASK_PLAN_REQUIRED_KEYS.has(f.key)
+              ? { ...f, required_mode: "always" as const }
+              : f,
+          )
+        : typeFields,
+    [typeFields, planTask],
+  );
 
   const [form, setForm] = useState<EoValues | null>(null);
   const [staged, setStaged] = useState<Record<string, File[]>>({});
@@ -162,10 +196,6 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const editable = useMemo(() => writableFields(fields), [fields]);
   const planHidden =
     recordType.key === "eo_directive" && form?.record_kind !== "decision";
-  const taskPlanOnly = useEoTaskPlanOnlyKeys(
-    recordType.key,
-    record?.parent_record_id ?? parentRecord?.id,
-  );
   const milestonePlanId =
     recordType.key === "eo_task" && typeof form?.parent_plan === "string"
       ? form.parent_plan
@@ -185,16 +215,14 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       mandatoryFirst(
         fields.filter(
           (f) =>
-            (!isReadOnlyField(f) ||
-              inheritedSourceTypeKey(f) !== null ||
-              isScheduledDue(f)) &&
+            (!isReadOnlyField(f) || isInherited(f) || isScheduledDue(f)) &&
             !isStampedField(f) &&
             !REPORT_ONLY_KEYS.has(f.key) &&
             !(!record && CLOSURE_KEYS.has(f.key)) &&
             !(
               !record &&
               f.required_mode === "at_state" &&
-              !EO_CREATE_AT_STATE_KEYS.has(f.key)
+              !EO_CREATE_AT_STATE_KEYS.has(`${recordType.key}:${f.key}`)
             ) &&
             !(
               isReasonField(f) &&
@@ -204,6 +232,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             ) &&
             !(f.key === "plan_required" && planHidden) &&
             !(recordType.key === "eo_assignment" && f.key === "role") &&
+            !(recordType.key === "eo_task" && f.key === "sequence") &&
             !(
               taskPlanOnly.has(f.key) &&
               !record?.values?.parent_plan &&
@@ -244,7 +273,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   );
   const inheritedValue = (field: EoFieldDefinition): unknown => {
     if (record) return persisted[field.key];
-    return parentValues[field.key];
+    return parentValues[EO_INHERITED_FROM[field.key] ?? field.key];
   };
 
   const stageId =
@@ -519,10 +548,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   // Errors the API reported for keys this form does not render (rare — an
   // engine-owned key, or a conditional rule naming a field of another type).
   const renderedKeys = new Set(displayed.map((f) => f.key));
-  const lockedFields = ordered.filter(
-    (f) => inheritedSourceTypeKey(f) !== null,
-  );
-  const openFields = ordered.filter((f) => inheritedSourceTypeKey(f) === null);
+  const lockedFields = ordered.filter((f) => isInherited(f));
+  const openFields = ordered.filter((f) => !isInherited(f));
   const renderField = (
     field: EoFieldDefinition,
     wide: boolean = WIDE_KINDS.has(field.kind),
@@ -574,7 +601,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       );
     }
     const scheduled = isScheduledDue(field);
-    const locked = inheritedSourceTypeKey(field) !== null || scheduled;
+    const locked = isInherited(field) || scheduled;
     const value = scheduled
       ? scheduledDue()
       : locked

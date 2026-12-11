@@ -708,15 +708,22 @@ export const EoRecordDetailPage: React.FC = () => {
             canCreate={
               canEoRecordType(activeChild.childType.key, "create") && !archived
             }
-            createBlockedReason={planBlockMessage(
-              eoPlanCreateBlock(
-                activeChild.childType.key,
-                record.state_id
-                  ? stateMap.get(record.state_id)?.code
-                  : undefined,
-                values,
-              ),
-            )}
+            createBlockedReason={
+              activeChild.childType.key === "eo_task" && isDirective
+                ? t(
+                    "eo.detail.taskUnderAssignment",
+                    "Tasks are added under an assignment. Open the Assignment tab, open the assignment and add the task there.",
+                  )
+                : planBlockMessage(
+                    eoPlanCreateBlock(
+                      activeChild.childType.key,
+                      record.state_id
+                        ? stateMap.get(record.state_id)?.code
+                        : undefined,
+                      values,
+                    ),
+                  )
+            }
             canTransition={
               canEoRecordType(activeChild.childType.key, "transition") &&
               !archived

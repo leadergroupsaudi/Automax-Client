@@ -776,6 +776,7 @@ export function useEoThumbnailUrl(blob?: Blob): string | undefined {
 }
 
 const EO_TASK_PLAN_ONLY_KEYS = new Set([
+  "task_reference",
   "parent_plan",
   "sequence",
   "planned_percent",

@@ -6409,6 +6409,7 @@
       "plannedPercent": "Planned %",
       "actualPercent": "Actual %",
       "closureLocked": "Opens once an assignment's tasks reach 100%.",
+      "taskUnderAssignment": "Tasks are added under an assignment. Open the Assignment tab, open the assignment and add the task there.",
       "planBlocked": {
         "directive": "A directive does not need an execution plan.",
         "noPlan": "This decision was registered with Plan = No plan, so it does not take an execution plan.",
