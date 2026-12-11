@@ -120,7 +120,10 @@ export const EoRecordDetailPage: React.FC = () => {
                 o,
               ): o is typeof o & {
                 childType: NonNullable<typeof o.childType>;
-              } => !!o.childType && !o.childType.is_abstract,
+              } =>
+                !!o.childType &&
+                !o.childType.is_abstract &&
+                o.childType.is_active !== false,
             )
         : [],
     [linkTypesQuery.data, record, typeById],
