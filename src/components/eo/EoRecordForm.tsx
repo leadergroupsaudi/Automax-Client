@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { EoMilestonesEditor } from "./EoMilestonesEditor";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -44,6 +45,8 @@ import type {
   EoValues,
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
+
+const EO_CREATE_AT_STATE_KEYS = new Set(["milestones"]);
 
 /* eslint-disable no-unused-vars */
 type EoRecordFormSubmit = (
@@ -188,7 +191,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             !isStampedField(f) &&
             !REPORT_ONLY_KEYS.has(f.key) &&
             !(!record && CLOSURE_KEYS.has(f.key)) &&
-            !(!record && f.required_mode === "at_state") &&
+            !(
+              !record &&
+              f.required_mode === "at_state" &&
+              !EO_CREATE_AT_STATE_KEYS.has(f.key)
+            ) &&
             !(
               isReasonField(f) &&
               (!record ||
@@ -520,6 +527,52 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     field: EoFieldDefinition,
     wide: boolean = WIDE_KINDS.has(field.kind),
   ) => {
+    if (recordType.key === "eo_execution_plan" && field.key === "milestones") {
+      return (
+        <div key={field.key} className="md:col-span-2">
+          <EoMilestonesEditor
+            label={
+              localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key
+            }
+            value={form[field.key]}
+            onChange={(v) => handleChange(field.key, v)}
+            error={errors[field.key]}
+            disabled={isSubmitting}
+          />
+        </div>
+      );
+    }
+    if (
+      recordType.key === "eo_task" &&
+      field.key === "milestone" &&
+      milestoneOptions.length === 0
+    ) {
+      return (
+        <div key={field.key} className={wide ? "md:col-span-2" : ""}>
+          <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
+            {localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key}
+          </span>
+          <p className="px-4 py-2.5 rounded-xl border-2 border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
+            {!milestonePlanId
+              ? t(
+                  "eo.form.milestone.choosePlan",
+                  "Choose the parent plan first to pick one of its stages.",
+                )
+              : t(
+                  "eo.form.milestone.none",
+                  "This plan has no stages yet. Add them on the plan while it is a draft.",
+                )}
+          </p>
+          {errors[field.key] && (
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+              {errors[field.key]}
+            </p>
+          )}
+        </div>
+      );
+    }
     const scheduled = isScheduledDue(field);
     const locked = inheritedSourceTypeKey(field) !== null || scheduled;
     const value = scheduled

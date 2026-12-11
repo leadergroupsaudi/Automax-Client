@@ -123,7 +123,11 @@ export const EoRecordDetailPage: React.FC = () => {
               } =>
                 !!o.childType &&
                 !o.childType.is_abstract &&
-                o.childType.is_active !== false,
+                o.childType.is_active !== false &&
+                !(
+                  o.childType.key === "eo_execution_plan" &&
+                  record.values?.record_kind === "directive"
+                ),
             )
         : [],
     [linkTypesQuery.data, record, typeById],

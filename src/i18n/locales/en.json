@@ -6164,6 +6164,10 @@
         "unrecognisedHint": "This code is not in the current list of choices (it may have been deactivated or removed)."
       },
       "selectUser": "Select a user",
+      "milestone": {
+        "choosePlan": "Choose the parent plan first to pick one of its stages.",
+        "none": "This plan has no stages yet. Add them on the plan while it is a draft."
+      },
       "selectOrgUnit": "Select an organisational unit",
       "selectOrgUnits": "Select organisational units",
       "selectExternalBody": "Select an external body",
@@ -6225,6 +6229,7 @@
       "stages": {
         "title": "Stages",
         "hint": "Add one row per stage. The total duration is calculated automatically.",
+        "date": "Target date",
         "name": "Stage name",
         "weeks": "Duration (weeks)",
         "body": "Owning body",
