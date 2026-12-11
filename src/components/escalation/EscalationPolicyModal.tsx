@@ -2,17 +2,22 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X, Plus, Trash2, GripVertical } from "lucide-react";
-import { escalationPolicyApi, notificationTemplateApi } from "@/api/admin";
+import {
+  departmentApi,
+  escalationPolicyApi,
+  notificationTemplateApi,
+} from "@/api/admin";
 import type {
   EscalationPolicy,
   EscalationPolicyStepRequest,
   NotificationTemplate,
 } from "@/types";
-import { Button } from "@/components/ui";
+import { Button, TreeSelect, type TreeSelectNode } from "@/components/ui";
 import TargetPicker from "./TargetPicker";
 import type { TargetEntry } from "./TargetPicker";
 import { toTargetRequests, fromBackendTarget } from "./targetUtils";
 import { cn } from "@/lib/utils";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { toast } from "sonner";
 
 interface StepDraft {
@@ -24,6 +29,9 @@ interface StepDraft {
   sms_template_code?: string;
   targets: TargetEntry[];
 }
+
+// days late for steps 1, 2 and 3 of a department's policy (EO late records)
+const LEVEL_DAYS = [3, 7, 14];
 
 interface Props {
   editData?: EscalationPolicy;
@@ -42,6 +50,9 @@ const EscalationPolicyModal: React.FC<Props> = ({
   const [name, setName] = useState(editData?.name || "");
   const [description, setDescription] = useState(editData?.description || "");
   const [isActive, setIsActive] = useState(editData?.is_active ?? true);
+  const [departmentId, setDepartmentId] = useState(
+    editData?.department_id || "",
+  );
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -65,6 +76,12 @@ const EscalationPolicyModal: React.FC<Props> = ({
         limit: 200,
       }),
   });
+  const { data: deptTreeData } = useQuery({
+    queryKey: ["departments", "tree"],
+    queryFn: () => departmentApi.getTree(),
+  });
+  const deptNodes =
+    (deptTreeData?.data as unknown as TreeSelectNode[] | undefined) || [];
   const emailTemplates: NotificationTemplate[] = emailTemplatesData?.data ?? [];
   const smsTemplates: NotificationTemplate[] = smsTemplatesData?.data ?? [];
 
@@ -101,6 +118,7 @@ const EscalationPolicyModal: React.FC<Props> = ({
       name: string;
       description?: string;
       is_active: boolean;
+      department_id: string;
       steps: EscalationPolicyStepRequest[];
     }) =>
       editData
@@ -116,7 +134,13 @@ const EscalationPolicyModal: React.FC<Props> = ({
       onSuccess();
     },
     onError: (e: any) => {
-      toast.error(e?.message || t("common.error", "Something went wrong"));
+      // show the server's message, e.g. when the department already has a policy
+      toast.error(
+        getApiErrorMessage(
+          e,
+          e?.message || t("common.error", "Something went wrong"),
+        ),
+      );
     },
   });
 
@@ -140,6 +164,7 @@ const EscalationPolicyModal: React.FC<Props> = ({
       name: name.trim(),
       description: description.trim(),
       is_active: isActive,
+      department_id: departmentId,
       steps: steps.map((s, idx) => ({
         step_order: idx + 1,
         delay_hours: s.delay_hours,
@@ -256,20 +281,44 @@ const EscalationPolicyModal: React.FC<Props> = ({
             </label>
           </div>
 
+          {/* Department: makes this the department's policy for late EO records */}
+          <div>
+            <TreeSelect
+              label={t(
+                "escalation.policy.department",
+                "Department (EO late records)",
+              )}
+              data={deptNodes}
+              value={departmentId}
+              onChange={(id) => setDepartmentId(id)}
+              placeholder={t("escalation.selectDept", "Select department...")}
+              emptyMessage={t("common.noDepartments", "No departments")}
+              maxHeight="220px"
+            />
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
+              {t(
+                "escalation.policy.departmentHint",
+                "Pick a department to use this policy for its late EO records. Step 1 is sent at 3 days late, step 2 at 7 days and step 3 at 14 days.",
+              )}
+            </p>
+          </div>
+
           {/* Steps */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
                 {t("escalation.policy.steps", "Escalation Steps")}
               </h3>
-              <button
-                type="button"
-                onClick={addStep}
-                className="flex items-center gap-1.5 text-xs font-medium text-[hsl(var(--primary))] hover:opacity-80 transition-opacity"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                {t("escalation.policy.addStep", "Add Step")}
-              </button>
+              {!(departmentId && steps.length >= LEVEL_DAYS.length) && (
+                <button
+                  type="button"
+                  onClick={addStep}
+                  className="flex items-center gap-1.5 text-xs font-medium text-[hsl(var(--primary))] hover:opacity-80 transition-opacity"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {t("escalation.policy.addStep", "Add Step")}
+                </button>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -283,6 +332,18 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       <GripVertical className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                       <span className="text-sm font-semibold text-[hsl(var(--foreground))]">
                         {t("escalation.policy.step", "Step")} {idx + 1}
+                        {departmentId && LEVEL_DAYS[idx] !== undefined && (
+                          <span className="ml-2 font-normal text-[hsl(var(--muted-foreground))]">
+                            ·{" "}
+                            {t(
+                              "escalation.policy.levelDays",
+                              "{{days}} days late",
+                              {
+                                days: LEVEL_DAYS[idx],
+                              },
+                            )}
+                          </span>
+                        )}
                       </span>
                     </div>
                     {steps.length > 1 && (
@@ -297,30 +358,32 @@ const EscalationPolicyModal: React.FC<Props> = ({
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    {/* Delay */}
-                    <div>
-                      <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                        {t(
-                          "escalation.policy.delayHours",
-                          "Fire after (hours)",
-                        )}
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={step.delay_hours}
-                        onChange={(e) =>
-                          updateStep(idx, {
-                            delay_hours: parseInt(e.target.value) || 0,
-                          })
-                        }
-                        className={cn(
-                          "w-full h-9 rounded-md border border-[hsl(var(--border))] px-3 text-sm",
-                          "bg-[hsl(var(--background))] text-[hsl(var(--foreground))]",
-                          "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]",
-                        )}
-                      />
-                    </div>
+                    {/* Delay (not used by a department's policy: the days are fixed) */}
+                    {!departmentId && (
+                      <div>
+                        <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                          {t(
+                            "escalation.policy.delayHours",
+                            "Fire after (hours)",
+                          )}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={step.delay_hours}
+                          onChange={(e) =>
+                            updateStep(idx, {
+                              delay_hours: parseInt(e.target.value) || 0,
+                            })
+                          }
+                          className={cn(
+                            "w-full h-9 rounded-md border border-[hsl(var(--border))] px-3 text-sm",
+                            "bg-[hsl(var(--background))] text-[hsl(var(--foreground))]",
+                            "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]",
+                          )}
+                        />
+                      </div>
+                    )}
 
                     {/* Channel */}
                     <div>
@@ -443,6 +506,7 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       value={step.targets}
                       onChange={(targets) => updateStep(idx, { targets })}
                       policyId={editData?.id}
+                      hideUsers={!!departmentId}
                     />
                     {errors[`step_${idx}_targets`] && (
                       <p className="text-xs text-red-500 mt-1">

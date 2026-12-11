@@ -3496,7 +3496,10 @@
       "createdSuccess": "Policy created",
       "updatedSuccess": "Policy updated",
       "deletedSuccess": "Policy deleted",
-      "namePlaceholder": "e.g. Critical Incident Escalation"
+      "namePlaceholder": "e.g. Critical Incident Escalation",
+      "department": "Department (EO late records)",
+      "departmentHint": "Pick a department to use this policy for its late EO records. Step 1 is sent at 3 days late, step 2 at 7 days and step 3 at 14 days.",
+      "levelDays": "{{days}} days late"
     },
     "breachLog": {
       "searchPlaceholder": "Search by report number...",
