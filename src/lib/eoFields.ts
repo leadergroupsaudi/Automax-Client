@@ -16,6 +16,7 @@ type EoOrderable = Pick<EoFieldDefinition, "key" | "required_mode">;
 const EO_FIELD_PARTNERS: Record<string, string> = {
   org_unit_manager: "owning_body_id",
   supporting_user: "assigned_body",
+  planned_percent: "completion_rate",
 };
 
 export function eoFieldPairKey(key: string): string {

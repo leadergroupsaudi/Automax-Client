@@ -15,8 +15,10 @@ import {
   eoUserBodyKeys,
 } from "../../lib/eoAssignment";
 import {
+  useEoChildren,
   useEoDepartmentDirectory,
   useEoEffectiveFields,
+  useEoRecordTypes,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
 } from "../../hooks/useEoRecords";
@@ -51,7 +53,6 @@ const EO_CREATE_AT_STATE_KEYS = new Set([
   "eo_task:owner",
 ]);
 const EO_TASK_PLAN_REQUIRED_KEYS = new Set([
-  "task_reference",
   "time_standard_days",
   "planned_percent",
 ]);
@@ -226,7 +227,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             ) &&
             !(f.key === "plan_required" && planHidden) &&
             !(recordType.key === "eo_assignment" && f.key === "role") &&
-            !(recordType.key === "eo_task" && f.key === "sequence") &&
+            !(
+              recordType.key === "eo_task" &&
+              (f.key === "sequence" || f.key === "parent_plan")
+            ) &&
             !(
               taskPlanOnly.has(f.key) &&
               !record?.values?.parent_plan &&
@@ -269,6 +273,24 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     recordType.key === "eo_task" && !record && form
       ? (parentValues.assigned_body as string | undefined)
       : undefined;
+  const planTypeId = useEoRecordTypes().data?.data?.find(
+    (rt) => rt.key === "eo_execution_plan",
+  )?.id;
+  const decisionPlans = useEoChildren(
+    planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
+    1,
+    planTypeId,
+  ).data?.data;
+  const currentPlanId = useMemo(
+    () =>
+      [...(decisionPlans ?? [])].sort((a, b) =>
+        String(b.created_at).localeCompare(String(a.created_at)),
+      )[0]?.id,
+    [decisionPlans],
+  );
+  if (form && currentPlanId && !form.parent_plan) {
+    setForm({ ...form, parent_plan: currentPlanId });
+  }
   const [bodySeed, setBodySeed] = useState<string | undefined>();
   if (form && parentBody && parentBody !== bodySeed) {
     setBodySeed(parentBody);
