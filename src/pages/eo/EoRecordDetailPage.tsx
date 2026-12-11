@@ -5,7 +5,12 @@ import {
   ArrowLeft,
   AlertCircle,
   Archive,
+  CheckCircle2,
+  FileText,
   GitBranch,
+  History,
+  LineChart,
+  Network,
   Paperclip,
   Pencil,
 } from "lucide-react";
@@ -316,7 +321,7 @@ export const EoRecordDetailPage: React.FC = () => {
     record.reference;
 
   const tabClass = (key: TabKey) =>
-    `px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
       tab === key
         ? "border-blue-600 text-blue-600 dark:text-blue-400"
         : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
@@ -458,28 +463,29 @@ export const EoRecordDetailPage: React.FC = () => {
 
       {/* Tabs */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
-        <div className="flex border-b border-slate-200 dark:border-slate-700/60 px-3">
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide border-b border-slate-200 dark:border-slate-700/60 px-3">
           <button
             onClick={() => setTab("details")}
             className={tabClass("details")}
           >
+            <FileText className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.details", "Details")}
           </button>
           <button
             onClick={() => setTab("attachments")}
-            className={`${tabClass("attachments")} inline-flex items-center gap-1.5`}
+            className={tabClass("attachments")}
           >
             <Paperclip className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.attachments", "Attachments")}
             {attachmentCount > 0 && (
-              <span className="ms-0.5 inline-flex items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+              <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
                 {attachmentCount}
               </span>
             )}
           </button>
           {childTabs.length > 0 && (
             <div
-              className="flex items-stretch mx-2 my-1.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
+              className="flex shrink-0 items-center gap-0.5 mx-1.5 my-1.5 p-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
               role="group"
               aria-label={t("eo.detail.tabs.childGroup", "Child records")}
             >
@@ -508,6 +514,7 @@ export const EoRecordDetailPage: React.FC = () => {
               }
               className={`${tabClass("closure")} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               {t("eo.detail.tabs.closure", "Closure Requirements")}
             </button>
           )}
@@ -515,15 +522,17 @@ export const EoRecordDetailPage: React.FC = () => {
             onClick={() => setTab("hierarchy")}
             className={tabClass("hierarchy")}
           >
+            <Network className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.hierarchy", "Hierarchy")}
           </button>
           <button
             onClick={() => setTab("history")}
             className={tabClass("history")}
           >
+            <History className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.history", "History")}
             {typeof historyTotal === "number" && historyTotal > 0 && (
-              <span className="ms-2 inline-flex items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+              <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
                 {historyTotal}
               </span>
             )}
@@ -532,6 +541,7 @@ export const EoRecordDetailPage: React.FC = () => {
             onClick={() => setTab("tracker")}
             className={tabClass("tracker")}
           >
+            <LineChart className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.tracker", "Executive Tracker")}
           </button>
         </div>

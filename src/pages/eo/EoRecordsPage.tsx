@@ -501,6 +501,28 @@ export const EoRecordsPage: React.FC = () => {
                           </Link>
                         </td>
                         <td className="px-6 py-4">
+                          {(flat.record_kind === "directive" ||
+                            flat.record_kind === "decision") && (
+                            <span className="me-2 inline-flex flex-wrap gap-1 align-middle">
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                  flat.record_kind === "directive"
+                                    ? "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300"
+                                    : "bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300"
+                                }`}
+                              >
+                                {flat.record_kind === "directive"
+                                  ? t("eo.registerKind.directive", "Directive")
+                                  : t("eo.registerKind.decision", "Decision")}
+                              </span>
+                              {flat.record_kind === "decision" &&
+                                flat.plan_required === "plan" && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                    {t("eo.registerKind.withPlan", "Plan")}
+                                  </span>
+                                )}
+                            </span>
+                          )}
                           <span className="text-sm text-slate-900 dark:text-white">
                             {subjectOf(rec)}
                           </span>

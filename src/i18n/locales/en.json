@@ -6063,7 +6063,8 @@
       "directive": "Directive",
       "decision": "Decision",
       "directiveHint": "Assigned directly, no plan.",
-      "decisionHint": "May need a plan before it is assigned."
+      "decisionHint": "May need a plan before it is assigned.",
+      "withPlan": "Plan"
     },
     "registerDirective": "Register",
     "empty": "No records yet",

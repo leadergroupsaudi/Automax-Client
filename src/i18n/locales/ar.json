@@ -6068,7 +6068,8 @@
       "directive": "توجيه",
       "decision": "قرار",
       "directiveHint": "يُكلَّف مباشرة دون خطة.",
-      "decisionHint": "قد يحتاج إلى خطة قبل التكليف."
+      "decisionHint": "قد يحتاج إلى خطة قبل التكليف.",
+      "withPlan": "خطة"
     },
     "registerDirective": "تسجيل",
     "empty": "لا توجد سجلات بعد",

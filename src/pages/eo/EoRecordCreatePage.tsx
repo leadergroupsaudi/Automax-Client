@@ -89,7 +89,7 @@ export const EoRecordCreatePage: React.FC = () => {
   const stageType = useMemo(
     () =>
       (typesQuery.data?.data ?? []).find(
-        (rt) => rt.key === EO_STAGE_TYPE_KEY && !rt.is_abstract,
+        (rt) => rt.key === EO_STAGE_TYPE_KEY && !rt.is_abstract && rt.is_active,
       ),
     [typesQuery.data],
   );

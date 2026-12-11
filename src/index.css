@@ -94,7 +94,7 @@
 
   .dark {
     /* Dark mode - Professional slate theme */
-    --background: 222 47% 11%; 
+    --background: 222 47% 11%;
     --foreground: 210 40% 98%;
 
     /* Card components - Slightly lighter than background */
@@ -329,6 +329,24 @@
 }
 
 @layer utilities {
+  @keyframes globalLoadingBar {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(300%);
+    }
+  }
+
+  .global-loading-bar {
+    animation: globalLoadingBar 1.1s ease-in-out infinite;
+  }
+
+  [dir="rtl"] .global-loading-bar {
+    animation-direction: reverse;
+  }
+
   /* Slide and Fade animations */
   @keyframes slideInLeft {
     from {
