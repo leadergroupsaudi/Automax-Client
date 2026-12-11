@@ -56,15 +56,9 @@ const EO_TASK_PLAN_REQUIRED_KEYS = new Set([
   "planned_percent",
 ]);
 
-const EO_INHERITED_FROM: Record<string, string> = {
-  responsible_party: "assigned_body",
-};
-
 const isInherited = (
   f: Pick<EoFieldDefinition, "key" | "provenance" | "formula">,
-): boolean =>
-  inheritedSourceTypeKey(f) !== null ||
-  (f.provenance === "derived" && Object.hasOwn(EO_INHERITED_FROM, f.key));
+): boolean => inheritedSourceTypeKey(f) !== null;
 
 /* eslint-disable no-unused-vars */
 type EoRecordFormSubmit = (
@@ -271,9 +265,20 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     () => (parentRecord ? flattenRecordValues(parentRecord) : {}),
     [parentRecord],
   );
+  const parentBody =
+    recordType.key === "eo_task" && !record && form
+      ? (parentValues.assigned_body as string | undefined)
+      : undefined;
+  const [bodySeed, setBodySeed] = useState<string | undefined>();
+  if (form && parentBody && parentBody !== bodySeed) {
+    setBodySeed(parentBody);
+    if (!form.responsible_party || form.responsible_party === bodySeed) {
+      setForm({ ...form, responsible_party: parentBody });
+    }
+  }
   const inheritedValue = (field: EoFieldDefinition): unknown => {
     if (record) return persisted[field.key];
-    return parentValues[EO_INHERITED_FROM[field.key] ?? field.key];
+    return parentValues[field.key];
   };
 
   const stageId =

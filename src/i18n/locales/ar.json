@@ -6294,6 +6294,11 @@
       "errors": {
         "required": "{{field}} مطلوب"
       },
+      "assignment": "التكليف",
+      "chooseAssignment": "اختر التكليف الذي تنتمي إليه هذه المهمة.",
+      "chooseAssignmentPlaceholder": "اختر تكليفاً",
+      "noAssignments": "لا توجد تكليفات لهذا القرار بعد. أضف تكليفاً قبل إضافة المهام.",
+      "assignmentHint": "تُحفظ المهمة تحت هذا التكليف وتُربط بهذه الخطة.",
       "someFilesFailed": "تم إنشاء السجل، لكن تعذر إرفاق {{count}} ملف. أرفقها من السجل.",
       "underParent": "سيتم إنشاء هذا السجل ضمن {{reference}}.",
       "forbidden": "لا يمكنك إنشاء سجلات من هذا النوع"

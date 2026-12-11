@@ -6286,6 +6286,11 @@
         "required": "{{field}} is required"
       },
       "forbidden": "You cannot create records of this type",
+      "assignment": "Assignment",
+      "chooseAssignment": "Choose the assignment this task belongs to.",
+      "chooseAssignmentPlaceholder": "Select an assignment",
+      "noAssignments": "This decision has no assignments yet. Add one before adding tasks.",
+      "assignmentHint": "The task is filed under this assignment and linked to this plan.",
       "someFilesFailed": "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
       "underParent": "This record will be created under {{reference}}."
     },
