@@ -256,7 +256,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             !(recordType.key === "eo_assignment" && f.key === "role") &&
             !(
               recordType.key === "eo_task" &&
-              (f.key === "sequence" || f.key === "parent_plan")
+              (f.key === "sequence" ||
+                (f.key === "parent_plan" &&
+                  (!record || !isEmptyValue(record.values?.parent_plan))))
             ) &&
             !(
               taskPlanOnly.has(f.key) &&

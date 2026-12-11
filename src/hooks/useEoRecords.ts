@@ -800,7 +800,9 @@ export function useEoTaskPlanOnlyKeys(
   const top = parentIsAssignment ? grand : parent;
   const values = top?.values ?? {};
   const planned =
-    Object.hasOwn(values, "plan_end") || values.plan_required === "plan";
+    Object.hasOwn(values, "plan_end") ||
+    Object.hasOwn(values, "plan_name") ||
+    values.plan_required === "plan";
   return planned ? EMPTY_KEYS : EO_TASK_PLAN_ONLY_KEYS;
 }
 
