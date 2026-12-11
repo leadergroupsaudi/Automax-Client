@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { EoLoadNotice } from "./EoLoadNotice";
 import { Search, X } from "lucide-react";
 import { MultiSelect } from "../ui/MultiSelect";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
@@ -246,6 +247,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
             placeholder={t("eo.tracker.filters.allTypes", "All types")}
             maxTagCount={1}
           />
+          <EoLoadNotice queries={[typesQuery]} />
         </div>
 
         {/* Body */}
@@ -260,6 +262,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
             placeholder={t("eo.tracker.filters.allBodies", "All bodies")}
             maxTags={1}
           />
+          <EoLoadNotice queries={[departmentsQuery]} />
         </div>
 
         {/* Responsible */}
@@ -275,6 +278,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
             searchable
             maxTagCount={1}
           />
+          <EoLoadNotice queries={[usersQuery]} />
         </div>
 
         {/* Due date range */}

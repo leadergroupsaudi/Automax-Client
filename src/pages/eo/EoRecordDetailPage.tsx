@@ -41,7 +41,11 @@ import type {
 import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
 import { eoAttachmentCount, flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
-import { eoAssignmentPeople, eoChildCreateOpen } from "../../lib/eoAssignment";
+import {
+  eoAssignmentPeople,
+  eoPlanCreateBlock,
+  type EoPlanCreateBlock,
+} from "../../lib/eoAssignment";
 
 const EO_CLOSURE_KEYS = new Set([
   "implementation_outcome",
@@ -198,6 +202,29 @@ export const EoRecordDetailPage: React.FC = () => {
     () => (record ? flattenRecordValues(record) : {}),
     [record],
   );
+
+  const planBlockMessage = (block: EoPlanCreateBlock | null) =>
+    block === "directive"
+      ? t(
+          "eo.detail.planBlocked.directive",
+          "A directive does not need an execution plan.",
+        )
+      : block === "noPlan"
+        ? t(
+            "eo.detail.planBlocked.noPlan",
+            "This decision was registered as not needing a plan.",
+          )
+        : block === "draft"
+          ? t(
+              "eo.detail.planBlocked.draft",
+              "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
+            )
+          : block === "state"
+            ? t(
+                "eo.detail.planBlocked.state",
+                "A plan can be added only while the decision is in Send to Plan Adding or Plan Rejected.",
+              )
+            : undefined;
 
   // Counted from the saved ids, so the badge needs no file read.
   const attachmentCount = useMemo(
@@ -662,15 +689,17 @@ export const EoRecordDetailPage: React.FC = () => {
             childType={activeChild.childType}
             linkType={activeChild.linkType}
             canCreate={
-              canEoRecordType(activeChild.childType.key, "create") &&
-              !archived &&
-              eoChildCreateOpen(
+              canEoRecordType(activeChild.childType.key, "create") && !archived
+            }
+            createBlockedReason={planBlockMessage(
+              eoPlanCreateBlock(
                 activeChild.childType.key,
                 record.state_id
                   ? stateMap.get(record.state_id)?.code
                   : undefined,
-              )
-            }
+                values,
+              ),
+            )}
             canTransition={
               canEoRecordType(activeChild.childType.key, "transition") &&
               !archived

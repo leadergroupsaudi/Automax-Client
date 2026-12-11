@@ -63,12 +63,20 @@ const PLAN_OPEN_PARENT_STATES = new Set([
   "plan_rejected",
 ]);
 
-export const eoChildCreateOpen = (
+export type EoPlanCreateBlock = "directive" | "noPlan" | "draft" | "state";
+
+export const eoPlanCreateBlock = (
   childTypeKey: string,
   parentStateCode: string | undefined,
-): boolean =>
-  childTypeKey !== EO_PLAN_KEY ||
-  (!!parentStateCode && PLAN_OPEN_PARENT_STATES.has(parentStateCode));
+  parentValues: Record<string, unknown>,
+): EoPlanCreateBlock | null => {
+  if (childTypeKey !== EO_PLAN_KEY) return null;
+  if (parentValues.record_kind === "directive") return "directive";
+  if (parentValues.plan_required === "no_need") return "noPlan";
+  if (parentStateCode && PLAN_OPEN_PARENT_STATES.has(parentStateCode))
+    return null;
+  return parentStateCode === "draft" ? "draft" : "state";
+};
 
 export const eoMilestoneNames = (value: unknown): string[] =>
   typeof value === "string"

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ChevronLeft,
@@ -30,6 +31,7 @@ interface EoChildTypePanelProps {
   childType: EoRecordType;
   linkType: EoLinkType;
   canCreate: boolean;
+  createBlockedReason?: string;
   canTransition?: boolean;
   typeById: Map<string, EoRecordType>;
   stateMap: Map<string, EoWorkflowState>;
@@ -45,6 +47,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   childType,
   linkType,
   canCreate,
+  createBlockedReason,
   canTransition = false,
   typeById,
   stateMap,
@@ -101,18 +104,34 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
               )}
             </span>
           )}
-          <Link
-            to={`/eo/${childType.key}/new?parent=${encodeURIComponent(
-              recordId,
-            )}&link=${encodeURIComponent(linkType.key)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            {t("eo.detail.addChildOfType", {
-              name: typeName,
-              defaultValue: "Add {{name}}",
-            })}
-          </Link>
+          {createBlockedReason ? (
+            <button
+              type="button"
+              aria-disabled="true"
+              title={createBlockedReason}
+              onClick={() => toast.error(createBlockedReason)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 opacity-50 cursor-not-allowed"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t("eo.detail.addChildOfType", {
+                name: typeName,
+                defaultValue: "Add {{name}}",
+              })}
+            </button>
+          ) : (
+            <Link
+              to={`/eo/${childType.key}/new?parent=${encodeURIComponent(
+                recordId,
+              )}&link=${encodeURIComponent(linkType.key)}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t("eo.detail.addChildOfType", {
+                name: typeName,
+                defaultValue: "Add {{name}}",
+              })}
+            </Link>
+          )}
         </div>
       )}
       {childrenQuery.isLoading ? (

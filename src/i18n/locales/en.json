@@ -6050,6 +6050,14 @@
     "subtitle": "Directives, correspondence and executive records",
     "myAssignedTitle": "My assigned records",
     "newRecord": "New record",
+    "load": {
+      "failed": "Could not load the list.",
+      "failedWhat": "Could not load {{what}}.",
+      "loadingWhat": "Loading {{what}}…",
+      "retry": "Retry",
+      "users": "the users",
+      "units": "the organizational units"
+    },
     "registerKind": {
       "title": "What do you want to register?",
       "directive": "Directive",
@@ -6395,6 +6403,12 @@
       "plannedPercent": "Planned %",
       "actualPercent": "Actual %",
       "closureLocked": "Opens once an assignment's tasks reach 100%.",
+      "planBlocked": {
+        "directive": "A directive does not need an execution plan.",
+        "noPlan": "This decision was registered as not needing a plan.",
+        "draft": "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
+        "state": "A plan can be added only while the decision is in Send to Plan Adding or Plan Rejected."
+      },
       "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
