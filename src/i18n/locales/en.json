@@ -6411,6 +6411,7 @@
       "closureLocked": "Opens once an assignment's tasks reach 100%.",
       "planBlocked": {
         "directive": "A directive does not need an execution plan.",
+        "noPlan": "This decision was registered with Plan = No plan, so it does not take an execution plan.",
         "draft": "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
         "state": "A plan can be added only while the decision is in Send to Plan Adding."
       },

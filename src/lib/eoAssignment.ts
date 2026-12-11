@@ -60,7 +60,7 @@ export const eoAssignmentPeople = (
 const EO_PLAN_KEY = "eo_execution_plan";
 const PLAN_OPEN_PARENT_STATES = new Set(["send_to_plan_adding"]);
 
-export type EoPlanCreateBlock = "directive" | "draft" | "state";
+export type EoPlanCreateBlock = "directive" | "noPlan" | "draft" | "state";
 
 export const eoPlanCreateBlock = (
   childTypeKey: string,
@@ -69,6 +69,7 @@ export const eoPlanCreateBlock = (
 ): EoPlanCreateBlock | null => {
   if (childTypeKey !== EO_PLAN_KEY) return null;
   if (parentValues.record_kind === "directive") return "directive";
+  if (parentValues.plan_required === "no_need") return "noPlan";
   if (parentStateCode && PLAN_OPEN_PARENT_STATES.has(parentStateCode))
     return null;
   return parentStateCode === "draft" ? "draft" : "state";

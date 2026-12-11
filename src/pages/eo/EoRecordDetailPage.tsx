@@ -221,17 +221,22 @@ export const EoRecordDetailPage: React.FC = () => {
           "eo.detail.planBlocked.directive",
           "A directive does not need an execution plan.",
         )
-      : block === "draft"
+      : block === "noPlan"
         ? t(
-            "eo.detail.planBlocked.draft",
-            "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
+            "eo.detail.planBlocked.noPlan",
+            "This decision was registered with Plan = No plan, so it does not take an execution plan.",
           )
-        : block === "state"
+        : block === "draft"
           ? t(
-              "eo.detail.planBlocked.state",
-              "A plan can be added only while the decision is in Send to Plan Adding.",
+              "eo.detail.planBlocked.draft",
+              "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
             )
-          : undefined;
+          : block === "state"
+            ? t(
+                "eo.detail.planBlocked.state",
+                "A plan can be added only while the decision is in Send to Plan Adding.",
+              )
+            : undefined;
 
   // Counted from the saved ids, so the badge needs no file read.
   const attachmentCount = useMemo(
