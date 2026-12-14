@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { BrowserRouter, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { GlobalLoadingBar } from "./components/common/GlobalLoadingBar";
 import { Toaster } from "sonner";
 import { Loader2 } from "lucide-react";
 import { SettingsProvider } from "./contexts/SettingsContext";
@@ -54,6 +55,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <SettingsProvider>
         <Toaster position="top-right" richColors closeButton />
+        <GlobalLoadingBar />
         <BrowserRouter
           basename={
             window.APP_CONFIG?.BASE_PATH ||

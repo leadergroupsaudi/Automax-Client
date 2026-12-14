@@ -33,7 +33,7 @@ export const EoChildTabButton: React.FC<Props> = ({
       onClick={onClick}
       aria-pressed={active}
       data-child-type={childType.key}
-      className={`inline-flex items-center gap-1.5 px-3 my-0.5 mx-0.5 rounded-md text-sm font-medium transition-colors ${
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
         active
           ? "bg-indigo-600 text-white shadow-sm"
           : "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20"
@@ -46,7 +46,7 @@ export const EoChildTabButton: React.FC<Props> = ({
       {name}
       {typeof total === "number" && total > 0 && (
         <span
-          className={`inline-flex items-center px-1.5 rounded-full text-xs tabular-nums ${
+          className={`inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full text-xs tabular-nums ${
             active ? "bg-white/25" : "bg-indigo-500/15"
           }`}
         >

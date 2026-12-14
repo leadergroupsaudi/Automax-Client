@@ -328,6 +328,12 @@ const PoliciesTab: React.FC = () => {
                                 {policy.description}
                               </p>
                             )}
+                            {policy.department && (
+                              <p className="text-xs text-[hsl(var(--primary))] max-w-[220px] truncate">
+                                {t("common.department", "Department")}:{" "}
+                                {policy.department.name}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </td>

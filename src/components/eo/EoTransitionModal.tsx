@@ -216,12 +216,26 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
       );
   }, [selectedTransition, fieldByKey]);
 
+  const commentMin = selectedTransition?.comment_min_length ?? 0;
+  const commentFieldKey = selectedTransition?.comment_field_key ?? "";
+  const commentField = commentFieldKey
+    ? fieldByKey.get(commentFieldKey)
+    : undefined;
+  const commentLabel =
+    (commentField &&
+      localize(commentField as unknown as Record<string, unknown>, "label")) ||
+    (commentFieldKey === "rejection_reason"
+      ? t("eo.transition.rejectionReasonLabel", "Rejection Reason")
+      : t("eo.transition.commentLabel", "Comment"));
+  const commentLength = [...comment.trim()].length;
+  const commentTooShort = commentMin > 0 && commentLength < commentMin;
   const commentRequired = useMemo(() => {
+    if (commentMin > 0) return true;
     if (!selectedTransition?.requirements) return false;
     return selectedTransition.requirements.some(
       (r) => r.requirement_type === "comment" && r.is_mandatory,
     );
-  }, [selectedTransition]);
+  }, [selectedTransition, commentMin]);
 
   const attachmentRequirement = useMemo(
     () =>
@@ -302,6 +316,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   const handleSubmit = () => {
     if (!selectedTransition) return;
     if (commentRequired && !comment.trim()) return;
+    if (commentTooShort) return;
 
     // Client-side required check, so the common case is answered in the
     // reader's own language rather than in the server's English.
@@ -665,7 +680,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                     htmlFor="eo-transition-comment"
                     className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {t("eo.transition.commentLabel", "Comment")}{" "}
+                    {commentLabel}{" "}
                     {commentRequired ? (
                       <span className="text-red-500">*</span>
                     ) : (
@@ -679,13 +694,78 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     required={commentRequired}
+                    minLength={commentMin || undefined}
+                    aria-invalid={commentTooShort && commentLength > 0}
+                    aria-describedby={
+                      commentMin > 0 ? "eo-transition-comment-hint" : undefined
+                    }
                     rows={3}
                     className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
-                    placeholder={t(
-                      "eo.transition.commentPlaceholder",
-                      "Why is the record moving?",
-                    )}
+                    placeholder={
+                      commentFieldKey === "rejection_reason" && commentMin > 0
+                        ? t("eo.transition.rejectionReasonPlaceholder", {
+                            min: commentMin,
+                            defaultValue:
+                              "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+                          })
+                        : commentMin > 0
+                          ? t("eo.transition.commentMinPlaceholder", {
+                              label: commentLabel,
+                              min: commentMin,
+                              defaultValue:
+                                "Enter the {{label}} (minimum {{min}} characters)",
+                            })
+                          : t(
+                              "eo.transition.commentPlaceholder",
+                              "Why is the record moving?",
+                            )
+                    }
                   />
+                  {commentMin > 0 && (
+                    <div
+                      id="eo-transition-comment-hint"
+                      className="mt-1 flex items-start justify-between gap-3 text-xs"
+                    >
+                      <span
+                        role={
+                          commentTooShort && commentLength > 0
+                            ? "alert"
+                            : undefined
+                        }
+                        className={
+                          commentTooShort && commentLength > 0
+                            ? "text-red-600 dark:text-red-400"
+                            : "text-slate-600 dark:text-slate-400"
+                        }
+                      >
+                        {commentTooShort && commentLength > 0
+                          ? t("eo.transition.rejectionReasonShort", {
+                              label: commentLabel,
+                              min: commentMin,
+                              defaultValue:
+                                "{{label}} must be at least {{min}} characters.",
+                            })
+                          : t("eo.transition.rejectionReasonHint", {
+                              min: commentMin,
+                              defaultValue:
+                                "At least {{min}} characters are required.",
+                            })}
+                      </span>
+                      <span
+                        className={`shrink-0 tabular-nums ${
+                          commentTooShort
+                            ? "text-red-600 dark:text-red-400"
+                            : "text-green-700 dark:text-green-400"
+                        }`}
+                      >
+                        {t("eo.transition.rejectionReasonCount", {
+                          n: commentLength,
+                          min: commentMin,
+                          defaultValue: "{{n}}/{{min}} minimum",
+                        })}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -868,7 +948,8 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                 disabled={
                   !selectedTransition ||
                   executeTransition.isPending ||
-                  (commentRequired && !comment.trim())
+                  (commentRequired && !comment.trim()) ||
+                  commentTooShort
                 }
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >

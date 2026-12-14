@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { EoStagesTable } from "./EoMilestonesEditor";
 import { Check, Minus } from "lucide-react";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { useEoFieldOptions } from "../../hooks/useLookupValues";
@@ -150,6 +151,9 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
     if (!d) return String(id).slice(0, 8) + "…";
     return localize(d as unknown as Record<string, unknown>, "name") || d.name;
   };
+
+  if (field.key === "milestones" && !compact)
+    return <EoStagesTable value={value} />;
 
   switch (field.kind) {
     case "yes_no": {

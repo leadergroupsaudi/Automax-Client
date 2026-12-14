@@ -23,6 +23,7 @@ import { eoTrackerKeys } from "./useEoTracker";
 import type {
   EoDocumentaStatus,
   EoFieldDefinition,
+  EoRecord,
   EoRecordFilter,
   EoRecordSearchBody,
   EoRecordCreateRequest,
@@ -801,8 +802,53 @@ export function useEoTaskPlanOnlyKeys(
   const values = top?.values ?? {};
   const planned =
     Object.hasOwn(values, "plan_end") ||
-    (values.record_kind === "decision" && values.plan_required === "plan");
+    Object.hasOwn(values, "plan_name") ||
+    values.plan_required === "plan";
   return planned ? EMPTY_KEYS : EO_TASK_PLAN_ONLY_KEYS;
 }
 
 const EMPTY_KEYS = new Set<string>();
+
+export function useEoTaskPlanState(task: EoRecord | undefined): {
+  planId: string;
+  code: string | undefined;
+} {
+  const planType = useEoRecordTypes().data?.data?.find(
+    (rt) => rt.key === "eo_execution_plan",
+  );
+  const linked =
+    typeof task?.values?.parent_plan === "string"
+      ? (task.values.parent_plan as string)
+      : "";
+  const parent = useEoRecord(
+    task && !linked ? (task.parent_record_id ?? "") : "",
+    { retry: false },
+  ).data?.data;
+  const parentIsPlan = !!parent && parent.record_type_id === planType?.id;
+  const parentIsAssignment =
+    !!parent && Object.hasOwn(parent.values ?? {}, "assigned_body");
+  const decisionPlans = useEoChildren(
+    parentIsAssignment ? (parent?.parent_record_id ?? "") : "",
+    1,
+    planType?.id,
+  ).data?.data;
+  const latest = useMemo(
+    () =>
+      parentIsAssignment
+        ? [...(decisionPlans ?? [])]
+            .filter((p) => p.record_type_id === planType?.id)
+            .sort((a, b) => a.created_at.localeCompare(b.created_at))
+            .at(-1)?.id
+        : undefined,
+    [parentIsAssignment, decisionPlans, planType?.id],
+  );
+  const planId = linked || (parentIsPlan ? (parent?.id ?? "") : (latest ?? ""));
+  const plan = useEoRecord(planId, { retry: false }).data?.data;
+  const states = useEoWorkflowStates(planId ? planType?.workflow_id : undefined)
+    .data?.data;
+  const code =
+    plan && plan.record_type_id === planType?.id
+      ? states?.find((st) => st.id === plan.state_id)?.code
+      : undefined;
+  return { planId, code };
+}

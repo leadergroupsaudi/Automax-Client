@@ -1,5 +1,6 @@
 import i18n from "@/i18n";
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
+import { apiActivity } from "@/lib/apiActivity";
 
 // Runtime config from window.APP_CONFIG (set by docker-entrypoint.sh)
 // Falls back to import.meta.env for local development, then to default
@@ -193,6 +194,32 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error),
+);
+
+type EoTrackedConfig = InternalAxiosRequestConfig & { _inFlight?: number };
+
+const finishTracked = (config: EoTrackedConfig | undefined) => {
+  if (config?._inFlight) {
+    config._inFlight -= 1;
+    apiActivity.end();
+  }
+};
+
+apiClient.interceptors.request.use((config: EoTrackedConfig) => {
+  config._inFlight = (config._inFlight ?? 0) + 1;
+  apiActivity.start();
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => {
+    finishTracked(response.config as EoTrackedConfig);
+    return response;
+  },
+  (error) => {
+    finishTracked(error?.config as EoTrackedConfig | undefined);
+    return Promise.reject(error);
+  },
 );
 
 export default apiClient;

@@ -7,6 +7,7 @@ import { TreeSelect } from "../ui/TreeSelect";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
 import { EoRecordPicker } from "./EoRecordPicker";
 import { EoFileField } from "./EoFileField";
+import { EoLoadNotice } from "./EoLoadNotice";
 import {
   useEoDepartmentDirectory,
   useEoUserDirectory,
@@ -55,6 +56,9 @@ interface EoFieldInputProps {
    */
   persistedValue?: unknown;
   usersOfBody?: string | null;
+  staged?: File[];
+  // eslint-disable-next-line no-unused-vars
+  onStage?: (files: File[]) => void;
 }
 
 /**
@@ -213,6 +217,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   recordId,
   persistedValue,
   usersOfBody,
+  staged,
+  onStage,
 }) => {
   const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
@@ -564,6 +570,10 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
             }
             error={error}
           />
+          <EoLoadNotice
+            queries={[usersQuery, filtersByBody && departmentsQuery]}
+            what={t("eo.load.users", "the users")}
+          />
           {filtersByBody &&
             usersOfBody &&
             !usersQuery.isLoading &&
@@ -592,11 +602,16 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
             value={asString(value)}
             onChange={(id) => set(id)}
             disabled={disabled || departmentsQuery.isLoading}
-            placeholder={t(
-              "eo.form.selectOrgUnit",
-              "Select an organisational unit",
-            )}
+            placeholder={
+              departmentsQuery.isLoading
+                ? t("common.loading", "Loading…")
+                : t("eo.form.selectOrgUnit", "Select an organisational unit")
+            }
             error={error}
+          />
+          <EoLoadNotice
+            queries={[departmentsQuery]}
+            what={t("eo.load.units", "the organizational units")}
           />
           {help && (
             <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
@@ -614,10 +629,15 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
             data={departmentTree as unknown as TreeNode[]}
             selectedIds={asStringArray(value)}
             onSelectionChange={set}
-            placeholder={t(
-              "eo.form.selectOrgUnits",
-              "Select organisational units",
-            )}
+            placeholder={
+              departmentsQuery.isLoading
+                ? t("common.loading", "Loading…")
+                : t("eo.form.selectOrgUnits", "Select organisational units")
+            }
+          />
+          <EoLoadNotice
+            queries={[departmentsQuery]}
+            what={t("eo.load.units", "the organizational units")}
           />
           {Footer}
         </div>
@@ -634,11 +654,16 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
             disabled={disabled || departmentsQuery.isLoading}
             searchable
             clearable={!required}
-            placeholder={t(
-              "eo.form.selectExternalBody",
-              "Select an external body",
-            )}
+            placeholder={
+              departmentsQuery.isLoading
+                ? t("common.loading", "Loading…")
+                : t("eo.form.selectExternalBody", "Select an external body")
+            }
             error={error}
+          />
+          <EoLoadNotice
+            queries={[departmentsQuery]}
+            what={t("eo.load.units", "the organizational units")}
           />
           {help && (
             <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
@@ -661,6 +686,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
           onChange={set}
           recordId={recordId}
           persistedIds={toFileIdList(persistedValue)}
+          staged={staged}
+          onStage={onStage}
           invalid={!!error}
           disabled={disabled}
         />,

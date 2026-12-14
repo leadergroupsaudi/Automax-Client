@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ChevronLeft,
@@ -11,6 +12,7 @@ import {
 import { useEoChildren, useEoEffectiveFields } from "../../hooks/useEoRecords";
 import { eoHijriDate, flattenRecordValues } from "../../lib/eoFields";
 import { EoFieldValue } from "./EoFieldValue";
+import { GoalProgressBar } from "../goals/GoalProgressBar";
 import {
   EO_ASSIGNMENT_TYPE_KEY,
   EoAssignmentReceiptStatus,
@@ -29,6 +31,7 @@ interface EoChildTypePanelProps {
   childType: EoRecordType;
   linkType: EoLinkType;
   canCreate: boolean;
+  createBlockedReason?: string;
   canTransition?: boolean;
   typeById: Map<string, EoRecordType>;
   stateMap: Map<string, EoWorkflowState>;
@@ -44,6 +47,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   childType,
   linkType,
   canCreate,
+  createBlockedReason,
   canTransition = false,
   typeById,
   stateMap,
@@ -54,6 +58,13 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const childrenQuery = useEoChildren(recordId, childrenPage, childType.id);
   const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
   const isPlans = childType.key === "eo_execution_plan";
+  const isTasks = childType.key === "eo_task";
+  const percentOf = (v: unknown): number | null => {
+    const n = typeof v === "number" ? v : Number(v);
+    return v === null || v === undefined || v === "" || Number.isNaN(n)
+      ? null
+      : n;
+  };
   const { fields: childFields } = useEoEffectiveFields(
     isAssignments ? childType.id : undefined,
   );
@@ -93,18 +104,34 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
               )}
             </span>
           )}
-          <Link
-            to={`/eo/${childType.key}/new?parent=${encodeURIComponent(
-              recordId,
-            )}&link=${encodeURIComponent(linkType.key)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            {t("eo.detail.addChildOfType", {
-              name: typeName,
-              defaultValue: "Add {{name}}",
-            })}
-          </Link>
+          {createBlockedReason ? (
+            <button
+              type="button"
+              aria-disabled="true"
+              title={createBlockedReason}
+              onClick={() => toast.error(createBlockedReason)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 opacity-50 cursor-not-allowed"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t("eo.detail.addChildOfType", {
+                name: typeName,
+                defaultValue: "Add {{name}}",
+              })}
+            </button>
+          ) : (
+            <Link
+              to={`/eo/${childType.key}/new?parent=${encodeURIComponent(
+                recordId,
+              )}&link=${encodeURIComponent(linkType.key)}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t("eo.detail.addChildOfType", {
+                name: typeName,
+                defaultValue: "Add {{name}}",
+              })}
+            </Link>
+          )}
         </div>
       )}
       {childrenQuery.isLoading ? (
@@ -252,6 +279,16 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                     <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       {t("eo.table.state", "State")}
                     </th>
+                    {isTasks && (
+                      <>
+                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                          {t("eo.detail.plannedPercent", "Planned %")}
+                        </th>
+                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                          {t("eo.detail.actualPercent", "Actual %")}
+                        </th>
+                      </>
+                    )}
                     {isPlans && (
                       <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         {t("eo.detail.planVersion", "Version")}
@@ -273,7 +310,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                   {children.map((child) => {
                     const childType = typeById.get(child.record_type_id);
                     const childValues =
-                      isAssignments || isPlans
+                      isAssignments || isPlans || isTasks
                         ? flattenRecordValues(child)
                         : {};
                     const childState = child.state_id
@@ -330,6 +367,22 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                             }
                           />
                         </td>
+                        {isTasks &&
+                          ["planned_percent", "completion_rate"].map((key) => {
+                            const pct = percentOf(childValues[key]);
+                            return (
+                              <td
+                                key={key}
+                                className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300"
+                              >
+                                {pct === null ? (
+                                  "-"
+                                ) : (
+                                  <GoalProgressBar progress={pct} size="sm" />
+                                )}
+                              </td>
+                            );
+                          })}
                         {isPlans && (
                           <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
                             <div>

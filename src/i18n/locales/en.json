@@ -3496,7 +3496,10 @@
       "createdSuccess": "Policy created",
       "updatedSuccess": "Policy updated",
       "deletedSuccess": "Policy deleted",
-      "namePlaceholder": "e.g. Critical Incident Escalation"
+      "namePlaceholder": "e.g. Critical Incident Escalation",
+      "department": "Department (EO late records)",
+      "departmentHint": "Pick a department to use this policy for its late EO records. Step 1 is sent at 3 days late, step 2 at 7 days and step 3 at 14 days.",
+      "levelDays": "{{days}} days late"
     },
     "breachLog": {
       "searchPlaceholder": "Search by report number...",
@@ -6050,6 +6053,22 @@
     "subtitle": "Directives, correspondence and executive records",
     "myAssignedTitle": "My assigned records",
     "newRecord": "New record",
+    "load": {
+      "failed": "Could not load the list.",
+      "failedWhat": "Could not load {{what}}.",
+      "loadingWhat": "Loading {{what}}…",
+      "retry": "Retry",
+      "users": "the users",
+      "units": "the organizational units"
+    },
+    "registerKind": {
+      "title": "What do you want to register?",
+      "directive": "Directive",
+      "decision": "Decision",
+      "directiveHint": "Assigned directly, no plan.",
+      "decisionHint": "May need a plan before it is assigned.",
+      "withPlan": "Plan"
+    },
     "registerDirective": "Register",
     "empty": "No records yet",
     "emptyHint": "Adjust the filters, or create the first record.",
@@ -6148,6 +6167,14 @@
         "unrecognisedHint": "This code is not in the current list of choices (it may have been deactivated or removed)."
       },
       "selectUser": "Select a user",
+      "frozen": {
+        "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+        "planApproved": "This plan has been approved, so its header is read-only."
+      },
+      "milestone": {
+        "choosePlan": "Choose the parent plan first to pick one of its stages.",
+        "none": "This plan has no stages yet. Add them on the plan while it is a draft."
+      },
       "selectOrgUnit": "Select an organisational unit",
       "selectOrgUnits": "Select organisational units",
       "selectExternalBody": "Select an external body",
@@ -6183,6 +6210,7 @@
       "loadFailed": "Attachments could not be loaded"
     },
     "file": {
+      "chooseStaged": "Choose files — they are attached when the record is saved",
       "saveFirst": "Save the record first — files can be attached from the record once it exists.",
       "storageOff": "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
       "hintSingle": "One file is filed on this record.",
@@ -6208,6 +6236,7 @@
       "stages": {
         "title": "Stages",
         "hint": "Add one row per stage. The total duration is calculated automatically.",
+        "date": "Target date",
         "name": "Stage name",
         "weeks": "Duration (weeks)",
         "body": "Owning body",
@@ -6264,6 +6293,12 @@
         "required": "{{field}} is required"
       },
       "forbidden": "You cannot create records of this type",
+      "assignment": "Assignment",
+      "chooseAssignment": "Choose the assignment this task belongs to.",
+      "chooseAssignmentPlaceholder": "Select an assignment",
+      "noAssignments": "This decision has no assignments yet. Add one before adding tasks.",
+      "assignmentHint": "The task is filed under this assignment and linked to this plan.",
+      "someFilesFailed": "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
       "underParent": "This record will be created under {{reference}}."
     },
     "edit": {
@@ -6313,6 +6348,7 @@
       "noChildrenOfType": "No {{name}} records yet.",
       "addChildOfType": "Add {{name}}",
       "tabs": {
+        "closure": "Closure Requirements",
         "details": "Details",
         "children": "Children",
         "hierarchy": "Hierarchy",
@@ -6382,9 +6418,23 @@
         "failed": "The hierarchy could not be loaded",
         "truncated": "Not everything under this record is shown. Open a record further down to see the rest."
       },
+      "plannedPercent": "Planned %",
+      "actualPercent": "Actual %",
+      "closureLocked": "Opens once an assignment's tasks reach 100%.",
+      "taskUnderAssignment": "Tasks are added under an assignment. Open the Assignment tab, open the assignment and add the task there.",
+      "planBlocked": {
+        "directive": "A directive does not need an execution plan.",
+        "noPlan": "This decision was registered with Plan = No plan, so it does not take an execution plan.",
+        "draft": "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
+        "state": "A plan can be added only while the decision is in Send to Plan Adding."
+      },
+      "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
-      "planRejectedOn": "Rejected on {{date}}"
+      "planRejectedOn": "Rejected on {{date}}",
+      "editLocked": {
+        "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned."
+      }
     },
     "transition": {
       "title": "Move record",
@@ -6392,6 +6442,12 @@
       "commentLabel": "Comment",
       "commentOptional": "(optional)",
       "commentPlaceholder": "Why is the record moving?",
+      "rejectionReasonLabel": "Rejection Reason",
+      "rejectionReasonPlaceholder": "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+      "commentMinPlaceholder": "Enter the {{label}} (minimum {{min}} characters)",
+      "rejectionReasonHint": "At least {{min}} characters are required.",
+      "rejectionReasonShort": "{{label}} must be at least {{min}} characters.",
+      "rejectionReasonCount": "{{n}}/{{min}} minimum",
       "noTransitions": "No transitions are available from this state.",
       "readFailed": "The available steps could not be loaded",
       "readFailedHint": "This is a problem reaching the server — it does not mean this record has nowhere to go.",

@@ -11,11 +11,16 @@ import { toast } from "sonner";
 import {
   useEoRecordTypes,
   useCreateEoRecord,
+  useEoEffectiveFields,
+  useEoChildren,
   useEoRecord,
+  useUpdateEoRecord,
+  useUploadEoRecordFile,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { usePermissions } from "../../hooks/usePermissions";
 import { EoRecordForm } from "../../components/eo/EoRecordForm";
+import { Select } from "../../components/ui/SelectInput";
 import { EoPlanStagesEditor } from "../../components/eo/EoPlanStagesEditor";
 import {
   emptyStageRow,
@@ -47,6 +52,9 @@ export const EoRecordCreatePage: React.FC = () => {
   );
 
   const createRecord = useCreateEoRecord();
+  const updateRecord = useUpdateEoRecord();
+  const uploadFile = useUploadEoRecordFile();
+  const { fields: createFields } = useEoEffectiveFields(recordType?.id);
 
   /**
    * The parent this record is being created UNDER, carried in the query string
@@ -61,6 +69,7 @@ export const EoRecordCreatePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const parentId = searchParams.get("parent") ?? "";
   const parentLinkKey = searchParams.get("link") ?? "";
+  const presetKind = searchParams.get("kind") ?? "";
   const hasParent = !!parentId && !!parentLinkKey;
 
   // Named, not just referenced: a bare uuid in the URL tells the user nothing
@@ -79,10 +88,31 @@ export const EoRecordCreatePage: React.FC = () => {
     [typesQuery.data, parentRecord],
   );
 
+  const taskFromPlan =
+    recordType?.key === "eo_task" &&
+    hasParent &&
+    parentTypeKey === EO_PLAN_TYPE_KEY;
+  const assignmentTypeId = (typesQuery.data?.data ?? []).find(
+    (rt) => rt.key === "eo_assignment",
+  )?.id;
+  const planAssignmentsQuery = useEoChildren(
+    taskFromPlan ? (parentRecord?.parent_record_id ?? "") : "",
+    1,
+    assignmentTypeId,
+  );
+  const planAssignments = planAssignmentsQuery.data?.data ?? [];
+  const [chosenAssignment, setChosenAssignment] = useState("");
+  const assignmentId =
+    chosenAssignment ||
+    (planAssignments.length === 1 ? planAssignments[0].id : "");
+  const assignmentRecord = useEoRecord(taskFromPlan ? assignmentId : "").data
+    ?.data;
+  const [assignmentError, setAssignmentError] = useState<string>();
+
   const stageType = useMemo(
     () =>
       (typesQuery.data?.data ?? []).find(
-        (rt) => rt.key === EO_STAGE_TYPE_KEY && !rt.is_abstract,
+        (rt) => rt.key === EO_STAGE_TYPE_KEY && !rt.is_abstract && rt.is_active,
       ),
     [typesQuery.data],
   );
@@ -146,17 +176,65 @@ export const EoRecordCreatePage: React.FC = () => {
     return failed;
   };
 
-  const handleSubmit = async (values: EoValues) => {
+  const attachStaged = async (
+    recordId: string,
+    staged: Record<string, File[]>,
+  ): Promise<number> => {
+    if (!recordType) return 0;
+    let failed = 0;
+    const values: EoValues = {};
+    for (const [key, files] of Object.entries(staged)) {
+      if (files.length === 0) continue;
+      const ids: string[] = [];
+      for (const file of files) {
+        try {
+          const res = await uploadFile.mutateAsync({ recordId, file });
+          const fileId = res?.data?.documenta_file_id;
+          if (fileId) ids.push(fileId);
+          else failed++;
+        } catch {
+          failed++;
+        }
+      }
+      if (ids.length === 0) continue;
+      const multiple = createFields.find((f) => f.key === key)?.kind !== "file";
+      values[key] = multiple ? ids : ids[0];
+    }
+    if (Object.keys(values).length === 0) return failed;
+    try {
+      await updateRecord.mutateAsync({
+        id: recordId,
+        data: { record_type_id: recordType.id, values },
+      });
+    } catch {
+      failed += Object.values(values).flat().length;
+    }
+    return failed;
+  };
+
+  const handleSubmit = async (
+    values: EoValues,
+    staged: Record<string, File[]> = {},
+  ) => {
     if (!recordType) return;
+    if (taskFromPlan && !assignmentId) {
+      const msg = t(
+        "eo.create.chooseAssignment",
+        "Choose the assignment this task belongs to.",
+      );
+      setAssignmentError(msg);
+      toast.error(msg);
+      return;
+    }
     const res = await createRecord.mutateAsync({
       record_type_id: recordType.id,
       ...(hasParent
         ? {
-            parent_record_id: parentId,
+            parent_record_id: taskFromPlan ? assignmentId : parentId,
             parent_link_type_key: parentLinkKey,
           }
         : {}),
-      values,
+      values: taskFromPlan ? { ...values, parent_plan: parentId } : values,
     });
     const created = res?.data;
     let failedStages = 0;
@@ -167,6 +245,16 @@ export const EoRecordCreatePage: React.FC = () => {
       } finally {
         setSavingStages(false);
       }
+    }
+    const failedFiles = created ? await attachStaged(created.id, staged) : 0;
+    if (failedFiles > 0) {
+      toast.warning(
+        t("eo.create.someFilesFailed", {
+          count: failedFiles,
+          defaultValue:
+            "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
+        }),
+      );
     }
     if (failedStages > 0) {
       toast.warning(
@@ -286,10 +374,70 @@ export const EoRecordCreatePage: React.FC = () => {
         </div>
       )}
 
+      {taskFromPlan && (
+        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
+          <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
+            {t("eo.create.assignment", "Assignment")}
+            <span className="text-red-500 ms-0.5">*</span>
+          </span>
+          <Select
+            options={planAssignments.map((a) => ({
+              value: a.id,
+              label: `${a.reference} — ${localize(a as unknown as Record<string, unknown>, "subject") || a.subject_ar}`,
+            }))}
+            value={assignmentId}
+            onChange={(v) => {
+              setChosenAssignment(String(v ?? ""));
+              setAssignmentError(undefined);
+            }}
+            disabled={planAssignmentsQuery.isLoading}
+            searchable
+            placeholder={
+              planAssignmentsQuery.isLoading
+                ? t("common.loading", "Loading…")
+                : t(
+                    "eo.create.chooseAssignmentPlaceholder",
+                    "Select an assignment",
+                  )
+            }
+            error={assignmentError}
+          />
+          <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
+            {!planAssignmentsQuery.isLoading && planAssignments.length === 0
+              ? t(
+                  "eo.create.noAssignments",
+                  "This decision has no assignments yet. Add one before adding tasks.",
+                )
+              : t(
+                  "eo.create.assignmentHint",
+                  "The task is filed under this assignment and linked to this plan.",
+                )}
+          </p>
+        </div>
+      )}
+
       <EoRecordForm
         recordType={recordType}
-        parentRecord={hasParent ? parentRecord : undefined}
-        parentTypeKey={hasParent ? parentTypeKey : undefined}
+        initialValues={
+          recordType.key === "eo_directive" &&
+          (presetKind === "directive" || presetKind === "decision")
+            ? { record_kind: presetKind }
+            : taskFromPlan
+              ? { parent_plan: parentId }
+              : undefined
+        }
+        parentRecord={
+          taskFromPlan ? assignmentRecord : hasParent ? parentRecord : undefined
+        }
+        parentTypeKey={
+          taskFromPlan
+            ? assignmentRecord
+              ? "eo_assignment"
+              : undefined
+            : hasParent
+              ? parentTypeKey
+              : undefined
+        }
         extraSection={
           withStages ? (
             <EoPlanStagesEditor

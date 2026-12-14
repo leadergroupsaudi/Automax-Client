@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { EoMilestonesEditor } from "./EoMilestonesEditor";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -8,12 +9,20 @@ import {
   EoChangeReasonModal,
   type EoPendingChange,
 } from "./EoChangeReasonModal";
-import { eoMilestoneNames, eoUserBodyKeys } from "../../lib/eoAssignment";
 import {
+  eoBodyHeadKeys,
+  eoMilestoneNames,
+  eoUserBodyKeys,
+} from "../../lib/eoAssignment";
+import {
+  useEoChildren,
   useEoDepartmentDirectory,
   useEoEffectiveFields,
+  useEoRecordTypes,
+  useEoWorkflowStates,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
+  useEoTaskPlanState,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
@@ -41,6 +50,53 @@ import type {
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
 
+const EO_CREATE_AT_STATE_KEYS = new Set([
+  "eo_execution_plan:milestones",
+  "eo_task:owner",
+]);
+const EO_TASK_FROZEN_KEYS = [
+  "subject_ar",
+  "subject_en",
+  "due_date",
+  "start_date",
+  "task_text",
+  "responsible_party",
+  "time_standard_days",
+  "planned_percent",
+  "milestone",
+];
+const EO_PLAN_HEADER_KEYS = [
+  "plan_name",
+  "plan_summary",
+  "plan_owner",
+  "plan_start",
+  "plan_submission_date",
+  "key_deliverables",
+  "targets",
+  "monitoring_indicators",
+  "key_risks",
+  "milestones",
+  "approving_body",
+  "approved_by",
+  "approval_date",
+];
+const EO_TASK_PLAN_REQUIRED_KEYS = new Set([
+  "time_standard_days",
+  "planned_percent",
+]);
+
+const isInherited = (
+  f: Pick<EoFieldDefinition, "key" | "provenance" | "formula">,
+): boolean => inheritedSourceTypeKey(f) !== null;
+
+/* eslint-disable no-unused-vars */
+type EoRecordFormSubmit = (
+  values: EoValues,
+  staged: StagedFiles,
+) => Promise<unknown>;
+/* eslint-enable no-unused-vars */
+type StagedFiles = Record<string, File[]>;
+
 interface EoRecordFormProps {
   recordType: EoRecordType;
   /** Present when editing; absent when creating. */
@@ -51,9 +107,9 @@ interface EoRecordFormProps {
   validateExtra?: () => boolean;
   submitLabel: string;
   isSubmitting: boolean;
-  // eslint-disable-next-line no-unused-vars
-  onSubmit: (values: EoValues) => Promise<unknown>;
+  onSubmit: EoRecordFormSubmit;
   cancelTo: string;
+  initialValues?: EoValues;
 }
 
 /** Kinds that deserve the full row width. */
@@ -114,13 +170,31 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   isSubmitting,
   onSubmit,
   cancelTo,
+  initialValues,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const localize = useLocalizedField();
-  const { fields, isLoading } = useEoEffectiveFields(recordType.id);
+  const { fields: typeFields, isLoading } = useEoEffectiveFields(recordType.id);
+  const taskPlanOnly = useEoTaskPlanOnlyKeys(
+    recordType.key,
+    record?.parent_record_id ?? parentRecord?.id,
+  );
+  const planTask = recordType.key === "eo_task" && taskPlanOnly.size === 0;
+  const fields = useMemo(
+    () =>
+      planTask
+        ? typeFields.map((f) =>
+            EO_TASK_PLAN_REQUIRED_KEYS.has(f.key)
+              ? { ...f, required_mode: "always" as const }
+              : f,
+          )
+        : typeFields,
+    [typeFields, planTask],
+  );
 
   const [form, setForm] = useState<EoValues | null>(null);
+  const [staged, setStaged] = useState<Record<string, File[]>>({});
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [seedKey, setSeedKey] = useState<string | null>(null);
 
@@ -136,16 +210,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     : null;
   if (nextSeedKey && nextSeedKey !== seedKey) {
     setSeedKey(nextSeedKey);
-    setForm(seedFormValues(fields, record));
+    setForm({
+      ...seedFormValues(fields, record),
+      ...(record ? {} : (initialValues ?? {})),
+    });
   }
 
   const editable = useMemo(() => writableFields(fields), [fields]);
   const planHidden =
     recordType.key === "eo_directive" && form?.record_kind !== "decision";
-  const taskPlanOnly = useEoTaskPlanOnlyKeys(
-    recordType.key,
-    record?.parent_record_id ?? parentRecord?.id,
-  );
   const milestonePlanId =
     recordType.key === "eo_task" && typeof form?.parent_plan === "string"
       ? form.parent_plan
@@ -165,13 +238,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       mandatoryFirst(
         fields.filter(
           (f) =>
-            (!isReadOnlyField(f) ||
-              inheritedSourceTypeKey(f) !== null ||
-              isScheduledDue(f)) &&
+            (!isReadOnlyField(f) || isInherited(f) || isScheduledDue(f)) &&
             !isStampedField(f) &&
             !REPORT_ONLY_KEYS.has(f.key) &&
             !(!record && CLOSURE_KEYS.has(f.key)) &&
-            !(!record && f.required_mode === "at_state") &&
+            !(
+              !record &&
+              f.required_mode === "at_state" &&
+              !EO_CREATE_AT_STATE_KEYS.has(`${recordType.key}:${f.key}`)
+            ) &&
             !(
               isReasonField(f) &&
               (!record ||
@@ -179,6 +254,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 LATE_REASON_KEYS.has(f.key))
             ) &&
             !(f.key === "plan_required" && planHidden) &&
+            !(recordType.key === "eo_assignment" && f.key === "role") &&
+            !(
+              recordType.key === "eo_task" &&
+              (f.key === "sequence" ||
+                (f.key === "parent_plan" &&
+                  (!record || !isEmptyValue(record.values?.parent_plan))))
+            ) &&
             !(
               taskPlanOnly.has(f.key) &&
               !record?.values?.parent_plan &&
@@ -186,7 +268,17 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             ),
         ),
       ),
-    [fields, record, planHidden, taskPlanOnly, errors],
+    [fields, record, planHidden, taskPlanOnly, errors, recordType.key],
+  );
+  const ordered = useMemo(
+    () =>
+      recordType.key === "eo_directive"
+        ? [
+            ...displayed.filter((f) => f.key === "record_kind"),
+            ...displayed.filter((f) => f.key !== "record_kind"),
+          ]
+        : displayed,
+    [displayed, recordType.key],
   );
 
   /**
@@ -207,6 +299,66 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     () => (parentRecord ? flattenRecordValues(parentRecord) : {}),
     [parentRecord],
   );
+  const parentBody =
+    recordType.key === "eo_task" && !record && form
+      ? (parentValues.assigned_body as string | undefined)
+      : undefined;
+  const planType = useEoRecordTypes().data?.data?.find(
+    (rt) => rt.key === "eo_execution_plan",
+  );
+  const planTypeId = planType?.id;
+  const planStates = useEoWorkflowStates(
+    record &&
+      (recordType.key === "eo_task" || recordType.key === "eo_execution_plan")
+      ? planType?.workflow_id
+      : undefined,
+  ).data?.data;
+  const planCodeOf = (stateId: string | null | undefined) =>
+    planStates?.find((st) => st.id === stateId)?.code;
+  const taskPlan = useEoTaskPlanState(
+    record && recordType.key === "eo_task" ? record : undefined,
+  );
+  const frozenKeys = useMemo(() => {
+    if (!record) return new Set<string>();
+    if (recordType.key === "eo_task") {
+      const code = taskPlan.code;
+      if (!code || !["submitted", "approved", "closed"].includes(code))
+        return new Set<string>();
+      return new Set([
+        ...EO_TASK_FROZEN_KEYS,
+        ...(isEmptyValue(persisted.owner) ? [] : ["owner"]),
+      ]);
+    }
+    if (recordType.key === "eo_execution_plan") {
+      const code = planCodeOf(record.state_id);
+      if (code === "approved" || code === "closed")
+        return new Set(EO_PLAN_HEADER_KEYS);
+    }
+    return new Set<string>();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [record, recordType.key, taskPlan.code, planStates, persisted, fields]);
+  const decisionPlans = useEoChildren(
+    planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
+    1,
+    planTypeId,
+  ).data?.data;
+  const currentPlanId = useMemo(
+    () =>
+      [...(decisionPlans ?? [])].sort((a, b) =>
+        String(b.created_at).localeCompare(String(a.created_at)),
+      )[0]?.id,
+    [decisionPlans],
+  );
+  if (form && currentPlanId && !form.parent_plan) {
+    setForm({ ...form, parent_plan: currentPlanId });
+  }
+  const [bodySeed, setBodySeed] = useState<string | undefined>();
+  if (form && parentBody && parentBody !== bodySeed) {
+    setBodySeed(parentBody);
+    if (!form.responsible_party || form.responsible_party === bodySeed) {
+      setForm({ ...form, responsible_party: parentBody });
+    }
+  }
   const inheritedValue = (field: EoFieldDefinition): unknown => {
     if (record) return persisted[field.key];
     return parentValues[field.key];
@@ -237,9 +389,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return persisted.due_date ?? "";
   };
 
-  const fillsBodyHead =
-    recordType.key === "eo_assignment" &&
-    editable.some((f) => f.key === "supporting_user");
+  const headKeyOf = eoBodyHeadKeys(recordType.key);
+  const fillsBodyHead = Object.values(headKeyOf).some((k) =>
+    editable.some((f) => f.key === k),
+  );
   const departmentsQuery = useEoDepartmentDirectory(fillsBodyHead);
   const bodyHead = (bodyId: unknown): string | undefined => {
     const walk = (list: Department[]): Department | undefined => {
@@ -266,8 +419,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     typeof v === "string" && v ? v : null;
 
   const handleChange = (key: string, value: unknown) => {
-    const head =
-      fillsBodyHead && key === "assigned_body" ? bodyHead(value) : undefined;
+    const headKey = fillsBodyHead ? headKeyOf[key] : undefined;
+    const head = headKey ? bodyHead(value) : undefined;
     const clearsPlan =
       recordType.key === "eo_directive" &&
       key === "record_kind" &&
@@ -280,7 +433,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       ...(prev ?? {}),
       ...(clearsDelegate ? { assigned_user_id: "" } : {}),
       [key]: value,
-      ...(head ? { supporting_user: head } : {}),
+      ...(headKey ? { [headKey]: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
     }));
     setErrors((prev) => ({ ...prev, [key]: undefined, submit: undefined }));
@@ -387,7 +540,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   const submitValues = async (values: EoValues) => {
     try {
-      await onSubmit(values);
+      await onSubmit(values, record ? {} : staged);
       setPending(null);
     } catch (error: unknown) {
       const apiErrors = eoFieldErrorMap(error);
@@ -483,18 +636,60 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   // Errors the API reported for keys this form does not render (rare — an
   // engine-owned key, or a conditional rule naming a field of another type).
   const renderedKeys = new Set(displayed.map((f) => f.key));
-  const lockedFields = displayed.filter(
-    (f) => inheritedSourceTypeKey(f) !== null,
-  );
-  const openFields = displayed.filter(
-    (f) => inheritedSourceTypeKey(f) === null,
-  );
+  const lockedFields = ordered.filter((f) => isInherited(f));
+  const openFields = ordered.filter((f) => !isInherited(f));
   const renderField = (
     field: EoFieldDefinition,
     wide: boolean = WIDE_KINDS.has(field.kind),
   ) => {
+    if (recordType.key === "eo_execution_plan" && field.key === "milestones") {
+      return (
+        <div key={field.key} className="md:col-span-2">
+          <EoMilestonesEditor
+            label={
+              localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key
+            }
+            value={form[field.key]}
+            onChange={(v) => handleChange(field.key, v)}
+            error={errors[field.key]}
+            disabled={isSubmitting || frozenKeys.has(field.key)}
+          />
+        </div>
+      );
+    }
+    if (
+      recordType.key === "eo_task" &&
+      field.key === "milestone" &&
+      milestoneOptions.length === 0
+    ) {
+      return (
+        <div key={field.key} className={wide ? "md:col-span-2" : ""}>
+          <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
+            {localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key}
+          </span>
+          <p className="px-4 py-2.5 rounded-xl border-2 border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
+            {!milestonePlanId
+              ? t(
+                  "eo.form.milestone.choosePlan",
+                  "Choose the parent plan first to pick one of its stages.",
+                )
+              : t(
+                  "eo.form.milestone.none",
+                  "This plan has no stages yet. Add them on the plan while it is a draft.",
+                )}
+          </p>
+          {errors[field.key] && (
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+              {errors[field.key]}
+            </p>
+          )}
+        </div>
+      );
+    }
     const scheduled = isScheduledDue(field);
-    const locked = inheritedSourceTypeKey(field) !== null || scheduled;
+    const locked = isInherited(field) || scheduled;
     const value = scheduled
       ? scheduledDue()
       : locked
@@ -515,10 +710,17 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
-          disabled={isSubmitting}
+          disabled={isSubmitting || frozenKeys.has(field.key)}
           locked={locked}
           recordId={record?.id}
           persistedValue={persisted[field.key]}
+          staged={record ? undefined : staged[field.key]}
+          onStage={
+            record
+              ? undefined
+              : (files) =>
+                  setStaged((prev) => ({ ...prev, [field.key]: files }))
+          }
           usersOfBody={
             bodyKeyOf[field.key]
               ? asBodyId(form[bodyKeyOf[field.key]])
@@ -563,6 +765,23 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               ))}
             </ul>
           </div>
+        </div>
+      )}
+
+      {frozenKeys.size > 0 && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300"
+        >
+          {recordType.key === "eo_task"
+            ? t(
+                "eo.form.frozen.task",
+                "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+              )
+            : t(
+                "eo.form.frozen.planApproved",
+                "This plan has been approved, so its header is read-only.",
+              )}
         </div>
       )}
 

@@ -23,6 +23,7 @@ interface TargetPickerProps {
   onChange: (targets: TargetEntry[]) => void;
   disabled?: boolean;
   policyId?: string; // when editing an existing policy, enables the dedicated exclude endpoint
+  hideUsers?: boolean; // show only department and role, not the people
 }
 
 /** Flatten a Department tree into a lookup map */
@@ -54,6 +55,7 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
   onChange,
   disabled,
   policyId,
+  hideUsers,
 }) => {
   const { t } = useTranslation();
 
@@ -260,7 +262,7 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
           </div>
 
           {/* Resolved user chips */}
-          {entry.resolved_users === undefined ? (
+          {hideUsers ? null : entry.resolved_users === undefined ? (
             <div className="flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))]">
               <Loader2 className="w-3 h-3 animate-spin" />
               {t("common.loading", "Loading users...")}

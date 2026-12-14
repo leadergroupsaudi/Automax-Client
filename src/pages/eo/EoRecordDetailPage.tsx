@@ -5,13 +5,21 @@ import {
   ArrowLeft,
   AlertCircle,
   Archive,
+  CheckCircle2,
+  FileText,
   GitBranch,
+  History,
+  LineChart,
+  Network,
   Paperclip,
   Pencil,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
+  useEoChildren,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
+  useEoTaskPlanState,
   useEoRecordTypes,
   useEoEffectiveFields,
   useEoTransitions,
@@ -40,7 +48,20 @@ import type {
 import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
 import { eoAttachmentCount, flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
-import { eoAssignmentPeople, eoChildCreateOpen } from "../../lib/eoAssignment";
+import {
+  eoAssignmentPeople,
+  eoPlanCreateBlock,
+  type EoPlanCreateBlock,
+} from "../../lib/eoAssignment";
+
+const EO_CLOSURE_KEYS = new Set([
+  "implementation_outcome",
+  "actual_completion_date",
+  "final_deliverables",
+  "completion_evidence",
+  "closure_notes",
+]);
+const EO_CLOSURE_STATES = new Set(["completed", "closure_rejected", "closed"]);
 
 type TabKey =
   | "details"
@@ -48,6 +69,7 @@ type TabKey =
   | "hierarchy"
   | "history"
   | "tracker"
+  | "closure"
   // One tab per child type this record can take: `child:<record type id>`.
   | `child:${string}`;
 
@@ -100,10 +122,26 @@ export const EoRecordDetailPage: React.FC = () => {
                 o,
               ): o is typeof o & {
                 childType: NonNullable<typeof o.childType>;
-              } => !!o.childType && !o.childType.is_abstract,
+              } =>
+                !!o.childType &&
+                !o.childType.is_abstract &&
+                o.childType.is_active !== false &&
+                !(
+                  o.childType.key === "eo_execution_plan" &&
+                  record.values?.record_kind === "directive"
+                ),
             )
         : [],
     [linkTypesQuery.data, record, typeById],
+  );
+  const isDirective = recordType?.key === "eo_directive";
+  const assignmentTypeId = allTypes.find(
+    (rt) => rt.key === "eo_assignment",
+  )?.id;
+  const assignmentsQuery = useEoChildren(
+    isDirective && assignmentTypeId ? (id ?? "") : "",
+    1,
+    assignmentTypeId,
   );
   const activeChild = tab.startsWith("child:")
     ? childTabs.find((c) => `child:${c.childType.id}` === tab)
@@ -179,6 +217,29 @@ export const EoRecordDetailPage: React.FC = () => {
     [record],
   );
 
+  const planBlockMessage = (block: EoPlanCreateBlock | null) =>
+    block === "directive"
+      ? t(
+          "eo.detail.planBlocked.directive",
+          "A directive does not need an execution plan.",
+        )
+      : block === "noPlan"
+        ? t(
+            "eo.detail.planBlocked.noPlan",
+            "This decision was registered with Plan = No plan, so it does not take an execution plan.",
+          )
+        : block === "draft"
+          ? t(
+              "eo.detail.planBlocked.draft",
+              "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
+            )
+          : block === "state"
+            ? t(
+                "eo.detail.planBlocked.state",
+                "A plan can be added only while the decision is in Send to Plan Adding.",
+              )
+            : undefined;
+
   // Counted from the saved ids, so the badge needs no file read.
   const attachmentCount = useMemo(
     () => eoAttachmentCount(fields, values),
@@ -209,14 +270,37 @@ export const EoRecordDetailPage: React.FC = () => {
             "record_kind" in values &&
             values.record_kind !== "decision"
           ) &&
-          !(taskPlanOnly.has(f.key) && !values.parent_plan),
+          !(taskPlanOnly.has(f.key) && !values.parent_plan) &&
+          !(isDirective && EO_CLOSURE_KEYS.has(f.key)),
       ),
-    [fields, values, taskPlanOnly],
+    [fields, values, taskPlanOnly, isDirective],
   );
+  const closureFields = useMemo(
+    () => (isDirective ? fields.filter((f) => EO_CLOSURE_KEYS.has(f.key)) : []),
+    [fields, isDirective],
+  );
+  const recordStateCode = record?.state_id
+    ? stateMap.get(record.state_id)?.code
+    : undefined;
+  const closureOpen =
+    (!!recordStateCode && EO_CLOSURE_STATES.has(recordStateCode)) ||
+    (assignmentsQuery.data?.data ?? []).some(
+      (a) => Number(flattenRecordValues(a).completion_rate) >= 100,
+    );
 
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.
   const archived = record?.archived === true;
   const canUpdate = canEoRecordType(recordType?.key, "update") && !archived;
+  const taskPlan = useEoTaskPlanState(
+    recordType?.key === "eo_task" ? record : undefined,
+  );
+  const editLockedReason =
+    recordType?.key === "eo_task" && taskPlan.code === "submitted"
+      ? t(
+          "eo.detail.editLocked.taskPlanSubmitted",
+          "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
+        )
+      : null;
   // POST /eo-records/:id/transition asks for eo:transition AND the type's
   // UPDATE code — a transition is a write. There is no eo:<key>:transition.
   const canTransition =
@@ -261,7 +345,7 @@ export const EoRecordDetailPage: React.FC = () => {
     record.reference;
 
   const tabClass = (key: TabKey) =>
-    `px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
       tab === key
         ? "border-blue-600 text-blue-600 dark:text-blue-400"
         : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
@@ -354,7 +438,19 @@ export const EoRecordDetailPage: React.FC = () => {
                     )}
                   </button>
                 ))}
-              {canUpdate && typeKey && (
+              {canUpdate && typeKey && editLockedReason && (
+                <button
+                  type="button"
+                  aria-disabled="true"
+                  title={editLockedReason}
+                  onClick={() => toast.error(editLockedReason)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-lg text-sm font-medium cursor-not-allowed"
+                >
+                  <Pencil className="w-4 h-4" />
+                  {t("common.edit")}
+                </button>
+              )}
+              {canUpdate && typeKey && !editLockedReason && (
                 <Link
                   to={`/eo/${typeKey}/${record.id}/edit`}
                   className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
@@ -403,28 +499,29 @@ export const EoRecordDetailPage: React.FC = () => {
 
       {/* Tabs */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
-        <div className="flex border-b border-slate-200 dark:border-slate-700/60 px-3">
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide border-b border-slate-200 dark:border-slate-700/60 px-3">
           <button
             onClick={() => setTab("details")}
             className={tabClass("details")}
           >
+            <FileText className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.details", "Details")}
           </button>
           <button
             onClick={() => setTab("attachments")}
-            className={`${tabClass("attachments")} inline-flex items-center gap-1.5`}
+            className={tabClass("attachments")}
           >
             <Paperclip className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.attachments", "Attachments")}
             {attachmentCount > 0 && (
-              <span className="ms-0.5 inline-flex items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+              <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
                 {attachmentCount}
               </span>
             )}
           </button>
           {childTabs.length > 0 && (
             <div
-              className="flex items-stretch mx-2 my-1.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
+              className="flex shrink-0 items-center gap-0.5 mx-1.5 my-1.5 p-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
               role="group"
               aria-label={t("eo.detail.tabs.childGroup", "Child records")}
             >
@@ -439,19 +536,39 @@ export const EoRecordDetailPage: React.FC = () => {
               ))}
             </div>
           )}
+          {closureFields.length > 0 && (
+            <button
+              onClick={() => closureOpen && setTab("closure")}
+              disabled={!closureOpen}
+              title={
+                closureOpen
+                  ? undefined
+                  : t(
+                      "eo.detail.closureLocked",
+                      "Opens once an assignment's tasks reach 100%.",
+                    )
+              }
+              className={`${tabClass("closure")} disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              {t("eo.detail.tabs.closure", "Closure Requirements")}
+            </button>
+          )}
           <button
             onClick={() => setTab("hierarchy")}
             className={tabClass("hierarchy")}
           >
+            <Network className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.hierarchy", "Hierarchy")}
           </button>
           <button
             onClick={() => setTab("history")}
             className={tabClass("history")}
           >
+            <History className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.history", "History")}
             {typeof historyTotal === "number" && historyTotal > 0 && (
-              <span className="ms-2 inline-flex items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+              <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
                 {historyTotal}
               </span>
             )}
@@ -460,6 +577,7 @@ export const EoRecordDetailPage: React.FC = () => {
             onClick={() => setTab("tracker")}
             className={tabClass("tracker")}
           >
+            <LineChart className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.tracker", "Executive Tracker")}
           </button>
         </div>
@@ -525,6 +643,41 @@ export const EoRecordDetailPage: React.FC = () => {
               canUpdate={canUpdate}
             />
           </div>
+        ) : tab === "closure" ? (
+          <div className="p-6 space-y-5">
+            {!recordStateCode || !EO_CLOSURE_STATES.has(recordStateCode) ? (
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {t(
+                  "eo.detail.closureHint",
+                  "Use Move → Request closure to submit the outcome, deliverables and evidence.",
+                )}
+              </p>
+            ) : null}
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+              {closureFields.map((field) => (
+                <div
+                  key={field.key}
+                  className={
+                    field.kind === "long_text" ? "md:col-span-2" : undefined
+                  }
+                >
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    {localize(
+                      field as unknown as Record<string, unknown>,
+                      "label",
+                    ) || field.key}
+                  </dt>
+                  <dd>
+                    <EoFieldValue
+                      field={field}
+                      value={values[field.key]}
+                      recordId={record.id}
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         ) : tab === "hierarchy" ? (
           <div className="p-6">
             <EoRecordHierarchy recordId={record.id} stateMap={stateMap} />
@@ -577,14 +730,23 @@ export const EoRecordDetailPage: React.FC = () => {
             childType={activeChild.childType}
             linkType={activeChild.linkType}
             canCreate={
-              canEoRecordType(activeChild.childType.key, "create") &&
-              !archived &&
-              eoChildCreateOpen(
-                activeChild.childType.key,
-                record.state_id
-                  ? stateMap.get(record.state_id)?.code
-                  : undefined,
-              )
+              canEoRecordType(activeChild.childType.key, "create") && !archived
+            }
+            createBlockedReason={
+              activeChild.childType.key === "eo_task" && isDirective
+                ? t(
+                    "eo.detail.taskUnderAssignment",
+                    "Tasks are added under an assignment. Open the Assignment tab, open the assignment and add the task there.",
+                  )
+                : planBlockMessage(
+                    eoPlanCreateBlock(
+                      activeChild.childType.key,
+                      record.state_id
+                        ? stateMap.get(record.state_id)?.code
+                        : undefined,
+                      values,
+                    ),
+                  )
             }
             canTransition={
               canEoRecordType(activeChild.childType.key, "transition") &&
@@ -604,7 +766,7 @@ export const EoRecordDetailPage: React.FC = () => {
           transitionsQuery={transitionsQuery}
           fields={fields}
           editPath={
-            canUpdate && typeKey
+            canUpdate && typeKey && !editLockedReason
               ? `/eo/${typeKey}/${record.id}/edit`
               : undefined
           }
