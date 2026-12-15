@@ -1,0 +1,7 @@
+# Store and check out text files with LF on every OS, matching .prettierrc "endOfLine": "lf".
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.mp3 binary
