@@ -28,7 +28,9 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
       (g) => new Set(VALID_GOAL_TRANSITIONS[g.status as GoalStatus] || []),
     );
     const first = sets[0];
-    return [...first].filter((t) => sets.every((s) => s.has(t))) as GoalStatus[];
+    return [...first].filter((t) =>
+      sets.every((s) => s.has(t)),
+    ) as GoalStatus[];
   }, [selectedGoals]);
 
   const handleConfirm = () => {
@@ -81,12 +83,16 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
 
               {commonTransitions.length === 0 ? (
                 <p className="text-sm text-amber-600">
-                  {t("goals.components.bulk.transitionModal.noCommonTransitions")}
+                  {t(
+                    "goals.components.bulk.transitionModal.noCommonTransitions",
+                  )}
                 </p>
               ) : (
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    {t("goals.components.bulk.transitionModal.targetStatusLabel")}
+                    {t(
+                      "goals.components.bulk.transitionModal.targetStatusLabel",
+                    )}
                   </label>
                   <select
                     value={targetStatus}

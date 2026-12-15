@@ -17,7 +17,7 @@ async function login(page: Page, role: UserRole) {
   await page.fill('input[name="email"], input[type="email"]', user.email);
   await page.fill(
     'input[name="password"], input[type="password"]',
-    user.password
+    user.password,
   );
   await page.click('button[type="submit"]');
   // Wait for redirect to dashboard

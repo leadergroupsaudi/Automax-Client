@@ -9,9 +9,7 @@ import type {
 } from "../types/document";
 
 export const documentApi = {
-  listFiles: async (
-    parentId?: string,
-  ): Promise<ApiResponse<DmsListResult>> => {
+  listFiles: async (parentId?: string): Promise<ApiResponse<DmsListResult>> => {
     const params = new URLSearchParams();
     if (parentId) params.append("parent", parentId);
     const res = await apiClient.get(`/documents/files?${params.toString()}`);
@@ -37,7 +35,9 @@ export const documentApi = {
 
   getFileBreadcrumb: async (
     fileId: string,
-  ): Promise<ApiResponse<{ breadcrumb: Array<{ uuid: string; name: string }> }>> => {
+  ): Promise<
+    ApiResponse<{ breadcrumb: Array<{ uuid: string; name: string }> }>
+  > => {
     const res = await apiClient.get(`/documents/files/${fileId}/breadcrumb`);
     return res.data;
   },
@@ -68,9 +68,7 @@ export const documentApi = {
     URL.revokeObjectURL(blobUrl);
   },
 
-  getComments: async (
-    fileId: string,
-  ): Promise<ApiResponse<DmsComment[]>> => {
+  getComments: async (fileId: string): Promise<ApiResponse<DmsComment[]>> => {
     const res = await apiClient.get(`/documents/files/${fileId}/comments`);
     return res.data;
   },
@@ -102,12 +100,8 @@ export const documentApi = {
     return res.data;
   },
 
-  listVersions: async (
-    fileId: string,
-  ): Promise<ApiResponse<DmsVersion[]>> => {
-    const res = await apiClient.get(
-      `/documents/files/${fileId}/versions`,
-    );
+  listVersions: async (fileId: string): Promise<ApiResponse<DmsVersion[]>> => {
+    const res = await apiClient.get(`/documents/files/${fileId}/versions`);
     return res.data;
   },
 

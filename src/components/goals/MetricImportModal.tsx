@@ -293,13 +293,7 @@ export const MetricImportModal: React.FC<MetricImportModalProps> = ({
                   onClick={() => setGoalDropdownOpen(!goalDropdownOpen)}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white cursor-pointer flex items-center justify-between"
                 >
-                  <span
-                    className={
-                      selectedGoal
-                        ? ""
-                        : "text-slate-400"
-                    }
-                  >
+                  <span className={selectedGoal ? "" : "text-slate-400"}>
                     {selectedGoal
                       ? selectedGoal.title
                       : t(
@@ -471,9 +465,7 @@ export const MetricImportModal: React.FC<MetricImportModalProps> = ({
                         <td className="px-3 py-2 text-slate-500 tabular-nums">
                           {item.row_number}
                         </td>
-                        <td className="px-3 py-2">
-                          {statusIcon(item.status)}
-                        </td>
+                        <td className="px-3 py-2">{statusIcon(item.status)}</td>
                         <td className="px-3 py-2 text-slate-900 dark:text-white font-medium truncate max-w-[140px]">
                           {item.goal_title}
                         </td>
@@ -507,9 +499,7 @@ export const MetricImportModal: React.FC<MetricImportModalProps> = ({
                           )}
                           {item.status === "skipped" && (
                             <span className="text-slate-400 text-xs">
-                              {t(
-                                "goals.components.metric.importModal.skipped",
-                              )}
+                              {t("goals.components.metric.importModal.skipped")}
                             </span>
                           )}
                         </td>

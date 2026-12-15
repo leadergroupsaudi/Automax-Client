@@ -109,7 +109,10 @@ const PendingEvidenceRow: React.FC<{
   item: ApprovalListItem;
   onReview: (item: ApprovalListItem) => void;
   getUserName: (
-    item: ApprovalListItem | MetricApprovalListItem | MetricValueChangeApprovalListItem,
+    item:
+      | ApprovalListItem
+      | MetricApprovalListItem
+      | MetricValueChangeApprovalListItem,
   ) => string;
 }> = ({ item, onReview, getUserName }) => {
   const { t } = useTranslation();
@@ -177,7 +180,10 @@ const PendingMetricRow: React.FC<{
   item: MetricApprovalListItem;
   onReview: (item: MetricApprovalListItem) => void;
   getUserName: (
-    item: ApprovalListItem | MetricApprovalListItem | MetricValueChangeApprovalListItem,
+    item:
+      | ApprovalListItem
+      | MetricApprovalListItem
+      | MetricValueChangeApprovalListItem,
   ) => string;
 }> = ({ item, onReview, getUserName }) => {
   const { t } = useTranslation();
@@ -245,7 +251,10 @@ const PendingValueChangeRow: React.FC<{
   item: MetricValueChangeApprovalListItem;
   onReview: (item: MetricValueChangeApprovalListItem) => void;
   getUserName: (
-    item: ApprovalListItem | MetricApprovalListItem | MetricValueChangeApprovalListItem,
+    item:
+      | ApprovalListItem
+      | MetricApprovalListItem
+      | MetricValueChangeApprovalListItem,
   ) => string;
 }> = ({ item, onReview, getUserName }) => {
   const { t } = useTranslation();
@@ -269,7 +278,7 @@ const PendingValueChangeRow: React.FC<{
             <div className="font-medium">{item.metric_name}</div>
             <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               {item.previous_value.toLocaleString()}
-              {item.unit ? ` ${item.unit}` : ""} → {" "}
+              {item.unit ? ` ${item.unit}` : ""} →{" "}
               {item.proposed_value.toLocaleString()}
               {item.unit ? ` ${item.unit}` : ""}
             </div>
@@ -317,7 +326,10 @@ const PendingValueChangeRow: React.FC<{
 const CompletedRow: React.FC<{
   item: ApprovalListItem;
   getUserName: (
-    item: ApprovalListItem | MetricApprovalListItem | MetricValueChangeApprovalListItem,
+    item:
+      | ApprovalListItem
+      | MetricApprovalListItem
+      | MetricValueChangeApprovalListItem,
   ) => string;
 }> = ({ item, getUserName }) => (
   <tr className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
@@ -389,8 +401,7 @@ export const GoalApprovalsPage: React.FC = () => {
 
   // ── State ──────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<TabType>("pending");
-  const [pendingSubTab, setPendingSubTab] =
-    useState<PendingSubTab>("evidence");
+  const [pendingSubTab, setPendingSubTab] = useState<PendingSubTab>("evidence");
   const [pendingPage, setPendingPage] = useState(1);
   const [metricsPage, setMetricsPage] = useState(1);
   const [valueChangesPage, setValueChangesPage] = useState(1);
@@ -415,8 +426,10 @@ export const GoalApprovalsPage: React.FC = () => {
   const { data: pendingMetricsData, isLoading: pendingMetricsLoading } =
     usePendingMetricApprovals(metricsPage, limit);
 
-  const { data: pendingValueChangesData, isLoading: pendingValueChangesLoading } =
-    usePendingMetricValueChangeApprovals(valueChangesPage, limit);
+  const {
+    data: pendingValueChangesData,
+    isLoading: pendingValueChangesLoading,
+  } = usePendingMetricValueChangeApprovals(valueChangesPage, limit);
 
   const { data: completedData, isLoading: completedLoading } =
     useCompletedApprovals(completedPage, limit);
@@ -524,7 +537,10 @@ export const GoalApprovalsPage: React.FC = () => {
 
       {/* ── Tabs ──────────────────────────────────── */}
       <div className="border-b border-slate-200 dark:border-slate-700/60">
-        <nav className="flex gap-1 -mb-px" aria-label={t("goals.approvals.title")}>
+        <nav
+          className="flex gap-1 -mb-px"
+          aria-label={t("goals.approvals.title")}
+        >
           {tabs.map((tab) => (
             <button
               key={tab.key}

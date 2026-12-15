@@ -31,7 +31,9 @@ test.describe("Authentication", () => {
     // Either we're still on login, or there's an error toast/message
     const stillOnLogin = /\/login/.test(page.url());
     const errorVisible = await page
-      .locator('[role="alert"], [data-sonner-toast], [data-sonner-toaster] li, .text-red-500, .error, [class*="toast"]')
+      .locator(
+        '[role="alert"], [data-sonner-toast], [data-sonner-toaster] li, .text-red-500, .error, [class*="toast"]',
+      )
       .first()
       .isVisible({ timeout: 5000 })
       .catch(() => false);
@@ -45,9 +47,9 @@ test.describe("Authentication", () => {
 
     // The profile dropdown is in the Navbar — click the profile button to open dropdown
     // The profile button contains ChevronDown and user info
-    const profileTrigger = page.locator(
-      'button:has(.lucide-chevron-down), button:has(img[alt])'
-    ).first();
+    const profileTrigger = page
+      .locator("button:has(.lucide-chevron-down), button:has(img[alt])")
+      .first();
 
     if (await profileTrigger.isVisible({ timeout: 3000 }).catch(() => false)) {
       await profileTrigger.click();

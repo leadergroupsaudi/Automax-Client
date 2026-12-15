@@ -76,10 +76,7 @@ export default function EvidenceReplaceModal({
             />
             {selectedFile ? (
               <div className="space-y-1">
-                <FileText
-                  size={32}
-                  className="mx-auto text-blue-500 mb-2"
-                />
+                <FileText size={32} className="mx-auto text-blue-500 mb-2" />
                 <p className="text-sm font-medium text-slate-900 dark:text-white">
                   {selectedFile.name}
                 </p>

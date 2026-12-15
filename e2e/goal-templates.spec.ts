@@ -51,7 +51,7 @@ test.describe("Goal Templates", () => {
     }
 
     // Fill description if present
-    const descInput = page.locator('.fixed textarea').first();
+    const descInput = page.locator(".fixed textarea").first();
     if (await descInput.isVisible({ timeout: 2000 }).catch(() => false)) {
       await descInput.fill("Template created by Playwright E2E tests");
     }
@@ -59,7 +59,7 @@ test.describe("Goal Templates", () => {
     // Submit — button text could be "Create" or "Save"
     const saveBtn = page
       .locator('.fixed button[type="submit"]')
-      .or(page.locator('.fixed').getByRole("button", { name: /save|create/i }))
+      .or(page.locator(".fixed").getByRole("button", { name: /save|create/i }))
       .first();
     await saveBtn.click();
 
@@ -73,7 +73,7 @@ test.describe("Goal Templates", () => {
 
     // Look for any template item in the list
     const templateItems = page.locator(
-      "table tbody tr, [class*='card'], [data-testid*='template']"
+      "table tbody tr, [class*='card'], [data-testid*='template']",
     );
     const count = await templateItems.count();
     expect(count).toBeGreaterThanOrEqual(0);
@@ -84,9 +84,7 @@ test.describe("Goal Templates", () => {
     await page.waitForLoadState("networkidle");
 
     // Click the first template's edit button or row
-    const editBtn = page
-      .getByRole("button", { name: /edit/i })
-      .first();
+    const editBtn = page.getByRole("button", { name: /edit/i }).first();
 
     if (await editBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await editBtn.click();
@@ -95,9 +93,7 @@ test.describe("Goal Templates", () => {
       await page.waitForTimeout(500);
 
       // Update name in the modal
-      const nameInput = page
-        .locator('.fixed input[type="text"]')
-        .first();
+      const nameInput = page.locator('.fixed input[type="text"]').first();
       if (await nameInput.isVisible({ timeout: 3000 }).catch(() => false)) {
         await nameInput.clear();
         await nameInput.fill("E2E Updated Template");
@@ -106,7 +102,9 @@ test.describe("Goal Templates", () => {
       // Save
       const saveBtn = page
         .locator('.fixed button[type="submit"]')
-        .or(page.locator('.fixed').getByRole("button", { name: /save|update/i }))
+        .or(
+          page.locator(".fixed").getByRole("button", { name: /save|update/i }),
+        )
         .first();
       await saveBtn.click();
 

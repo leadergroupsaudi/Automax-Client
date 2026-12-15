@@ -1,7 +1,7 @@
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore } from '../../stores/authStore';
-import { useLicenseInfo } from '../../hooks/useLicense';
+import React from "react";
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuthStore } from "../../stores/authStore";
+import { useLicenseInfo } from "../../hooks/useLicense";
 
 export const ProtectedRoute: React.FC = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);

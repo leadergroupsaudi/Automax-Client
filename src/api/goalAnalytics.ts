@@ -25,7 +25,9 @@ function buildParams(filter?: AnalyticsFilter): Record<string, string> {
 }
 
 export const goalAnalyticsApi = {
-  getStats: async (filter?: AnalyticsFilter): Promise<ApiResponse<GoalStats>> => {
+  getStats: async (
+    filter?: AnalyticsFilter,
+  ): Promise<ApiResponse<GoalStats>> => {
     const { data } = await apiClient.get("/goals/analytics/stats", {
       params: buildParams(filter),
     });
@@ -44,7 +46,9 @@ export const goalAnalyticsApi = {
     return data;
   },
 
-  getProgressSummary: async (filter?: AnalyticsFilter): Promise<ApiResponse<ProgressSummary>> => {
+  getProgressSummary: async (
+    filter?: AnalyticsFilter,
+  ): Promise<ApiResponse<ProgressSummary>> => {
     const { data } = await apiClient.get("/goals/analytics/progress", {
       params: buildParams(filter),
     });
@@ -62,7 +66,10 @@ export const goalAnalyticsApi = {
     return data;
   },
 
-  getTrends: async (months = 12, filter?: AnalyticsFilter): Promise<ApiResponse<TrendData>> => {
+  getTrends: async (
+    months = 12,
+    filter?: AnalyticsFilter,
+  ): Promise<ApiResponse<TrendData>> => {
     const { data } = await apiClient.get("/goals/analytics/trends", {
       params: { months, ...buildParams(filter) },
     });

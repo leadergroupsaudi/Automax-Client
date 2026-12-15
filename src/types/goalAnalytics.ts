@@ -1,4 +1,9 @@
-import type { GoalStatus, GoalPriority, UserBrief, DepartmentBrief } from "./goal";
+import type {
+  GoalStatus,
+  GoalPriority,
+  UserBrief,
+  DepartmentBrief,
+} from "./goal";
 
 // ──────────────────────────────────────────────────
 // Analytics Response Types

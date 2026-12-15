@@ -1,1 +1,1 @@
-export { CreateQueryModal } from './CreateQueryModal';
+export { CreateQueryModal } from "./CreateQueryModal";

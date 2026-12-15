@@ -8,7 +8,11 @@ import { useGoal, useUpdateGoal } from "../../hooks/useGoals";
 import { useCategoryTree } from "../../hooks/useCategories";
 import { userApi, departmentApi } from "../../api/admin";
 import { GOAL_PRIORITY_OPTIONS } from "../../types/goal";
-import type { GoalUpdateRequest, GoalPriority, GoalBrief } from "../../types/goal";
+import type {
+  GoalUpdateRequest,
+  GoalPriority,
+  GoalBrief,
+} from "../../types/goal";
 import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
 

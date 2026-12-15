@@ -93,15 +93,11 @@ export const reviewApi = {
   listCycleAssignments: async (
     cycleId: string,
   ): Promise<{ success: boolean; data: ReviewAssignment[]; total: number }> => {
-    const resp = await apiClient.get(
-      `/reviews/cycles/${cycleId}/assignments`,
-    );
+    const resp = await apiClient.get(`/reviews/cycles/${cycleId}/assignments`);
     return resp.data;
   },
 
-  getAssignment: async (
-    id: string,
-  ): Promise<ApiResponse<ReviewAssignment>> => {
+  getAssignment: async (id: string): Promise<ApiResponse<ReviewAssignment>> => {
     const resp = await apiClient.get(`/reviews/assignments/${id}`);
     return resp.data;
   },

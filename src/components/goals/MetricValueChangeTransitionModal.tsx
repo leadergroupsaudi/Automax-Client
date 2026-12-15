@@ -122,9 +122,7 @@ export const MetricValueChangeTransitionModal: React.FC<
   const executableTransitions = transitions.filter((tr) => tr.can_execute);
 
   const formatValue = (value: number) =>
-    unit
-      ? `${value.toLocaleString()} ${unit}`
-      : value.toLocaleString();
+    unit ? `${value.toLocaleString()} ${unit}` : value.toLocaleString();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -208,9 +206,7 @@ export const MetricValueChangeTransitionModal: React.FC<
                     htmlFor="value-change-transition-comment"
                     className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {t(
-                      "goals.components.metric.transitionModal.commentLabel",
-                    )}{" "}
+                    {t("goals.components.metric.transitionModal.commentLabel")}{" "}
                     {commentRequired ? (
                       <span className="text-red-500">*</span>
                     ) : (

@@ -102,17 +102,20 @@ VITE_API_URL=http://localhost:8080/api/v1
 ### Local Development
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd Automax-Client
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Start development server**
+
    ```bash
    npm run dev
    ```
@@ -129,6 +132,7 @@ npm run preview
 ### Using Docker
 
 1. **Build the image**
+
    ```bash
    docker build -t automax-client .
    ```
@@ -140,25 +144,28 @@ npm run preview
 
 ## Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server with HMR |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run ESLint |
+| Command           | Description                       |
+| ----------------- | --------------------------------- |
+| `npm run dev`     | Start development server with HMR |
+| `npm run build`   | Build for production              |
+| `npm run preview` | Preview production build          |
+| `npm run lint`    | Run ESLint                        |
 
 ## Routing Structure
 
 ### Public Routes
+
 - `/login` - Login page
 - `/register` - Registration page
 
 ### Protected Routes
+
 - `/dashboard` - Main dashboard
 - `/profile` - User profile
 - `/settings` - User settings
 
 ### Admin Routes
+
 - `/admin/users` - User management
 - `/admin/roles` - Role management
 - `/admin/departments` - Department management
@@ -171,6 +178,7 @@ npm run preview
 - `/admin/lookups` - Lookup values
 
 ### Feature Routes
+
 - `/incidents` - Incidents list
 - `/incidents/new` - Create incident
 - `/incidents/:id` - Incident details
@@ -195,32 +203,34 @@ The app uses granular permissions for access control:
 
 ## Key Dependencies
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| react | 19.2 | UI framework |
-| vite | 7.2 | Build tool |
-| typescript | 5.9 | Type safety |
-| tailwindcss | 4.1 | Styling |
-| zustand | 5.0 | State management |
-| @tanstack/react-query | 5.90 | Data fetching |
-| react-router-dom | 7.12 | Routing |
-| react-hook-form | 7.71 | Form handling |
-| zod | 4.3 | Validation |
-| @xyflow/react | 12.10 | Workflow diagrams |
-| leaflet | 1.9 | Maps |
-| i18next | 25.7 | Internationalization |
-| xlsx | 0.18 | Excel export |
-| axios | 1.13 | HTTP client |
+| Package               | Version | Purpose              |
+| --------------------- | ------- | -------------------- |
+| react                 | 19.2    | UI framework         |
+| vite                  | 7.2     | Build tool           |
+| typescript            | 5.9     | Type safety          |
+| tailwindcss           | 4.1     | Styling              |
+| zustand               | 5.0     | State management     |
+| @tanstack/react-query | 5.90    | Data fetching        |
+| react-router-dom      | 7.12    | Routing              |
+| react-hook-form       | 7.71    | Form handling        |
+| zod                   | 4.3     | Validation           |
+| @xyflow/react         | 12.10   | Workflow diagrams    |
+| leaflet               | 1.9     | Maps                 |
+| i18next               | 25.7    | Internationalization |
+| xlsx                  | 0.18    | Excel export         |
+| axios                 | 1.13    | HTTP client          |
 
 ## API Integration
 
 The app communicates with the backend via Axios with:
+
 - Automatic token injection
 - Refresh token rotation on 401
 - Request/response interceptors
 - Error handling
 
 Configuration priority:
+
 1. `window.APP_CONFIG?.API_URL` (Docker runtime)
 2. `import.meta.env.VITE_API_URL` (Vite env)
 3. Default fallback
@@ -228,16 +238,19 @@ Configuration priority:
 ## Development Notes
 
 ### Adding New Pages
+
 1. Create component in `src/pages/`
 2. Add route in `src/App.tsx`
 3. Add permission check if needed
 
 ### Adding New API Endpoints
+
 1. Add function in `src/api/admin.ts`
 2. Create TypeScript types in `src/types/`
 3. Use with React Query in components
 
 ### Internationalization
+
 1. Add translations in `src/i18n/locales/`
 2. Use `useTranslation` hook in components
 

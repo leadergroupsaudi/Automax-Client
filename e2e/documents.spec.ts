@@ -18,7 +18,7 @@ test.describe("Documents", () => {
 
     // Verify some kind of list is rendered (table, grid, or cards)
     const listContainer = page.locator(
-      "table, [class*='grid'], [class*='list'], [data-testid*='document'], [data-testid*='file']"
+      "table, [class*='grid'], [class*='list'], [data-testid*='document'], [data-testid*='file']",
     );
     const isVisible = await listContainer
       .first()
@@ -26,7 +26,9 @@ test.describe("Documents", () => {
       .catch(() => false);
 
     // Even an empty state is acceptable
-    const emptyState = page.getByText(/no documents|no files|empty|nothing/i).first();
+    const emptyState = page
+      .getByText(/no documents|no files|empty|nothing/i)
+      .first();
     const hasEmptyState = await emptyState
       .isVisible({ timeout: 3000 })
       .catch(() => false);
@@ -44,7 +46,7 @@ test.describe("Documents", () => {
     // Click the first document/file item
     const firstFile = page
       .locator(
-        "table tbody tr, [data-testid*='document'], [data-testid*='file'], a[href*='/documents/']"
+        "table tbody tr, [data-testid*='document'], [data-testid*='file'], a[href*='/documents/']",
       )
       .first();
 
@@ -54,7 +56,7 @@ test.describe("Documents", () => {
 
       // Verify detail panel or page opened
       const detailPanel = page.locator(
-        '[class*="detail"], [class*="panel"], [class*="sidebar"], [role="dialog"]'
+        '[class*="detail"], [class*="panel"], [class*="sidebar"], [role="dialog"]',
       );
       const hasDetail = await detailPanel
         .first()
@@ -74,7 +76,7 @@ test.describe("Documents", () => {
 
     const firstFile = page
       .locator(
-        "table tbody tr, [data-testid*='document'], a[href*='/documents/']"
+        "table tbody tr, [data-testid*='document'], a[href*='/documents/']",
       )
       .first();
 

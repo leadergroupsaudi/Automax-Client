@@ -28,15 +28,19 @@ test.describe("Goal Approvals", () => {
     // The tabs use text "Pending" and "Completed" — they may be buttons acting as tabs
     const pendingTab = page
       .getByRole("tab", { name: /pending/i })
-      .or(page.locator('button').filter({ hasText: /pending/i }))
+      .or(page.locator("button").filter({ hasText: /pending/i }))
       .first();
     const completedTab = page
       .getByRole("tab", { name: /completed/i })
-      .or(page.locator('button').filter({ hasText: /completed/i }))
+      .or(page.locator("button").filter({ hasText: /completed/i }))
       .first();
 
-    const hasPending = await pendingTab.isVisible({ timeout: 5000 }).catch(() => false);
-    const hasCompleted = await completedTab.isVisible({ timeout: 5000 }).catch(() => false);
+    const hasPending = await pendingTab
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const hasCompleted = await completedTab
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
 
     expect(hasPending || hasCompleted).toBeTruthy();
   });
@@ -58,9 +62,15 @@ test.describe("Goal Approvals", () => {
       // Verify a modal/dialog opens
       const modal = page
         .getByRole("dialog")
-        .or(page.locator('[class*="modal"], [class*="Modal"], [data-testid*="modal"], .fixed.inset-0'))
+        .or(
+          page.locator(
+            '[class*="modal"], [class*="Modal"], [data-testid*="modal"], .fixed.inset-0',
+          ),
+        )
         .first();
-      const hasModal = await modal.isVisible({ timeout: 5000 }).catch(() => false);
+      const hasModal = await modal
+        .isVisible({ timeout: 5000 })
+        .catch(() => false);
 
       if (hasModal) {
         // The transition modal shows "Choose Action" label and transition buttons
@@ -83,7 +93,9 @@ test.describe("Goal Approvals", () => {
       }
     } else {
       // No pending items — test passes with a note
-      console.log("No pending approval items found — skipping review modal test");
+      console.log(
+        "No pending approval items found — skipping review modal test",
+      );
     }
   });
 });

@@ -226,7 +226,8 @@ export function GoalAnalyticsPage() {
   // ── Analytics queries ────────────────────────────
   const [atRiskPage, setAtRiskPage] = useState(1);
 
-  const { data: statsResp, isLoading: statsLoading } = useGoalStats(analyticsFilter);
+  const { data: statsResp, isLoading: statsLoading } =
+    useGoalStats(analyticsFilter);
   const { data: distResp, isLoading: distLoading } = useGoalDistributions(
     departmentId || undefined,
     analyticsFilter,
@@ -274,10 +275,12 @@ export function GoalAnalyticsPage() {
         analyticsFilter,
       );
       setPdfAtRiskAll(allAtRisk.data ?? []);
-      setPdfAtRiskTotal(allAtRisk.total ?? (allAtRisk.data?.length ?? 0));
+      setPdfAtRiskTotal(allAtRisk.total ?? allAtRisk.data?.length ?? 0);
 
       // Wait a tick for React to render the hidden PDF container with data
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => resolve(null)),
+      );
       await new Promise((resolve) => setTimeout(resolve, 50));
 
       if (!reportRef.current) {
@@ -815,7 +818,9 @@ export function GoalAnalyticsPage() {
                             {goal.last_check_in_status.replace("_", " ")}
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-400">{"\u2014"}</span>
+                          <span className="text-xs text-slate-400">
+                            {"\u2014"}
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -892,8 +897,7 @@ export function GoalAnalyticsPage() {
               width: "210mm",
               backgroundColor: "#ffffff",
               color: "#0f172a",
-              fontFamily:
-                "'Inter', 'Helvetica Neue', Arial, sans-serif",
+              fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
               fontSize: "11px",
               lineHeight: 1.45,
             }}
@@ -1070,7 +1074,10 @@ export function GoalAnalyticsPage() {
               </div>
             </section>
 
-            <div className="pdf-page-break" style={{ pageBreakAfter: "always" }} />
+            <div
+              className="pdf-page-break"
+              style={{ pageBreakAfter: "always" }}
+            />
 
             {/* ───────── Executive Summary ───────── */}
             <section style={{ padding: "14mm 14mm 8mm 14mm" }}>
@@ -1226,9 +1233,7 @@ export function GoalAnalyticsPage() {
                   </tbody>
                 </table>
               ) : (
-                <p style={emptyStyle}>
-                  {t("goals.analytics.charts.noData")}
-                </p>
+                <p style={emptyStyle}>{t("goals.analytics.charts.noData")}</p>
               )}
             </section>
 
@@ -1305,9 +1310,7 @@ export function GoalAnalyticsPage() {
                   })()}
                 </div>
               ) : (
-                <p style={emptyStyle}>
-                  {t("goals.analytics.charts.noData")}
-                </p>
+                <p style={emptyStyle}>{t("goals.analytics.charts.noData")}</p>
               )}
             </section>
 
@@ -1387,13 +1390,14 @@ export function GoalAnalyticsPage() {
                   })()}
                 </div>
               ) : (
-                <p style={emptyStyle}>
-                  {t("goals.analytics.charts.noData")}
-                </p>
+                <p style={emptyStyle}>{t("goals.analytics.charts.noData")}</p>
               )}
             </section>
 
-            <div className="pdf-page-break" style={{ pageBreakAfter: "always" }} />
+            <div
+              className="pdf-page-break"
+              style={{ pageBreakAfter: "always" }}
+            />
 
             {/* ───────── Progress Summary ───────── */}
             <section style={{ padding: "14mm 14mm 4mm 14mm" }}>
@@ -1472,9 +1476,7 @@ export function GoalAnalyticsPage() {
                   </tbody>
                 </table>
               ) : (
-                <p style={emptyStyle}>
-                  {t("goals.analytics.charts.noData")}
-                </p>
+                <p style={emptyStyle}>{t("goals.analytics.charts.noData")}</p>
               )}
             </section>
 
@@ -1543,13 +1545,14 @@ export function GoalAnalyticsPage() {
                   </tbody>
                 </table>
               ) : (
-                <p style={emptyStyle}>
-                  {t("goals.analytics.charts.noData")}
-                </p>
+                <p style={emptyStyle}>{t("goals.analytics.charts.noData")}</p>
               )}
             </section>
 
-            <div className="pdf-page-break" style={{ pageBreakAfter: "always" }} />
+            <div
+              className="pdf-page-break"
+              style={{ pageBreakAfter: "always" }}
+            />
 
             {/* ───────── At-Risk Goals (full list) ───────── */}
             <section style={{ padding: "14mm 14mm 14mm 14mm" }}>
@@ -1707,9 +1710,7 @@ export function GoalAnalyticsPage() {
                   </tbody>
                 </table>
               ) : (
-                <p style={emptyStyle}>
-                  {t("goals.analytics.pdf.atRiskEmpty")}
-                </p>
+                <p style={emptyStyle}>{t("goals.analytics.pdf.atRiskEmpty")}</p>
               )}
             </section>
 

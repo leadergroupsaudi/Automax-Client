@@ -160,9 +160,7 @@ export const BulkReassignModal: React.FC<BulkReassignModalProps> = ({
                           <p className="text-sm font-medium text-slate-900 dark:text-white">
                             {user.first_name} {user.last_name}
                           </p>
-                          <p className="text-xs text-slate-500">
-                            {user.email}
-                          </p>
+                          <p className="text-xs text-slate-500">{user.email}</p>
                         </button>
                       ))}
                     </div>

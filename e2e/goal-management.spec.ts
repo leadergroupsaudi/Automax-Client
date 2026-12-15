@@ -45,7 +45,9 @@ test.describe("Goal Management", () => {
     await titleInput.fill("E2E Test Goal");
 
     // Fill in description using the placeholder text
-    const descInput = page.getByPlaceholder("Describe the goal and its objectives");
+    const descInput = page.getByPlaceholder(
+      "Describe the goal and its objectives",
+    );
     if (await descInput.isVisible({ timeout: 2000 }).catch(() => false)) {
       await descInput.fill("This goal was created by Playwright E2E tests");
     }
@@ -65,7 +67,9 @@ test.describe("Goal Management", () => {
     await page.waitForLoadState("networkidle");
 
     // Click the first goal link inside the table (not sidebar links)
-    const firstGoalLink = page.locator("table tbody td a[href*='/goals/']").first();
+    const firstGoalLink = page
+      .locator("table tbody td a[href*='/goals/']")
+      .first();
 
     if (await firstGoalLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       // Get the href to verify it's a valid goal detail link
@@ -82,7 +86,9 @@ test.describe("Goal Management", () => {
       // Verify we're on a goal detail page (not analytics, new, etc.)
       const isOnDetail = /\/goals\/[0-9a-f-]+$/i.test(page.url());
       if (!isOnDetail) {
-        console.log("Did not navigate to a goal detail page — skipping tab check");
+        console.log(
+          "Did not navigate to a goal detail page — skipping tab check",
+        );
         return;
       }
 
@@ -103,7 +109,11 @@ test.describe("Goal Management", () => {
         // The tabs might be rendered as text links or buttons
         const tab = page
           .getByRole("tab", { name: new RegExp(tabName, "i") })
-          .or(page.locator('button').filter({ hasText: new RegExp(tabName, "i") }))
+          .or(
+            page
+              .locator("button")
+              .filter({ hasText: new RegExp(tabName, "i") }),
+          )
           .or(page.getByText(new RegExp(`^${tabName}$`, "i")))
           .first();
         const isVisible = await tab
@@ -148,7 +158,7 @@ test.describe("Goal Management", () => {
         // Update description using placeholder
         const descInput = page
           .getByPlaceholder(/describe the goal/i)
-          .or(page.locator('textarea').first());
+          .or(page.locator("textarea").first());
         if (await descInput.isVisible({ timeout: 3000 }).catch(() => false)) {
           await descInput.fill("Updated by Playwright E2E test");
         }
@@ -162,7 +172,9 @@ test.describe("Goal Management", () => {
         // Wait for navigation or success toast
         await page.waitForLoadState("networkidle");
       } else {
-        console.log("Edit button not visible — user may not have edit permissions");
+        console.log(
+          "Edit button not visible — user may not have edit permissions",
+        );
       }
     } else {
       console.log("No goals found — skipping edit test");

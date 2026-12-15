@@ -1,1 +1,1 @@
-export { CreateComplaintModal } from './CreateComplaintModal';
+export { CreateComplaintModal } from "./CreateComplaintModal";

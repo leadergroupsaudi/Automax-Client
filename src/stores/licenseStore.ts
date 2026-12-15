@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import type { LicenseInfo } from '../api/license';
+import { create } from "zustand";
+import type { LicenseInfo } from "../api/license";
 
 interface LicenseState {
   info: LicenseInfo | null;

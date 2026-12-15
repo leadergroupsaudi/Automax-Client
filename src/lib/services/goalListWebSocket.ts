@@ -72,8 +72,7 @@ export function useGoalListWebSocket() {
       if (isConnecting || broadcastWs) return;
       isConnecting = true;
 
-      const wsProtocol =
-        window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsHost =
         (window as any).APP_CONFIG?.WS_URL || import.meta.env.VITE_WS_URL;
 
@@ -165,10 +164,7 @@ export function useGoalListWebSocket() {
         // Unexpected disconnection - try to reconnect
         if (subscriberCount > 0 && reconnectAttempts < maxReconnectAttempts) {
           reconnectAttempts += 1;
-          const delay = Math.min(
-            1000 * Math.pow(2, reconnectAttempts),
-            30000,
-          );
+          const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
 
           reconnectTimeout = setTimeout(() => {
             connectWebSocket();
