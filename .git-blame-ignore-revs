@@ -3,3 +3,6 @@
 # "prepare" script, or run: git config blame.ignoreRevsFile .git-blame-ignore-revs
 #
 # Only add commits that change formatting and nothing else.
+
+# style: format codebase with Prettier
+cf4e79b65bb27aa007ca17d820e0cb2996db03e6
