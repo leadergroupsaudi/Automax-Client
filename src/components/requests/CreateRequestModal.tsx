@@ -45,6 +45,8 @@ import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";
 import { useAuthStore } from "../../stores/authStore";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { useDebounce } from "../../hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, SEARCH_MIN_CHARS } from "../../constants/search";
 
 interface CreateRequestModalProps {
   isOpen: boolean;
@@ -226,34 +228,29 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
   }, [lookupCategoriesData, i18n.language]);
 
   // Query for incidents created by the current user (for source incident search)
+  const debouncedIncidentSearch = useDebounce(
+    incidentSearch,
+    SEARCH_DEBOUNCE_MS,
+  );
+  const incidentSearchTerm = debouncedIncidentSearch.trim();
+  const incidentSearchActive = incidentSearchTerm.length >= SEARCH_MIN_CHARS;
+
+  // The two requests do not depend on the search term, so the term is kept out
+  // of the query key: the list is fetched once per open and filtered below,
+  // instead of refetching the same records on every key press.
   const { data: incidentsData, isLoading: incidentsLoading } = useQuery({
-    queryKey: ["incidents", "my-reported", "search", incidentSearch],
+    queryKey: ["incidents", "my-reported", "search"],
     queryFn: async () => {
       // Get incidents and requests created by current user
       const [incidentsRes, requestsRes] = await Promise.all([
         incidentApi.getMyReported(1, 50, "incident"),
         incidentApi.getMyReported(1, 50, "request"),
       ]);
-      const combined = [
-        ...(incidentsRes.data || []),
-        ...(requestsRes.data || []),
-      ];
-      // Filter by search term
-      if (incidentSearch) {
-        const searchLower = incidentSearch.toLowerCase();
-        return {
-          data: combined
-            .filter(
-              (i) =>
-                i.incident_number.toLowerCase().includes(searchLower) ||
-                i.title.toLowerCase().includes(searchLower),
-            )
-            .slice(0, 10),
-        };
-      }
-      return { data: combined.slice(0, 10) };
+      return {
+        data: [...(incidentsRes.data || []), ...(requestsRes.data || [])],
+      };
     },
-    enabled: isOpen && incidentSearch.length >= 2,
+    enabled: isOpen && incidentSearchActive,
   });
 
   const rawClassifications = classificationsData?.data || [];
@@ -261,7 +258,18 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
   const departments = departmentsData?.data || [];
   const users = usersData?.data || [];
   const rawLocations = locationsData?.data || [];
-  const searchedIncidents = incidentsData?.data || [];
+  const searchedIncidents = useMemo(() => {
+    const combined = incidentsData?.data || [];
+    if (!incidentSearchActive) return combined.slice(0, 10);
+    const searchLower = incidentSearchTerm.toLowerCase();
+    return combined
+      .filter(
+        (i) =>
+          i.incident_number.toLowerCase().includes(searchLower) ||
+          i.title.toLowerCase().includes(searchLower),
+      )
+      .slice(0, 10);
+  }, [incidentsData?.data, incidentSearchActive, incidentSearchTerm]);
 
   // Filter classifications based on user's assignments (unless super admin)
   const classifications = useMemo(() => {
@@ -1158,7 +1166,7 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
                   </div>
 
                   {/* Search Results Dropdown */}
-                  {showIncidentSearch && incidentSearch.length >= 2 && (
+                  {showIncidentSearch && incidentSearchActive && (
                     <div className="absolute top-full left-0 right-0 mt-1 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg shadow-lg z-10 max-h-60 overflow-y-auto">
                       {incidentsLoading ? (
                         <div className="p-4 text-center">

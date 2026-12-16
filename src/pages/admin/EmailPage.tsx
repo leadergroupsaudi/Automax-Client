@@ -27,6 +27,8 @@ import { Button } from "@/components/ui";
 import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
 type Folder = "inbox" | "sent" | "drafts" | "trash";
 
@@ -63,14 +65,17 @@ export const EmailPage: React.FC = () => {
   });
 
   // Fetch Emails
+  const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearchTerm);
+
   const { data: emailData, isLoading } = useQuery({
     // Language in the key so the list refetches in the new language
-    queryKey: ["emails", currentFolder, page, searchTerm, i18n.language],
+    queryKey: ["emails", currentFolder, page, searchFilter, i18n.language],
     queryFn: () => {
       const filter: EmailFilter = {
         page,
         limit: 50,
-        search: searchTerm,
+        search: searchFilter,
         channel: "email",
         // For drafts, the same /notifications endpoint is used with category='draft'
         category: currentFolder === "drafts" ? "draft" : currentFolder,

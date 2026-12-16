@@ -18,6 +18,8 @@ import { Button } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import CallablePhone from "../../components/common/CallablePhone";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
 const linkifyText = (text: string) => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -68,14 +70,17 @@ export const SMSPage: React.FC = () => {
   // Full number sent to API
   const composeTo = countryCode + phoneNumber.replace(/^0+/, "");
 
+  const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearchTerm);
+
   // Fetch SMS
   const { data: smsData, isLoading } = useQuery({
-    queryKey: ["sms", currentFolder, searchTerm],
+    queryKey: ["sms", currentFolder, searchFilter],
     queryFn: () => {
       const filter: SMSFilter = {
         page: 1,
         limit: 50,
-        search: searchTerm,
+        search: searchFilter,
         channel: "sms",
       };
 

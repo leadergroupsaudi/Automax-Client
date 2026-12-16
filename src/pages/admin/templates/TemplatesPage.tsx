@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Plus,
@@ -28,6 +28,8 @@ import {
 } from "@/constants/template";
 import type { NotificationTemplate } from "@/types";
 import { toast } from "sonner";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const apiError = error as {
@@ -52,6 +54,13 @@ export default function TemplatesPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [showFilters, setShowFilters] = useState<boolean>(false);
+
+  // The search box keeps its own state so typing stays responsive; the URL
+  // (and so the request) is only updated once typing settles.
+  const [searchInput, setSearchInput] = useState<string>(
+    () => searchParams.get("search") ?? "",
+  );
+  const debouncedSearchInput = useDebounce(searchInput, SEARCH_DEBOUNCE_MS);
 
   const channelOptions = CHANNEL_OPTIONS.map((option) => ({
     ...option,
@@ -339,6 +348,23 @@ export default function TemplatesPage() {
     setSearchParams(params);
   };
 
+  // Push the settled search term into the URL. `replace` keeps a typed word
+  // from filling the history stack with one entry per key press.
+  useEffect(() => {
+    const term = searchTermFor(debouncedSearchInput);
+    const current = searchParams.get("search") ?? "";
+    if (term === current) return;
+
+    const params = new URLSearchParams(searchParams);
+    if (term) {
+      params.set("search", term);
+    } else {
+      params.delete("search");
+    }
+    params.set("page", "1");
+    setSearchParams(params, { replace: true });
+  }, [debouncedSearchInput, searchParams, setSearchParams]);
+
   const hasActiveFilters = useMemo(() => {
     return (
       !!filters.search ||
@@ -393,8 +419,8 @@ export default function TemplatesPage() {
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
             <Input
               placeholder={t("notificationTemplates.searchPlaceholder")}
-              value={filters.search || ""}
-              onChange={(e) => handleFilterChange("search", e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="pl-10"
             />
           </div>

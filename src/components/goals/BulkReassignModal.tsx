@@ -4,6 +4,12 @@ import { X, UserRoundPen, Loader2, Search } from "lucide-react";
 import type { Goal, BulkActionResponse } from "../../types/goal";
 import { useBulkAction } from "../../hooks/useGoals";
 import { userApi } from "../../api/admin";
+import { useDebounce } from "../../hooks/useDebounce";
+import {
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MIN_CHARS,
+  searchTermFor,
+} from "../../constants/search";
 
 interface UserSearchResult {
   id: string;
@@ -26,7 +32,6 @@ export const BulkReassignModal: React.FC<BulkReassignModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [searchResults, setSearchResults] = useState<UserSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserSearchResult | null>(
@@ -35,31 +40,40 @@ export const BulkReassignModal: React.FC<BulkReassignModalProps> = ({
   const [result, setResult] = useState<BulkActionResponse | null>(null);
   const bulkAction = useBulkAction();
 
-  // Debounce search
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+  const debouncedSearch = useDebounce(searchQuery, SEARCH_DEBOUNCE_MS);
+  const searchTerm = searchTermFor(debouncedSearch);
+  // Derived, not stored: a term below the minimum shows no results without
+  // having to clear state from inside the effect.
+  const visibleResults =
+    searchTerm.length >= SEARCH_MIN_CHARS ? searchResults : [];
 
-  // Fetch users
+  // Fetch users. `stale` drops the response of a search that a newer one has
+  // already superseded, so a slow earlier reply can never overwrite it.
   useEffect(() => {
-    if (debouncedSearch.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-    const fetchUsers = async () => {
-      setIsSearching(true);
-      try {
-        const response = await userApi.list(1, 20, debouncedSearch);
+    if (searchTerm.length < SEARCH_MIN_CHARS) return;
+
+    let stale = false;
+    setIsSearching(true);
+
+    userApi
+      .list(1, 20, searchTerm)
+      .then((response) => {
+        if (stale) return;
         setSearchResults(response.data || []);
-      } catch {
+      })
+      .catch(() => {
+        if (stale) return;
         setSearchResults([]);
-      } finally {
+      })
+      .finally(() => {
+        if (stale) return;
         setIsSearching(false);
-      }
+      });
+
+    return () => {
+      stale = true;
     };
-    fetchUsers();
-  }, [debouncedSearch]);
+  }, [searchTerm]);
 
   const handleConfirm = () => {
     if (!selectedUser) return;
@@ -145,9 +159,9 @@ export const BulkReassignModal: React.FC<BulkReassignModalProps> = ({
                     )}
                   </div>
 
-                  {searchResults.length > 0 && (
+                  {visibleResults.length > 0 && (
                     <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg max-h-40 overflow-y-auto z-10">
-                      {searchResults.map((user) => (
+                      {visibleResults.map((user) => (
                         <button
                           key={user.id}
                           onClick={() => {

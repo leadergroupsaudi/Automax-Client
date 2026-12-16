@@ -65,6 +65,8 @@ import { useAuthStore } from "../../stores/authStore";
 import i18n from "@/i18n";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { useSettings } from "@/contexts/SettingsContext";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
 interface UserFormData {
   first_name: string;
@@ -576,13 +578,16 @@ export const UsersPage: React.FC = () => {
     }
   };
 
+  const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearch);
+
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: [
       "admin",
       "users",
       page,
       limit,
-      search,
+      searchFilter,
       filterRoleIds,
       filterDepartmentIds,
       filterLocationIds,
@@ -592,7 +597,7 @@ export const UsersPage: React.FC = () => {
       userApi.list(
         page,
         limit,
-        search,
+        searchFilter,
         filterRoleIds,
         filterDepartmentIds,
         filterLocationIds,

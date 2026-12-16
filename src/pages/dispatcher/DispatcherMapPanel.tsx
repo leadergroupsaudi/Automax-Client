@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Maximize2, MapPin, Minimize2, Plus, Search, X } from "lucide-react";
@@ -27,6 +27,8 @@ import { useFireStations, useMapUnits } from "./useDispatchData";
 import { NearestRespondersPanel } from "./NearestRespondersPanel";
 import { StationDropDock } from "./StationDropDock";
 import { MapEntityCard, type MapEntity } from "./MapEntityCard";
+import { useDebounce } from "@/hooks/useDebounce";
+import { GEOCODE_DEBOUNCE_MS, GEOCODE_MIN_CHARS } from "@/constants/search";
 
 type Layer = "all" | "stations" | "units";
 /**
@@ -109,16 +111,16 @@ export function DispatcherMapPanel({
   const searchEnabled = useMapSearchEnabled();
   const [results, setResults] = useState<PlaceSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Same geocoders as the location picker: Google Places when the map is
   // Google, otherwise OpenStreetMap Nominatim.
-  const runSearch = async (q: string) => {
+  const runSearch = async (q: string, isStale: () => boolean = () => false) => {
     setSearching(true);
     try {
       if (provider === "google") {
-        setResults(await searchGooglePlaces(q));
+        const places = await searchGooglePlaces(q);
+        if (isStale()) return;
+        setResults(places);
       } else {
         const res = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`,
@@ -130,6 +132,7 @@ export function DispatcherMapPanel({
         );
         const data: { display_name: string; lat: string; lon: string }[] =
           res.ok ? await res.json() : [];
+        if (isStale()) return;
         setResults(
           data.map((r) => ({
             label: r.display_name,
@@ -141,21 +144,19 @@ export function DispatcherMapPanel({
         );
       }
     } catch {
+      if (isStale()) return;
       setResults([]);
     } finally {
-      setSearching(false);
+      if (!isStale()) setSearching(false);
     }
   };
 
   const onQueryChange = (value: string) => {
     setQuery(value);
     setOpen(true);
-    clearTimeout(timer.current);
-    if (value.trim().length < 3) {
+    if (value.trim().length < GEOCODE_MIN_CHARS) {
       setResults([]);
-      return;
     }
-    timer.current = setTimeout(() => runSearch(value.trim()), 500);
   };
 
   const goTo = async (r: PlaceSuggestion) => {
@@ -174,8 +175,23 @@ export function DispatcherMapPanel({
     }
   };
 
+  // Debounced place lookup. `stale` drops a response that a newer search has
+  // already superseded, so an older reply cannot overwrite newer results.
+  const debouncedQuery = useDebounce(query, GEOCODE_DEBOUNCE_MS);
+  useEffect(() => {
+    const q = debouncedQuery.trim();
+    if (q.length < GEOCODE_MIN_CHARS) return;
+
+    let stale = false;
+    runSearch(q, () => stale);
+    return () => {
+      stale = true;
+    };
+    // runSearch reads provider/i18n at call time; re-running on query is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQuery]);
+
   const clearSearch = () => {
-    clearTimeout(timer.current);
     setResults([]);
     setQuery("");
     setOpen(false);

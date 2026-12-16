@@ -5,6 +5,8 @@ import { useGoals } from "../../hooks/useGoals";
 import { GoalStatusBadge } from "./GoalStatusBadge";
 import { GoalProgressBar } from "./GoalProgressBar";
 import type { GoalBrief } from "../../types/goal";
+import { useDebounce } from "../../hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "../../constants/search";
 
 interface ParentGoalSelectorProps {
   value?: string;
@@ -22,13 +24,10 @@ export const ParentGoalSelector: React.FC<ParentGoalSelectorProps> = ({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+  const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
+  const searchTerm = searchTermFor(debouncedSearch);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -44,7 +43,7 @@ export const ParentGoalSelector: React.FC<ParentGoalSelectorProps> = ({
   }, []);
 
   const { data: goalsData, isLoading } = useGoals({
-    search: debouncedSearch || undefined,
+    search: searchTerm || undefined,
     limit: 20,
   });
 

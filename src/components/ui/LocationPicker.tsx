@@ -51,6 +51,8 @@ import {
 } from "lucide-react";
 import { Button } from "./Button";
 import "leaflet/dist/leaflet.css";
+import { useDebounce } from "@/hooks/useDebounce";
+import { GEOCODE_DEBOUNCE_MS, GEOCODE_MIN_CHARS } from "@/constants/search";
 
 const ENABLE_GIS = isGisEnabled();
 
@@ -395,8 +397,6 @@ export function LocationPicker({
 
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const searchTimeout = useRef<any>(null);
 
   // Where the map opens before a point is picked: the default center set by a
   // super admin in Settings → Map (configs store).
@@ -426,8 +426,8 @@ export function LocationPicker({
   }, []);
 
   const handleSearch = useCallback(
-    async (query: string) => {
-      if (!query || query.length < 3) {
+    async (query: string, isStale: () => boolean = () => false) => {
+      if (!query || query.length < GEOCODE_MIN_CHARS) {
         setSuggestions([]);
         return;
       }
@@ -435,7 +435,9 @@ export function LocationPicker({
       setIsSearching(true);
       try {
         if (isGoogle) {
-          setSuggestions(await searchGooglePlaces(query));
+          const places = await searchGooglePlaces(query);
+          if (isStale()) return;
+          setSuggestions(places);
           setShowSuggestions(true);
           return;
         }
@@ -476,10 +478,11 @@ export function LocationPicker({
           setShowSuggestions(true);
         }
       } catch (err) {
+        if (isStale()) return;
         // eslint-disable-next-line no-console
         console.error("Search error:", err);
       } finally {
-        setIsSearching(false);
+        if (!isStale()) setIsSearching(false);
       }
     },
     [isGoogle],
@@ -489,17 +492,25 @@ export function LocationPicker({
     const query = e.target.value;
     setSearchQuery(query);
 
-    if (searchTimeout.current) window.clearTimeout(searchTimeout.current);
-
-    if (query.length >= 3) {
-      searchTimeout.current = setTimeout(() => {
-        handleSearch(query);
-      }, 500);
-    } else {
+    if (query.length < GEOCODE_MIN_CHARS) {
       setSuggestions([]);
       setShowSuggestions(false);
     }
   };
+
+  // Debounced place lookup. `stale` drops a response that a newer search has
+  // already superseded, so an older reply cannot overwrite newer suggestions.
+  const debouncedSearchQuery = useDebounce(searchQuery, GEOCODE_DEBOUNCE_MS);
+  useEffect(() => {
+    const q = debouncedSearchQuery.trim();
+    if (q.length < GEOCODE_MIN_CHARS) return;
+
+    let stale = false;
+    handleSearch(q, () => stale);
+    return () => {
+      stale = true;
+    };
+  }, [debouncedSearchQuery, handleSearch]);
 
   const handleSelectSuggestion = useCallback(
     async (suggestion: PlaceSuggestion) => {

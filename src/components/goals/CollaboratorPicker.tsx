@@ -8,6 +8,12 @@ import {
   useRemoveCollaborator,
 } from "../../hooks/useGoals";
 import { userApi } from "../../api/admin";
+import { useDebounce } from "../../hooks/useDebounce";
+import {
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MIN_CHARS,
+  searchTermFor,
+} from "../../constants/search";
 
 interface UserSearchResult {
   id: string;
@@ -29,7 +35,6 @@ export const CollaboratorPicker: React.FC<CollaboratorPickerProps> = ({
 }) => {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [searchResults, setSearchResults] = useState<UserSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -40,26 +45,25 @@ export const CollaboratorPicker: React.FC<CollaboratorPickerProps> = ({
   const addCollaborator = useAddCollaborator();
   const removeCollaborator = useRemoveCollaborator();
 
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+  const debouncedSearch = useDebounce(searchQuery, SEARCH_DEBOUNCE_MS);
+  const searchTerm = searchTermFor(debouncedSearch);
 
-  // Fetch search results
+  // Fetch search results. `stale` drops the response of a search that a newer
+  // one has already superseded, so a slow earlier reply cannot overwrite it.
   useEffect(() => {
-    if (debouncedSearch.length < 2) {
+    if (searchTerm.length < SEARCH_MIN_CHARS) {
       setSearchResults([]);
       setShowDropdown(false);
       return;
     }
 
-    const fetchUsers = async () => {
-      setIsSearching(true);
-      try {
-        const response = await userApi.list(1, 20, debouncedSearch);
+    let stale = false;
+    setIsSearching(true);
+
+    userApi
+      .list(1, 20, searchTerm)
+      .then((response) => {
+        if (stale) return;
         const users = response.data || [];
         // Filter out already-added collaborators
         const existingUserIds = new Set(
@@ -70,15 +74,20 @@ export const CollaboratorPicker: React.FC<CollaboratorPickerProps> = ({
         );
         setSearchResults(filtered);
         setShowDropdown(true);
-      } catch {
+      })
+      .catch(() => {
+        if (stale) return;
         setSearchResults([]);
-      } finally {
+      })
+      .finally(() => {
+        if (stale) return;
         setIsSearching(false);
-      }
-    };
+      });
 
-    fetchUsers();
-  }, [debouncedSearch, existingCollaborators]);
+    return () => {
+      stale = true;
+    };
+  }, [searchTerm, existingCollaborators]);
 
   // Close dropdown on outside click
   useEffect(() => {

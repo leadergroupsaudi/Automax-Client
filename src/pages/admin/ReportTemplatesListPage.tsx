@@ -33,6 +33,8 @@ import { BrandingImageUpload } from "@/components/settings/BrandingImageUpload";
 import { settingsApi } from "@/api/settings";
 import { resolveLogoUrl } from "@/utils/publicUrl";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
 interface ExportFilters {
   date_from?: string;
@@ -63,9 +65,12 @@ const ReportTemplatesListPage: React.FC = () => {
 
   const limit = 20;
 
+  const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearch);
+
   const { data, isLoading } = useQuery({
-    queryKey: ["report-templates", page, search],
-    queryFn: () => listTemplates({ search, page, limit }),
+    queryKey: ["report-templates", page, searchFilter],
+    queryFn: () => listTemplates({ search: searchFilter, page, limit }),
   });
 
   const leftLogo = useQuery({
