@@ -14,6 +14,7 @@ export interface TargetEntry {
   department_name?: string;
   role_id?: string;
   role_name?: string;
+  policy_departments?: boolean; // the role in every department of the policy
   excluded_user_ids: string[];
   resolved_users?: User[];
 }
@@ -24,7 +25,11 @@ interface TargetPickerProps {
   disabled?: boolean;
   policyId?: string; // when editing an existing policy, enables the dedicated exclude endpoint
   hideUsers?: boolean; // show only department and role, not the people
+  policyDepartmentsLabel?: string; // e.g. "Legal Affairs + Protocol": offers all the policy's departments as one choice
 }
+
+// the department choice that stands for all the policy's departments
+const POLICY_DEPARTMENTS = "policy-departments";
 
 /** Flatten a Department tree into a lookup map */
 function buildDeptMap(
@@ -56,6 +61,7 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
   disabled,
   policyId,
   hideUsers,
+  policyDepartmentsLabel,
 }) => {
   const { t } = useTranslation();
 
@@ -72,7 +78,13 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
   });
   const deptTree: Department[] = treeData?.data || [];
   const deptMap = buildDeptMap(deptTree);
-  const treeNodes = toTreeNodes(deptTree);
+  const treeNodes = policyDepartmentsLabel
+    ? [
+        { id: POLICY_DEPARTMENTS, name: policyDepartmentsLabel },
+        ...toTreeNodes(deptTree),
+      ]
+    : toTreeNodes(deptTree);
+  const forPolicyDepartments = draftDeptId === POLICY_DEPARTMENTS;
 
   // All system roles — shown when no department is selected
   const { data: allRolesData } = useQuery({
@@ -80,12 +92,14 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
     queryFn: () => roleApi.list(),
   });
   const allRoles: Role[] = allRolesData?.data || [];
+  const roleOptions =
+    draftDeptId && !forPolicyDepartments ? deptRoles : allRoles;
 
   // When draft dept changes → fetch its roles; fall back to all roles when no dept selected
   useEffect(() => {
     setDraftRoleId("");
     setDeptRoles([]);
-    if (!draftDeptId) return;
+    if (!draftDeptId || draftDeptId === POLICY_DEPARTMENTS) return;
 
     setRolesLoading(true);
     departmentApi
@@ -134,6 +148,7 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
       .map((entry, idx) => ({ entry, idx }))
       .filter(({ entry }) => {
         if (entry.resolved_users !== undefined) return false;
+        if (entry.policy_departments) return false;
         if (!entry.department_id && !entry.role_id) return false;
         const key = `${entry.department_id ?? ""}-${entry.role_id ?? ""}`;
         return !resolvingKeysRef.current.has(key);
@@ -177,6 +192,28 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
 
   const handleAdd = () => {
     if (!draftDeptId && !draftRoleId) return;
+    if (forPolicyDepartments) {
+      if (
+        valueRef.current.some(
+          (e) => e.policy_departments && (e.role_id ?? "") === draftRoleId,
+        )
+      )
+        return;
+      // people are found per department when the alert is sent
+      onChange([
+        ...valueRef.current,
+        {
+          policy_departments: true,
+          role_id: draftRoleId || undefined,
+          role_name: allRoles.find((r) => r.id === draftRoleId)?.name,
+          excluded_user_ids: [],
+          resolved_users: [],
+        },
+      ]);
+      setDraftDeptId("");
+      setDraftRoleId("");
+      return;
+    }
     // Prevent adding a target with the same dept+role that already exists
     const alreadyExists = valueRef.current.some(
       (e) =>
@@ -245,7 +282,16 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
             <div className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--foreground))]">
               <Users className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
               <span>
-                {[entry.department_name, entry.role_name]
+                {[
+                  entry.policy_departments
+                    ? policyDepartmentsLabel ||
+                      t(
+                        "escalation.policy.pickDepartmentsFirst",
+                        "Pick the departments at the top first",
+                      )
+                    : entry.department_name,
+                  entry.role_name,
+                ]
                   .filter(Boolean)
                   .join(" · ") || t("escalation.allUsers", "All Users")}
               </span>
@@ -325,7 +371,7 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
                   (
                   {rolesLoading
                     ? t("common.loading", "loading...")
-                    : `${(draftDeptId ? deptRoles : allRoles).length} ${t("common.available", "available")}`}
+                    : `${roleOptions.length} ${t("common.available", "available")}`}
                   )
                 </span>
               </label>
@@ -341,7 +387,7 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
                 )}
               >
                 <option value="">{t("common.anyRole", "Any role")}</option>
-                {(draftDeptId ? deptRoles : allRoles).map((r) => (
+                {roleOptions.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
                   </option>
