@@ -5,6 +5,8 @@ import { incidentApi } from "../../api/admin";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { publicUrl } from "../../utils/publicUrl";
+import { useDebounce } from "../../hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS } from "../../constants/search";
 
 interface MentionState {
   isActive: boolean;
@@ -127,11 +129,19 @@ export const IncidentMentionTextarea = React.forwardRef<
   const editorRef =
     (ref as React.MutableRefObject<HTMLDivElement>) || internalRef;
 
+  // Debounced so that typing a mention does not fire a request per key press.
+  // No minimum length here: a mention popup must answer from the first
+  // character, unlike the list search boxes in CS-02.
+  const debouncedMentionSearch = useDebounce(
+    mention.searchText,
+    SEARCH_DEBOUNCE_MS,
+  );
+
   const { data, isFetching } = useQuery({
-    queryKey: ["incident-mention-search", mention.searchText],
+    queryKey: ["incident-mention-search", debouncedMentionSearch],
     queryFn: () =>
       incidentApi.list({
-        search: mention.searchText,
+        search: debouncedMentionSearch,
         limit: 10,
         record_type: "incident",
         classification_ids: props.filters?.classification_ids || [],

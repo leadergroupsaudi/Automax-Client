@@ -2,6 +2,7 @@
 // (hidden, optional or required). The workflow field "reporter_phone" is the
 // caller number here; the reporter's mobile is "reporter_mobile".
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useDebounce } from "../../hooks/useDebounce";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -222,6 +223,13 @@ function toLocalInput(iso: string): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/**
+ * Exact-identifier lookups, not list searches, so they sit outside the CS-02
+ * search standard and keep their own longer delays.
+ */
+const LINKED_LOOKUP_DEBOUNCE_MS = 500;
+const CALLER_LOOKUP_DEBOUNCE_MS = 400;
 
 const NATIONAL_ID_PATTERN = /^[12]\d{9}$/;
 // Caller number: digits only, with an optional leading "+".
@@ -686,11 +694,9 @@ function NazahaIncidentForm({
   // ── Link to previous report ───────────────────────────────────────────────
   // The number is checked (debounced): it must exist and not be this report.
   const linkedNumber = form.linked_incident_number.trim();
-  const [debouncedLinked, setDebouncedLinked] = useState(linkedNumber);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedLinked(linkedNumber), 500);
-    return () => clearTimeout(timer);
-  }, [linkedNumber]);
+  // An exact-identifier lookup, not a list search (CS-02): it keeps its own
+  // longer delay, but uses the shared hook rather than a local setTimeout.
+  const debouncedLinked = useDebounce(linkedNumber, LINKED_LOOKUP_DEBOUNCE_MS);
   const {
     data: linkedData,
     error: linkedLookupError,
@@ -720,11 +726,10 @@ function NazahaIncidentForm({
   // A 403 means the report exists; other errors are left to the backend.
 
   // ── Previous reports of the caller ────────────────────────────────────────
-  const [debouncedCaller, setDebouncedCaller] = useState(form.caller_number);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedCaller(form.caller_number), 400);
-    return () => clearTimeout(timer);
-  }, [form.caller_number]);
+  const debouncedCaller = useDebounce(
+    form.caller_number,
+    CALLER_LOOKUP_DEBOUNCE_MS,
+  );
   const callerNumberValid = CALLER_NUMBER_PATTERN.test(debouncedCaller);
   const normalizedCaller = debouncedCaller;
   const { data: previousData, isFetching: loadingPrevious } = useQuery({

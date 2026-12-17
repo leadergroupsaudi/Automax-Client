@@ -49,6 +49,12 @@ import { Button, HierarchicalTreeSelect } from "../../components/ui";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
+import { useDebounce } from "../../hooks/useDebounce";
+import {
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MIN_CHARS,
+  searchTermFor,
+} from "../../constants/search";
 
 interface DepartmentFormData {
   name: string;
@@ -435,10 +441,13 @@ export const DepartmentsPage: React.FC = () => {
     enabled: !!editingDepartment,
   });
 
+  const debouncedUserSearch = useDebounce(userSearchTerm, SEARCH_DEBOUNCE_MS);
+  const userSearchFilter = searchTermFor(debouncedUserSearch);
+
   const { data: userSearchData, isFetching: userSearchFetching } = useQuery({
-    queryKey: ["admin", "user-search-dept", userSearchTerm],
-    queryFn: () => userApi.list(1, 20, userSearchTerm),
-    enabled: userSearchTerm.trim().length >= 2,
+    queryKey: ["admin", "user-search-dept", userSearchFilter],
+    queryFn: () => userApi.list(1, 20, userSearchFilter),
+    enabled: userSearchFilter.length >= SEARCH_MIN_CHARS,
   });
 
   const currentDeptUserIds = new Set(
@@ -467,7 +476,7 @@ export const DepartmentsPage: React.FC = () => {
         queryKey: ["admin", "dept-users", editingDepartment?.id],
       });
       queryClient.invalidateQueries({
-        queryKey: ["admin", "user-search-dept", userSearchTerm],
+        queryKey: ["admin", "user-search-dept", userSearchFilter],
       });
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       toast.success(t("departments.userAddedToDepartment"));

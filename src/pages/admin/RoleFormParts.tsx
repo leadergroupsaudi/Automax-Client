@@ -16,6 +16,12 @@ import { cn } from "@/lib/utils";
 import type { Permission, User } from "../../types";
 import { userApi } from "../../api/admin";
 import i18n from "@/i18n";
+import { useDebounce } from "../../hooks/useDebounce";
+import {
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MIN_CHARS,
+  searchTermFor,
+} from "../../constants/search";
 
 export type PermissionFilterMode = "all" | "selected" | "unselected";
 
@@ -401,10 +407,13 @@ export const UsersTab: React.FC<UsersTabProps> = ({ roleId }) => {
     enabled: !!roleId,
   });
 
+  const debouncedUserSearch = useDebounce(userSearchTerm, SEARCH_DEBOUNCE_MS);
+  const userSearchFilter = searchTermFor(debouncedUserSearch);
+
   const { data: userSearchData, isFetching: userSearchFetching } = useQuery({
-    queryKey: ["admin", "user-search", userSearchTerm],
-    queryFn: () => userApi.list(1, 20, userSearchTerm),
-    enabled: userSearchTerm.trim().length >= 2,
+    queryKey: ["admin", "user-search", userSearchFilter],
+    queryFn: () => userApi.list(1, 20, userSearchFilter),
+    enabled: userSearchFilter.length >= SEARCH_MIN_CHARS,
   });
 
   const currentRoleUserIds = new Set(
@@ -431,7 +440,7 @@ export const UsersTab: React.FC<UsersTabProps> = ({ roleId }) => {
         queryKey: ["admin", "role-users", roleId],
       });
       queryClient.invalidateQueries({
-        queryKey: ["admin", "user-search", userSearchTerm],
+        queryKey: ["admin", "user-search", userSearchFilter],
       });
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       toast.success("User added to role");
@@ -486,7 +495,7 @@ export const UsersTab: React.FC<UsersTabProps> = ({ roleId }) => {
           )}
         </div>
 
-        {userSearchTerm.trim().length >= 2 && (
+        {userSearchFilter.length >= SEARCH_MIN_CHARS && (
           <div className="mt-2 border border-slate-200 dark:border-slate-700/60 rounded-lg overflow-hidden max-h-60 overflow-y-auto">
             {!userSearchFetching && userSearchResults.length === 0 ? (
               <p className="text-sm text-[hsl(var(--muted-foreground))] text-center py-5">
