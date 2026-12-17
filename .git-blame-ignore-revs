@@ -1,0 +1,8 @@
+# Commits listed here are skipped by `git blame`, so lines keep their real author.
+# GitHub reads this file automatically. Locally, `npm install` sets it via the
+# "prepare" script, or run: git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Only add commits that change formatting and nothing else.
+# Format per entry:
+#   # <commit subject>
+#   <full 40-character commit hash>

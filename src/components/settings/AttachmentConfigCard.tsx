@@ -29,6 +29,8 @@ import {
 interface AttachmentConfigCardProps {
   value: AttachmentConfigValue;
   onChange: (value: AttachmentConfigValue) => void;
+  /** Save / Cancel row at the bottom of the card. */
+  actions?: React.ReactNode;
 }
 
 const TYPE_META: Record<string, { label: string; icon: LucideIcon }> = {
@@ -72,6 +74,7 @@ const inputClass =
 export const AttachmentConfigCard: React.FC<AttachmentConfigCardProps> = ({
   value,
   onChange,
+  actions,
 }) => {
   const { t } = useTranslation();
   const [audience, setAudience] = useState<AttachmentAudience>("citizen");
@@ -433,6 +436,7 @@ export const AttachmentConfigCard: React.FC<AttachmentConfigCardProps> = ({
           })}
         </div>
       </div>
+      {actions}
     </div>
   );
 };

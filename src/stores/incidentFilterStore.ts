@@ -28,6 +28,7 @@ export type SharedIncidentFilter = Pick<
   | "transition_id"
   | "reporter_phone"
   | "reporter_phone_search"
+  | "caller_number_search"
   | "momra_ref"
   | "channel"
 >;
@@ -50,6 +51,7 @@ export const sharedIncidentFilterKeys: (keyof SharedIncidentFilter)[] = [
   "transition_id",
   "reporter_phone",
   "reporter_phone_search",
+  "caller_number_search",
   "momra_ref",
   "channel",
 ];

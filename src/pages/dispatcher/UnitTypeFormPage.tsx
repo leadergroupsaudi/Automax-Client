@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { format, startOfToday } from "date-fns";
 import {
   ArrowLeft,
   Layers,
@@ -61,7 +61,7 @@ const emptyForm = (): Form => ({
   code: "",
   alt_name: "",
   department_id: "",
-  acceptance_timeout_seconds: "0",
+  acceptance_timeout_seconds: "",
   icon: undefined,
   min_speed: "0",
   max_speed: "0",
@@ -149,9 +149,13 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
   const missing = {
     name: !form.name.trim(),
     department_id: !form.department_id,
+    acceptance_timeout_seconds: form.acceptance_timeout_seconds.trim() === "",
   };
+  // The API requires an acceptance timeout of at least 1 second.
+  const timeoutTooLow =
+    !missing.acceptance_timeout_seconds &&
+    !(num(form.acceptance_timeout_seconds) >= 1);
   const numbersOk = [
-    form.acceptance_timeout_seconds,
     form.min_speed,
     form.max_speed,
     form.min_weight,
@@ -162,6 +166,7 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
     !speedBad &&
     !weightBad &&
     numbersOk &&
+    !timeoutTooLow &&
     !uploading;
 
   const required = t("common.required", "Required");
@@ -239,18 +244,18 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
     },
     onError: (e) => {
       const { status, message, fields } = parseApiError(e);
-      setServerErrors(fields);
       if (status === 409) {
-        setServerErrors({
-          code: [
-            message ||
-              t(
-                "unitManagement.codeExists",
-                "A unit type with this code already exists in the department",
-              ),
-          ],
-        });
+        // Duplicate: toast only, no inline field error.
+        setServerErrors({});
+        toast.error(
+          message ||
+            t(
+              "unitManagement.codeExists",
+              "A unit type with this code already exists in the department",
+            ),
+        );
       } else {
+        setServerErrors(fields);
         toast.error(
           message ||
             t("unitManagement.saveFailed", "Could not save the unit type"),
@@ -332,14 +337,22 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
             "Acceptance Timeout (seconds)",
           )}
           type="number"
-          min={0}
+          required
+          min={1}
           step={1}
           value={form.acceptance_timeout_seconds}
           onChange={text(
             "acceptance_timeout_seconds",
             "acceptance_timeout_seconds",
           )}
-          error={serverErrors.acceptance_timeout_seconds?.[0]}
+          error={
+            submitted && timeoutTooLow
+              ? t(
+                  "unitManagement.timeoutMin",
+                  "Acceptance timeout must be at least 1 second",
+                )
+              : fieldErr("acceptance_timeout_seconds")
+          }
         />
         <Select
           label={t("unitManagement.status", "Status")}
@@ -360,6 +373,7 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
             value={form.active_till_date}
             onChange={(d) => setForm((f) => ({ ...f, active_till_date: d }))}
             disabled={!form.is_active}
+            disabledDate={{ before: startOfToday() }}
             placeholder={t("unitManagement.activeTillDate", "Active Till Date")}
           />
         </div>

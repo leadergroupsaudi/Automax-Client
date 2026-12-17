@@ -7,8 +7,6 @@ import {
   ToggleRight,
   Search,
   Filter,
-  ChevronLeft,
-  ChevronRight,
   Edit2,
   Trash2,
 } from "lucide-react";
@@ -19,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Input } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { notificationTemplateApi } from "@/api/admin";
 import {
@@ -27,6 +26,7 @@ import {
   MODULE_OPTIONS,
   STATUS_OPTIONS,
 } from "@/constants/template";
+import type { NotificationTemplate } from "@/types";
 import { toast } from "sonner";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
@@ -148,17 +148,182 @@ export default function TemplatesPage() {
     },
   });
 
-  const templates = data?.data || [];
+  const templates: NotificationTemplate[] | undefined = data?.data;
 
-  const total = data?.total || 0;
-
-  const totalPages = Math.max(1, Math.ceil(total / (filters.limit || 10)));
+  const total: number = data?.total || 0;
 
   const updatePage = (page: number) => {
-    const params = new URLSearchParams(searchParams);
-    params.set("page", String(page));
-    setSearchParams(params);
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.set("page", String(page));
+      return params;
+    });
   };
+
+  const updatePageSize = (limit: number) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.set("limit", String(limit));
+      params.set("page", "1");
+      return params;
+    });
+  };
+
+  type SavedTemplateFilters = Omit<typeof filters, "page" | "limit">;
+
+  // Saved views store the filters, not the page position.
+  const savedFilters = useMemo(() => {
+    return Object.fromEntries(
+      Object.entries(filters).filter(
+        ([key, v]) =>
+          key !== "page" && key !== "limit" && v !== undefined && v !== "",
+      ),
+    ) as SavedTemplateFilters;
+  }, [filters]);
+
+  // Filters and page size go into ONE URL update: setSearchParams(prev => …)
+  // reads the last rendered URL, so two calls in a row would drop the first.
+  const applySavedView = ({
+    filters: saved,
+    pageSize: viewPageSize,
+  }: {
+    filters: SavedTemplateFilters | undefined;
+    pageSize?: number;
+  }) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams();
+      Object.entries(saved ?? {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") {
+          params.set(key, String(value));
+        }
+      });
+      const limit = viewPageSize ? String(viewPageSize) : prev.get("limit");
+      if (limit) params.set("limit", limit);
+      params.set("page", "1");
+      return params;
+    });
+  };
+
+  const toggleStatus = toggleMutation.mutate;
+
+  const columns = useMemo<DataTableColumn<NotificationTemplate>[]>(
+    () => [
+      {
+        id: "name",
+        header: t("notificationTemplates.table.name"),
+        accessor: (item) => item.name,
+        hideable: false,
+        cell: (item) => <p className="font-medium">{item.name}</p>,
+      },
+      {
+        id: "code",
+        header: t("notificationTemplates.table.code"),
+        accessor: (item) => item.code,
+      },
+      {
+        id: "provider_template_id",
+        header: t("notificationTemplates.form.providerTemplateId"),
+        accessor: (item) => item.provider_template_id,
+      },
+      {
+        id: "channel",
+        header: t("notificationTemplates.table.channel"),
+        accessor: (item) => item.channel,
+        cell: (item) => t(`notificationTemplates.channels.${item.channel}`),
+        exportValue: (item) =>
+          t(`notificationTemplates.channels.${item.channel}`),
+        className: "uppercase",
+      },
+      {
+        id: "module_type",
+        header: t("notificationTemplates.table.module"),
+        accessor: (item) => item.module_type,
+        cell: (item) => t(`notificationTemplates.modules.${item.module_type}`),
+        exportValue: (item) =>
+          t(`notificationTemplates.modules.${item.module_type}`),
+        className: "capitalize",
+      },
+      {
+        id: "action_type",
+        header: t("notificationTemplates.table.action"),
+        accessor: (item) => item.action_type,
+        cell: (item) => t(`notificationTemplates.actions.${item.action_type}`),
+        exportValue: (item) =>
+          t(`notificationTemplates.actions.${item.action_type}`),
+        className: "capitalize",
+      },
+      {
+        id: "is_active",
+        header: t("notificationTemplates.table.status"),
+        accessor: (item) => item.is_active,
+        exportValue: (item) =>
+          t(
+            `notificationTemplates.status.${item.is_active ? "active" : "inactive"}`,
+          ),
+        cell: (item) => (
+          <button
+            onClick={() =>
+              toggleStatus({
+                id: item.id,
+                is_active: !item.is_active,
+              })
+            }
+            className="flex items-center gap-2"
+          >
+            {item.is_active ? (
+              <>
+                <ToggleRight className="w-5 h-5 text-green-500" />
+                <span className="text-green-600">
+                  {t("notificationTemplates.status.active")}
+                </span>
+              </>
+            ) : (
+              <>
+                <ToggleLeft className="w-5 h-5 text-gray-400" />
+                <span className="text-gray-500">
+                  {t("notificationTemplates.status.inactive")}
+                </span>
+              </>
+            )}
+          </button>
+        ),
+      },
+      {
+        id: "actions",
+        header: t("notificationTemplates.table.actions"),
+        hideable: false,
+        exportable: false,
+        align: "end",
+        cell: (item) => (
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => navigate(`/admin/templates/${item.id}`)}
+              className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.1)] rounded-lg transition-colors"
+              title={t("notificationTemplates.editTemplate")}
+              type="button"
+            >
+              <Edit2 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() =>
+                setDeleteConfirm({
+                  isOpen: true,
+                  id: item.id,
+                  name: item.name,
+                })
+              }
+              className="p-2 text-[hsl(var(--muted-foreground))] hover:text-red-500 hover:bg-red-100 rounded-lg transition-colors"
+              title={t("notificationTemplates.deleteTemplate")}
+              type="button"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [t, navigate, toggleStatus, setDeleteConfirm],
+  );
 
   const handleFilterChange = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
@@ -364,237 +529,49 @@ export default function TemplatesPage() {
         </div>
       )}
 
-      <div className="bg-card border rounded-xl overflow-hidden">
-        <div className="overflow-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.4)]">
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.name")}
-                </th>
+      <DataTable<NotificationTemplate, SavedTemplateFilters>
+        data={templates}
+        columns={columns}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        caption={t("notificationTemplates.title")}
+        pagination={{
+          page: filters.page || 1,
+          pageSize: filters.limit || 10,
+          totalItems: total,
+          onPageChange: updatePage,
+          onPageSizeChange: updatePageSize,
+          pageSizeOptions: [10, 20, 50, 100],
+        }}
+        savedViews={{
+          storageKey: "notificationTemplates.savedViews",
+          filters: savedFilters,
+          onApplyView: applySavedView,
+        }}
+        emptyState={{
+          title: t("notificationTemplates.emptyState"),
+        }}
+      />
 
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.code")}
-                </th>
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.form.providerTemplateId")}
-                </th>
-
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.channel")}
-                </th>
-
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.module")}
-                </th>
-
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.action")}
-                </th>
-
-                <th className="text-start px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.status")}
-                </th>
-
-                <th className="text-end px-4 py-3 font-medium text-[hsl(var(--muted-foreground))] text-xs uppercase tracking-wide">
-                  {t("notificationTemplates.table.actions")}
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {isLoading
-                ? Array.from({ length: 5 }).map((_, idx) => (
-                    <tr
-                      key={idx}
-                      className="border-b last:border-b-0 bg-[hsl(var(--muted)/0.08)] animate-pulse"
-                    >
-                      <td className="px-4 py-4 h-12" colSpan={8} />
-                    </tr>
-                  ))
-                : templates.map((item: any) => (
-                    <tr
-                      key={item.id}
-                      className="border-b last:border-b-0 hover:bg-[hsl(var(--muted)/0.08)] transition-colors"
-                    >
-                      <td className="px-4 py-4">
-                        <div>
-                          <p className="font-medium">{item.name}</p>
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-4">{item.code}</td>
-                      <td className="px-4 py-4">{item.provider_template_id}</td>
-
-                      <td className="px-4 py-4 uppercase">
-                        {t(`notificationTemplates.channels.${item.channel}`)}
-                      </td>
-
-                      <td className="px-4 py-4 capitalize">
-                        {t(`notificationTemplates.modules.${item.module_type}`)}
-                      </td>
-
-                      <td className="px-4 py-4 capitalize">
-                        {t(`notificationTemplates.actions.${item.action_type}`)}
-                      </td>
-
-                      <td className="px-4 py-4">
-                        <button
-                          onClick={() =>
-                            toggleMutation.mutate({
-                              id: item.id,
-
-                              is_active: !item.is_active,
-                            })
-                          }
-                          className="flex items-center gap-2"
-                        >
-                          {item.is_active ? (
-                            <>
-                              <ToggleRight className="w-5 h-5 text-green-500" />
-
-                              <span className="text-green-600">
-                                {t("notificationTemplates.status.active")}
-                              </span>
-                            </>
-                          ) : (
-                            <>
-                              <ToggleLeft className="w-5 h-5 text-gray-400" />
-
-                              <span className="text-gray-500">
-                                {t("notificationTemplates.status.inactive")}
-                              </span>
-                            </>
-                          )}
-                        </button>
-                      </td>
-
-                      <td className="px-4 py-4">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() =>
-                              navigate(`/admin/templates/${item.id}`)
-                            }
-                            className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.1)] rounded-lg transition-colors"
-                            title={t("notificationTemplates.editTemplate")}
-                            type="button"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() =>
-                              setDeleteConfirm({
-                                isOpen: true,
-                                id: item.id,
-                                name: item.name,
-                              })
-                            }
-                            className="p-2 text-[hsl(var(--muted-foreground))] hover:text-red-500 hover:bg-red-100 rounded-lg transition-colors"
-                            title={t("notificationTemplates.deleteTemplate")}
-                            type="button"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-            </tbody>
-          </table>
-
-          {!isLoading && templates.length === 0 && (
-            <div className="py-20 text-center text-muted-foreground">
-              {t("notificationTemplates.emptyState")}
-            </div>
-          )}
-        </div>
-
-        <div className="px-4 py-4 border-t border-[hsl(var(--border))] flex flex-col sm:flex-row items-center justify-between gap-4 bg-[hsl(var(--muted)/0.3)]">
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            {t("notificationTemplates.showing", {
-              from: Math.min(
-                ((filters.page || 1) - 1) * (filters.limit || 10) + 1,
-                total || 1,
-              ),
-              to: Math.min((filters.page || 1) * (filters.limit || 10), total),
-              total,
-            })}
-          </p>
-
-          <div dir="ltr" className="flex items-center gap-2">
-            <button
-              onClick={() => updatePage(Math.max(1, (filters.page || 1) - 1))}
-              disabled={(filters.page || 1) === 1}
-              className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] rounded-lg border border-[hsl(var(--border))] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center gap-1">
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                const currentPage = filters.page || 1;
-                let pageNum: number;
-
-                if (totalPages <= 5) {
-                  pageNum = i + 1;
-                } else if (currentPage <= 3) {
-                  pageNum = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  pageNum = totalPages - 4 + i;
-                } else {
-                  pageNum = currentPage - 2 + i;
-                }
-
-                return (
-                  <button
-                    key={pageNum}
-                    onClick={() => updatePage(pageNum)}
-                    className={
-                      "w-10 h-10 rounded-lg text-sm font-semibold transition-all " +
-                      (currentPage === pageNum
-                        ? "bg-linear-to-br from-primary to-accent text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary)/0.3)]"
-                        : "text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] hover:border-[hsl(var(--border))] border border-transparent")
-                    }
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() =>
-                updatePage(Math.min(totalPages, (filters.page || 1) + 1))
-              }
-              disabled={(filters.page || 1) === totalPages}
-              className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] rounded-lg border border-[hsl(var(--border))] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        <ConfirmationModal
-          isOpen={deleteConfirm.isOpen}
-          onClose={() =>
-            setDeleteConfirm({ isOpen: false, id: null, name: undefined })
+      <ConfirmationModal
+        isOpen={deleteConfirm.isOpen}
+        onClose={() =>
+          setDeleteConfirm({ isOpen: false, id: null, name: undefined })
+        }
+        onConfirm={() => {
+          if (deleteConfirm.id) {
+            deleteMutation.mutate(deleteConfirm.id);
           }
-          onConfirm={() => {
-            if (deleteConfirm.id) {
-              deleteMutation.mutate(deleteConfirm.id);
-            }
-          }}
-          title={t("notificationTemplates.deleteTitle")}
-          message={t("notificationTemplates.deleteMessage", {
-            name:
-              deleteConfirm.name || t("notificationTemplates.deleteFallback"),
-          })}
-          confirmText={t("notificationTemplates.deleteConfirm")}
-          cancelText={t("notificationTemplates.cancel")}
-          variant="destructive"
-          isLoading={deleteMutation.isPending}
-        />
-      </div>
+        }}
+        title={t("notificationTemplates.deleteTitle")}
+        message={t("notificationTemplates.deleteMessage", {
+          name: deleteConfirm.name || t("notificationTemplates.deleteFallback"),
+        })}
+        confirmText={t("notificationTemplates.deleteConfirm")}
+        cancelText={t("notificationTemplates.cancel")}
+        variant="destructive"
+        isLoading={deleteMutation.isPending}
+      />
     </div>
   );
 }

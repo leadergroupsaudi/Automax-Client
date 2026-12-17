@@ -495,7 +495,7 @@ export const RequestDetailPage: React.FC = () => {
           </p>
           <Button
             onClick={() => navigate("/requests")}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
+            leftIcon={<ArrowLeft className="w-4 h-4 rtl:-rotate-180" />}
           >
             {t("requests.backToRequests")}
           </Button>
@@ -523,7 +523,7 @@ export const RequestDetailPage: React.FC = () => {
             onClick={() => navigate("/requests")}
             className="flex items-center gap-1 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] mb-3 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
             {t("requests.backToRequests")}
           </button>
           <div className="flex items-center gap-3 mb-2">
@@ -604,10 +604,11 @@ export const RequestDetailPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => handleTransitionClick(transition)}
-                leftIcon={<Play className="w-4 h-4" />}
+                leftIcon={<Play className="w-4 h-4 rtl:-scale-x-100" />}
                 className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
               >
-                {transition.transition.name}
+                {getLocalizedName(transition.transition) ||
+                  transition.transition.name}
               </Button>
             ))}
           <Button
@@ -726,15 +727,16 @@ export const RequestDetailPage: React.FC = () => {
                     </p>
                   ) : (
                     <div className="relative">
-                      <div className="absolute left-4 top-0 bottom-0 w-px bg-[hsl(var(--border))]" />
+                      <div className="absolute start-4 top-0 bottom-0 w-px bg-[hsl(var(--border))]" />
                       <div className="space-y-6">
                         {history.map((item: TransitionHistory) => (
-                          <div key={item.id} className="relative pl-10">
-                            <div className="absolute left-2.5 top-1 w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-[hsl(var(--card))]" />
+                          <div key={item.id} className="relative ps-10">
+                            <div className="absolute start-2.5 top-1 w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-[hsl(var(--card))]" />
                             <div className="bg-[hsl(var(--muted)/0.5)] rounded-lg p-4">
                               <div className="flex items-center justify-between mb-2">
                                 <span className="text-sm font-medium text-[hsl(var(--foreground))]">
-                                  {item.transition?.name || "State Change"}
+                                  {getLocalizedName(item.transition) ||
+                                    t("incidents.stateChanged")}
                                 </span>
                                 <span className="text-xs text-[hsl(var(--muted-foreground))]">
                                   {formatDate(item.transitioned_at)}
@@ -752,9 +754,10 @@ export const RequestDetailPage: React.FC = () => {
                                       "hsl(var(--foreground))",
                                   }}
                                 >
-                                  {item.from_state?.name || "Initial"}
+                                  {getLocalizedName(item.from_state) ||
+                                    t("incidents.initial")}
                                 </span>
-                                <ChevronRight className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+                                <ChevronRight className="w-4 h-4 text-[hsl(var(--muted-foreground))] rtl:-rotate-180" />
                                 <span
                                   className="px-2 py-0.5 rounded text-xs"
                                   style={{
@@ -766,7 +769,7 @@ export const RequestDetailPage: React.FC = () => {
                                       "hsl(var(--foreground))",
                                   }}
                                 >
-                                  {item.to_state?.name}
+                                  {getLocalizedName(item.to_state)}
                                 </span>
                               </div>
                               {item.performed_by && (
@@ -1066,7 +1069,7 @@ export const RequestDetailPage: React.FC = () => {
                               {part}
                             </span>
                             {idx < departmentPath.length - 1 && (
-                              <ChevronRight className="w-3 h-3 text-[hsl(var(--muted-foreground))]" />
+                              <ChevronRight className="w-3 h-3 text-[hsl(var(--muted-foreground))] rtl:-rotate-180" />
                             )}
                           </React.Fragment>
                         ))}
@@ -1100,7 +1103,7 @@ export const RequestDetailPage: React.FC = () => {
                               {part}
                             </span>
                             {idx < locationPath.length - 1 && (
-                              <ChevronRight className="w-3 h-3 text-[hsl(var(--muted-foreground))]" />
+                              <ChevronRight className="w-3 h-3 text-[hsl(var(--muted-foreground))] rtl:-rotate-180" />
                             )}
                           </React.Fragment>
                         ))}
@@ -1134,7 +1137,7 @@ export const RequestDetailPage: React.FC = () => {
                               {part}
                             </span>
                             {idx < classificationPath.length - 1 && (
-                              <ChevronRight className="w-3 h-3 text-[hsl(var(--muted-foreground))]" />
+                              <ChevronRight className="w-3 h-3 text-[hsl(var(--muted-foreground))] rtl:-rotate-180" />
                             )}
                           </React.Fragment>
                         ))}
@@ -1205,7 +1208,8 @@ export const RequestDetailPage: React.FC = () => {
           <div className="bg-[hsl(var(--card))] rounded-xl shadow-2xl max-w-md w-full animate-scale-in">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[hsl(var(--border))]">
               <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">
-                {selectedTransition.transition.name}
+                {getLocalizedName(selectedTransition.transition) ||
+                  selectedTransition.transition.name}
               </h3>
               <button
                 onClick={handleCloseTransitionModal}
@@ -1230,9 +1234,9 @@ export const RequestDetailPage: React.FC = () => {
                       "hsl(var(--foreground))",
                   }}
                 >
-                  {selectedTransition.transition.from_state?.name}
+                  {getLocalizedName(selectedTransition.transition.from_state)}
                 </span>
-                <ChevronRight className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
+                <ChevronRight className="w-5 h-5 text-[hsl(var(--muted-foreground))] rtl:-rotate-180" />
                 <span
                   className="px-3 py-1.5 rounded-lg text-sm font-medium"
                   style={{
@@ -1245,7 +1249,7 @@ export const RequestDetailPage: React.FC = () => {
                       "hsl(var(--foreground))",
                   }}
                 >
-                  {selectedTransition.transition.to_state?.name}
+                  {getLocalizedName(selectedTransition.transition.to_state)}
                 </span>
               </div>
 
@@ -1259,7 +1263,7 @@ export const RequestDetailPage: React.FC = () => {
                     {selectedTransition.requirements.some(
                       (r) =>
                         r.requirement_type === "feedback" && r.is_mandatory,
-                    ) && <span className="text-red-500 ml-1">*</span>}
+                    ) && <span className="text-red-500 ms-1">*</span>}
                   </label>
                   {feedbackTemplates.length > 0 && (
                     <select
@@ -1321,7 +1325,7 @@ export const RequestDetailPage: React.FC = () => {
                     {t("requests.comment")}
                     {selectedTransition.requirements.some(
                       (r) => r.requirement_type === "comment" && r.is_mandatory,
-                    ) && <span className="text-red-500 ml-1">*</span>}
+                    ) && <span className="text-red-500 ms-1">*</span>}
                   </label>
                   {commentTemplates.length > 0 && (
                     <select
@@ -1384,7 +1388,7 @@ export const RequestDetailPage: React.FC = () => {
                     {selectedTransition.requirements.some(
                       (r) =>
                         r.requirement_type === "attachment" && r.is_mandatory,
-                    ) && <span className="text-red-500 ml-1">*</span>}
+                    ) && <span className="text-red-500 ms-1">*</span>}
                   </label>
                   {transitionAttachment ? (
                     <div className="flex items-center justify-between p-3 bg-[hsl(var(--muted)/0.5)] rounded-lg">

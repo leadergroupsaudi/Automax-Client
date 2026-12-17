@@ -422,6 +422,8 @@ export const IncidentsPage: React.FC = () => {
       reporter_phone_search:
         searchParams.get("reporter_phone_search") ||
         stored.reporter_phone_search,
+      caller_number_search:
+        searchParams.get("caller_number_search") || stored.caller_number_search,
       cooperation_status:
         (searchParams.get("cooperation_status") as
           | "cooperative"
@@ -595,6 +597,7 @@ export const IncidentsPage: React.FC = () => {
     filter.cooperation_status !== undefined ||
     !!filter.reporter_phone ||
     !!filter.reporter_phone_search ||
+    !!filter.caller_number_search ||
     !!filter.momra_ref
   );
 
@@ -1191,6 +1194,12 @@ export const IncidentsPage: React.FC = () => {
                                   {incident.incident_number}
                                 </p>
                                 <SMSLegends incident={incident} />
+                                {isNazahaClient &&
+                                  incident.matched_reporter_name && (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                      {t("incidents.matchedReporterName")}
+                                    </span>
+                                  )}
                                 {incident.active_viewers &&
                                   incident.active_viewers > 0 && (
                                     <span
@@ -1306,7 +1315,20 @@ export const IncidentsPage: React.FC = () => {
                         )}
                         {isColumnVisible("assignee") && (
                           <td className="px-6 py-4">
-                            {incident.assignee ? (
+                            {(
+                              searchParams.get("status") || ""
+                            ).toLowerCase() === "dispatched" ? (
+                              incident.driver_name ? (
+                                <span className="text-sm text-[hsl(var(--foreground))]">
+                                  {incident.driver_name}
+                                </span>
+                              ) : (
+                                <span className="text-sm text-[hsl(var(--muted-foreground))] flex items-center gap-1">
+                                  <User className="w-4 h-4" />
+                                  {t("common.unassigned")}
+                                </span>
+                              )
+                            ) : incident.assignee ? (
                               <div className="flex items-center gap-2">
                                 {incident.assignee.avatar ? (
                                   <img

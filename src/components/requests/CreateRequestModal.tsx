@@ -17,7 +17,8 @@ import {
   MapPin,
   Calendar,
 } from "lucide-react";
-import { Button, TreeSelect, LocationPicker } from "../ui";
+import { Button, TreeSelect } from "../ui";
+import { LazyLocationPicker as LocationPicker } from "../ui/LazyLocationPicker";
 import type { TreeSelectNode, LocationData } from "../ui";
 import {
   requestApi,

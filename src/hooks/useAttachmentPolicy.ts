@@ -14,6 +14,7 @@ import {
 } from "../utils/attachmentPolicy";
 import type { RejectedAttachment } from "../utils/imageValidation";
 import { contentMatchesExtension } from "../utils/fileSignature";
+import { errorLogApi } from "../api/errorLogs";
 
 export interface AttachmentCheckResult {
   accepted: File[];
@@ -117,6 +118,36 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
     [allowedList, isLoadingRules, policy, t],
   );
 
+  /**
+   * Logs files rejected for type or size to the Error Log. Call after
+   * `filterFiles` with the same files. Not for citizen pages (no login).
+   */
+  const logRejectedAttachments = useCallback(
+    (files: File[], accepted: File[], relatedId?: string) => {
+      if (!policy.enabled || isLoadingRules) return;
+      for (const file of files) {
+        if (accepted.includes(file)) continue;
+        const badType = !isExtensionAllowed(file.name, policy);
+        const tooLarge = file.size > policy.maxSizeMB * 1024 * 1024;
+        if (!badType && !tooLarge) continue;
+        void errorLogApi.Report({
+          module: "attachment",
+          action: "Upload attachment",
+          error_type: badType ? "invalid_file" : "file_too_large",
+          severity: "low",
+          message: badType
+            ? "Attachment file type is not allowed"
+            : "Attachment exceeds the maximum allowed size",
+          details: `size=${file.size} bytes, limit=${policy.maxSizeMB}MB, type=${file.type || "unknown"}`,
+          related_type: relatedId ? "incident" : undefined,
+          related_id: relatedId,
+          related_label: file.name,
+        });
+      }
+    },
+    [isLoadingRules, policy],
+  );
+
   /** Like `check`, but also records the rejected files in `rejected`. */
   const filterFiles = useCallback(
     async (files: File[], existingCount = 0) => {
@@ -169,5 +200,6 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
     rejected,
     clearRejected,
     dismissRejected,
+    logRejectedAttachments,
   };
 }

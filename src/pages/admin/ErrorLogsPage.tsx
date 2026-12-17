@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -6,14 +6,13 @@ import { toast } from "sonner";
 import {
   AlertOctagon,
   ChevronDown,
-  Download,
   Filter,
   Inbox,
   RefreshCw,
   Search,
 } from "lucide-react";
 import { Button } from "../../components/ui";
-import { AppPagination } from "../../components/ui/AppPagination";
+import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
 import { errorLogApi } from "../../api/errorLogs";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
@@ -43,7 +42,6 @@ export const ErrorLogsPage: React.FC = () => {
     search: new URLSearchParams(window.location.search).get("search") || "",
   });
   const [showFilters, setShowFilters] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["error-logs", filter],
@@ -67,8 +65,8 @@ export const ErrorLogsPage: React.FC = () => {
 
   const ClearFilters = () => setFilter({ page: 1, limit: PAGE_LIMIT });
 
+  // Server-side export: the backend applies the same filters to every page.
   const HandleExport = async () => {
-    setIsExporting(true);
     try {
       const blob = await errorLogApi.Export(filter);
       const url = URL.createObjectURL(blob);
@@ -79,10 +77,87 @@ export const ErrorLogsPage: React.FC = () => {
       URL.revokeObjectURL(url);
     } catch {
       toast.error(t("errorLogs.exportFailed", "Failed to export error logs"));
-    } finally {
-      setIsExporting(false);
     }
   };
+
+  // Saved views store the filters, not the page position.
+  const savedFilters = useMemo(() => {
+    const { page: _page, limit: _limit, ...rest } = filter;
+    return Object.fromEntries(
+      Object.entries(rest).filter(([, v]) => v !== undefined && v !== ""),
+    ) as ErrorLogFilter;
+  }, [filter]);
+
+  const columns = useMemo<DataTableColumn<ErrorLog>[]>(
+    () => [
+      {
+        id: "error_code",
+        header: t("errorLogs.errorId", "Error ID"),
+        accessor: (e) => e.error_code,
+        hideable: false,
+        className: "font-medium text-[hsl(var(--primary))] whitespace-nowrap",
+      },
+      {
+        id: "occurred_at",
+        header: t("errorLogs.dateTime", "Date/Time"),
+        accessor: (e) => e.occurred_at,
+        cell: (e) => <span dir="ltr">{FormatDateTime(e.occurred_at)}</span>,
+        className: "whitespace-nowrap",
+      },
+      {
+        id: "module",
+        header: t("errorLogs.module", "Module"),
+        accessor: (e) => e.module,
+        cell: (e) => t(`errorLogs.modules.${e.module}`, e.module),
+      },
+      {
+        id: "action",
+        header: t("errorLogs.action", "Action"),
+        accessor: (e) => e.action,
+      },
+      {
+        id: "message",
+        header: t("errorLogs.message", "Error Message"),
+        accessor: (e) => e.message,
+        className: "max-w-xs truncate",
+      },
+      {
+        id: "severity",
+        header: t("errorLogs.severity", "Severity"),
+        accessor: (e) => e.severity,
+        cell: (e) => (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${SeverityColors[e.severity] || ""}`}
+          >
+            {t(`errorLogs.severities.${e.severity}`, e.severity)}
+          </span>
+        ),
+      },
+      {
+        id: "user",
+        header: t("errorLogs.user", "User"),
+        accessor: (e) => e.user,
+      },
+      {
+        id: "related",
+        header: t("errorLogs.relatedRecord", "Related Record"),
+        accessor: (e) => e.related_label || e.related_id,
+      },
+      {
+        id: "status",
+        header: t("errorLogs.status", "Status"),
+        accessor: (e) => e.status,
+        cell: (e) => (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${StatusColors[e.status] || ""}`}
+          >
+            {t(`errorLogs.statuses.${e.status}`, e.status)}
+          </span>
+        ),
+      },
+    ],
+    [t],
+  );
 
   const SelectFilter = (
     label: string,
@@ -112,14 +187,6 @@ export const ErrorLogsPage: React.FC = () => {
         <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
       </div>
     </div>
-  );
-
-  const Th = ({ children }: { children: React.ReactNode }) => (
-    <th className="px-4 py-4 text-start">
-      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-        {children}
-      </span>
-    </th>
   );
 
   return (
@@ -153,19 +220,6 @@ export const ErrorLogsPage: React.FC = () => {
           >
             {t("errorLogs.deliveryFailures", "SMS / Email Delivery Failures")}
           </Button>
-          {hasPermission(PERMISSIONS.ERROR_LOGS_EXPORT) && (
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Download className="w-4 h-4" />}
-              onClick={HandleExport}
-              disabled={isExporting}
-            >
-              {isExporting
-                ? t("common.exporting", "Exporting...")
-                : t("errorLogs.export", "Export CSV")}
-            </Button>
-          )}
         </div>
       </div>
 
@@ -294,105 +348,44 @@ export const ErrorLogsPage: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
-        {isLoading ? (
-          <div className="p-12 text-center text-[hsl(var(--muted-foreground))]">
-            {t("errorLogs.loading", "Loading error logs...")}
-          </div>
-        ) : data?.data?.length === 0 ? (
-          <div className="p-12 text-center">
-            <p className="text-[hsl(var(--foreground))] font-medium mb-1">
-              {t("errorLogs.noneFound", "No errors found")}
-            </p>
-            <p className="text-[hsl(var(--muted-foreground))] text-sm">
-              {hasActiveFilters
-                ? t("errorLogs.tryAdjusting", "Try adjusting your filters")
-                : t(
-                    "errorLogs.willAppearHere",
-                    "System errors will appear here",
-                  )}
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-[hsl(var(--border))]">
-                    <Th>{t("errorLogs.errorId", "Error ID")}</Th>
-                    <Th>{t("errorLogs.dateTime", "Date/Time")}</Th>
-                    <Th>{t("errorLogs.module", "Module")}</Th>
-                    <Th>{t("errorLogs.action", "Action")}</Th>
-                    <Th>{t("errorLogs.message", "Error Message")}</Th>
-                    <Th>{t("errorLogs.severity", "Severity")}</Th>
-                    <Th>{t("errorLogs.user", "User")}</Th>
-                    <Th>{t("errorLogs.relatedRecord", "Related Record")}</Th>
-                    <Th>{t("errorLogs.status", "Status")}</Th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[hsl(var(--border))]">
-                  {data?.data?.map((e: ErrorLog) => (
-                    <tr
-                      key={e.id}
-                      onClick={() => navigate(`/admin/error-logs/${e.id}`)}
-                      className="cursor-pointer hover:bg-[hsl(var(--muted)/0.5)] transition-colors"
-                    >
-                      <td className="px-4 py-4 text-sm font-medium text-[hsl(var(--primary))] whitespace-nowrap">
-                        {e.error_code}
-                      </td>
-                      <td
-                        dir="ltr"
-                        className="px-4 py-4 text-sm text-[hsl(var(--foreground))] whitespace-nowrap"
-                      >
-                        {FormatDateTime(e.occurred_at)}
-                      </td>
-                      <td className="px-4 py-4 text-sm text-[hsl(var(--foreground))]">
-                        {t(`errorLogs.modules.${e.module}`, e.module)}
-                      </td>
-                      <td className="px-4 py-4 text-sm text-[hsl(var(--foreground))]">
-                        {e.action}
-                      </td>
-                      <td className="px-4 py-4 text-sm text-[hsl(var(--foreground))] max-w-xs truncate">
-                        {e.message}
-                      </td>
-                      <td className="px-4 py-4">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${SeverityColors[e.severity] || ""}`}
-                        >
-                          {t(`errorLogs.severities.${e.severity}`, e.severity)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4 text-sm text-[hsl(var(--foreground))]">
-                        {e.user}
-                      </td>
-                      <td className="px-4 py-4 text-sm text-[hsl(var(--foreground))]">
-                        {e.related_label || e.related_id || "-"}
-                      </td>
-                      <td className="px-4 py-4">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${StatusColors[e.status] || ""}`}
-                        >
-                          {t(`errorLogs.statuses.${e.status}`, e.status)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex items-center justify-between px-4 py-3 border-t border-[hsl(var(--border))]">
-              <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("errorLogs.totalItems", "Total")}: {data?.total_items ?? 0}
-              </span>
-              <AppPagination
-                page={filter.page || 1}
-                totalPages={data?.total_pages || 1}
-                onPageChange={(p) => setFilter({ ...filter, page: p })}
-              />
-            </div>
-          </>
-        )}
-      </div>
+      <DataTable<ErrorLog, ErrorLogFilter>
+        data={data?.data}
+        columns={columns}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        onRowClick={(e) => navigate(`/admin/error-logs/${e.id}`)}
+        caption={t("errorLogs.title", "Error Log")}
+        pagination={{
+          page: filter.page || 1,
+          pageSize: filter.limit || PAGE_LIMIT,
+          totalItems: data?.total_items ?? 0,
+          onPageChange: (p) => setFilter((f) => ({ ...f, page: p })),
+          onPageSizeChange: (limit) =>
+            setFilter((f) => ({ ...f, limit, page: 1 })),
+          pageSizeOptions: [10, 20, 50, 100],
+        }}
+        savedViews={{
+          storageKey: "errorLogs.savedViews",
+          filters: savedFilters,
+          onApplyFilters: (f) =>
+            setFilter((prev) => ({ ...f, page: 1, limit: prev.limit })),
+        }}
+        export={
+          hasPermission(PERMISSIONS.ERROR_LOGS_EXPORT)
+            ? {
+                fileName: "error_logs",
+                formats: ["csv"],
+                onExport: HandleExport,
+              }
+            : undefined
+        }
+        emptyState={{
+          title: t("errorLogs.noneFound", "No errors found"),
+          description: hasActiveFilters
+            ? t("errorLogs.tryAdjusting", "Try adjusting your filters")
+            : t("errorLogs.willAppearHere", "System errors will appear here"),
+        }}
+      />
     </div>
   );
 };

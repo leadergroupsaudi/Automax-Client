@@ -135,7 +135,7 @@ export const ComplaintsLayout: React.FC = () => {
     <div className="flex flex-col h-full">
       {/* Logo Section */}
       <div
-        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
+        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-sidebar-foreground/10`}
       >
         <div className="flex items-center gap-3">
           <BrandLogo className={collapsed ? "h-8 w-auto" : "h-10 w-auto"} />
@@ -145,7 +145,7 @@ export const ComplaintsLayout: React.FC = () => {
       {/* Collapse Button - Desktop */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-slate-800 border border-slate-700 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all shadow-lg`}
+        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-sidebar border border-sidebar-foreground/20 rounded-full items-center justify-center text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all shadow-lg`}
       >
         <ChevronLeft
           className={`w-3.5 h-3.5 transition-transform ${collapsed ? "ltr:rotate-180 rtl:rotate-0" : "ltr:rotate-0 rtl:-rotate-180"}`}
@@ -156,7 +156,7 @@ export const ComplaintsLayout: React.FC = () => {
       <nav className="flex-1 py-6 px-3 overflow-y-auto">
         {/* Main Actions */}
         {!collapsed && (
-          <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+          <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
             {t("sidebar.actions")}
           </p>
         )}
@@ -169,8 +169,8 @@ export const ComplaintsLayout: React.FC = () => {
               const isAllComplaintsActive = isActive && !currentStatus;
               return `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                 isAllComplaintsActive
-                  ? "bg-linear-to-r from-primary to-accent text-white shadow-lg shadow-primary/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                  : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
               }`;
             }}
           >
@@ -179,7 +179,7 @@ export const ComplaintsLayout: React.FC = () => {
               return (
                 <>
                   {isAllComplaintsActive && (
-                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                   )}
                   <List size={20} className="flex-shrink-0" />
                   {!collapsed && (
@@ -198,7 +198,7 @@ export const ComplaintsLayout: React.FC = () => {
                 setCreateComplaintModalOpen(true);
                 setMobileMenuOpen(false);
               }}
-              className={`group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 text-slate-400 hover:text-white hover:bg-white/5`}
+              className={`group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10`}
             >
               <Plus size={20} className="flex-shrink-0" />
               {!collapsed && (
@@ -214,7 +214,7 @@ export const ComplaintsLayout: React.FC = () => {
             <div>
               <button
                 onClick={() => setMyComplaintsOpen(!myComplaintsOpen)}
-                className={`w-full group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 text-slate-400 hover:text-white hover:bg-white/5`}
+                className={`w-full group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10`}
               >
                 <User size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -230,7 +230,7 @@ export const ComplaintsLayout: React.FC = () => {
                 )}
               </button>
               {myComplaintsOpen && !collapsed && (
-                <div className="ms-4 mt-1 space-y-1 border-s border-white/10 ps-2">
+                <div className="ms-4 mt-1 space-y-1 border-s border-sidebar-foreground/15 ps-2">
                   {canTransitionComplaint && (
                     <NavLink
                       to="/complaints/my-assigned"
@@ -238,8 +238,8 @@ export const ComplaintsLayout: React.FC = () => {
                       className={({ isActive }) =>
                         `group relative flex items-center px-3 py-2 rounded-lg transition-all duration-200 ${
                           isActive
-                            ? "bg-linear-to-r from-primary to-accent text-white shadow-lg shadow-primary/20"
-                            : "text-slate-400 hover:text-white hover:bg-white/5"
+                            ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                            : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
                         }`
                       }
                     >
@@ -256,8 +256,8 @@ export const ComplaintsLayout: React.FC = () => {
                       className={({ isActive }) =>
                         `group relative flex items-center px-3 py-2 rounded-lg transition-all duration-200 ${
                           isActive
-                            ? "bg-linear-to-r from-primary to-accent text-white shadow-lg shadow-primary/20"
-                            : "text-slate-400 hover:text-white hover:bg-white/5"
+                            ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                            : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
                         }`
                       }
                     >
@@ -277,7 +277,7 @@ export const ComplaintsLayout: React.FC = () => {
             <NavLink
               to="/incidents"
               onClick={() => setMobileMenuOpen(false)}
-              className="group relative flex items-center px-3 py-2.5 rounded-xl transition-all duration-200 text-slate-400 hover:text-white hover:bg-white/5"
+              className="group relative flex items-center px-3 py-2.5 rounded-xl transition-all duration-200 text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
             >
               <Link2 size={20} className="flex-shrink-0" />
               {!collapsed && (
@@ -294,8 +294,8 @@ export const ComplaintsLayout: React.FC = () => {
           <>
             {!collapsed && (
               <>
-                <div className="my-6 border-t border-white/5" />
-                <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                <div className="my-6 border-t border-sidebar-foreground/10" />
+                <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
                   {t("sidebar.byStatus")}
                 </p>
               </>
@@ -304,7 +304,7 @@ export const ComplaintsLayout: React.FC = () => {
               {workflowStats.map((workflow) => (
                 <div key={workflow.workflow_id}>
                   {!isSingleWorkflow && (
-                    <div className="px-3 mt-3 mb-1 text-xs text-slate-500 uppercase">
+                    <div className="px-3 mt-3 mb-1 text-xs text-sidebar-foreground/75 uppercase">
                       {workflow.workflow_name}
                     </div>
                   )}
@@ -317,8 +317,10 @@ export const ComplaintsLayout: React.FC = () => {
                       className={({ isActive }) => {
                         const isItemActive =
                           isActive && currentStatus === state.name;
-                        return `group flex items-center px-3 py-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/5 transition-colors ${
-                          isItemActive ? "bg-white/10 text-white shadow-sm" : ""
+                        return `group flex items-center px-3 py-2.5 text-sidebar-foreground/90 hover:text-sidebar-foreground rounded-xl hover:bg-sidebar-foreground/10 transition-colors ${
+                          isItemActive
+                            ? "bg-sidebar-foreground/15 text-sidebar-foreground shadow-sm"
+                            : ""
                         }`;
                       }}
                     >
@@ -332,13 +334,13 @@ export const ComplaintsLayout: React.FC = () => {
                               className={`flex-shrink-0 fill-current ${
                                 isItemActive
                                   ? "text-primary shadow-[0_0_8px_rgba(59,130,246,0.5)]"
-                                  : "text-slate-500"
+                                  : "text-sidebar-foreground/75"
                               }`}
                             />
                             {!collapsed && (
                               <>
                                 <span
-                                  className={`ms-3 font-medium text-sm flex-1 ${isItemActive ? "text-white" : ""}`}
+                                  className={`ms-3 font-medium text-sm flex-1 ${isItemActive ? "text-sidebar-foreground" : ""}`}
                                 >
                                   {i18n.language === "ar" && state.name_ar
                                     ? state.name_ar
@@ -347,8 +349,8 @@ export const ComplaintsLayout: React.FC = () => {
                                 <span
                                   className={`text-xs px-2 py-0.5 rounded-md transition-colors ${
                                     isItemActive
-                                      ? "bg-primary text-white"
-                                      : "bg-slate-700 text-slate-300"
+                                      ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                                      : "bg-sidebar-foreground/15 text-sidebar-foreground"
                                   }`}
                                 >
                                   {state.count}
@@ -369,8 +371,8 @@ export const ComplaintsLayout: React.FC = () => {
         {/* Quick Stats */}
         {canViewComplaints && statsData?.data && !collapsed && (
           <>
-            <div className="my-6 border-t border-white/5" />
-            <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="my-6 border-t border-sidebar-foreground/10" />
+            <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
               {t("sidebar.overview")}
             </p>
             <div className="px-3 space-y-3">
@@ -381,24 +383,32 @@ export const ComplaintsLayout: React.FC = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) => {
                     const isTotalActive = isActive && !currentStatus;
-                    return `flex items-center justify-between text-sm hover:bg-white/5 rounded-lg px-2 py-1.5 -mx-2 transition-colors ${
-                      isTotalActive ? "bg-white/5 text-white" : ""
+                    return `flex items-center justify-between text-sm hover:bg-sidebar-foreground/10 rounded-lg px-2 py-1.5 -mx-2 transition-colors ${
+                      isTotalActive
+                        ? "bg-sidebar-foreground/10 text-sidebar-foreground"
+                        : ""
                     }`;
                   }}
                 >
                   <span
-                    className={!currentStatus ? "text-white" : "text-slate-400"}
+                    className={
+                      !currentStatus
+                        ? "text-sidebar-foreground"
+                        : "text-sidebar-foreground/90"
+                    }
                   >
                     {t("sidebar.total")}
                   </span>
-                  <span className="text-white font-semibold">
+                  <span className="text-sidebar-foreground font-semibold">
                     {statsData.data.total || 0}
                   </span>
                 </NavLink>
               ) : (
                 <div className="flex items-center justify-between text-sm px-2 py-1.5 -mx-2">
-                  <span className="text-slate-400">{t("sidebar.total")}</span>
-                  <span className="text-white font-semibold">
+                  <span className="text-sidebar-foreground/90">
+                    {t("sidebar.total")}
+                  </span>
+                  <span className="text-sidebar-foreground font-semibold">
                     {statsData.data.total || 0}
                   </span>
                 </div>
@@ -409,8 +419,8 @@ export const ComplaintsLayout: React.FC = () => {
 
         {!collapsed && (
           <>
-            <div className="my-6 border-t border-white/5" />
-            <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="my-6 border-t border-sidebar-foreground/10" />
+            <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
               {t("sidebar.quickLinks")}
             </p>
           </>
@@ -419,7 +429,7 @@ export const ComplaintsLayout: React.FC = () => {
         <NavLink
           to="/dashboard"
           onClick={() => setMobileMenuOpen(false)}
-          className={`group flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/5 transition-colors`}
+          className={`group flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 text-sidebar-foreground/90 hover:text-sidebar-foreground rounded-xl hover:bg-sidebar-foreground/10 transition-colors`}
         >
           <Home size={20} />
           {!collapsed && (
@@ -431,16 +441,16 @@ export const ComplaintsLayout: React.FC = () => {
       </nav>
 
       {/* User Section */}
-      <div className="p-3 border-t border-white/5">
+      <div className="p-3 border-t border-sidebar-foreground/10">
         {collapsed ? (
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center w-full p-2.5 text-slate-400 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition-colors"
+            className="flex items-center justify-center w-full p-2.5 text-sidebar-foreground/90 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition-colors"
           >
             <LogOut size={20} />
           </button>
         ) : (
-          <div className="p-3 bg-gradient-to-br from-slate-800/80 to-slate-800/40 rounded-xl border border-white/5">
+          <div className="p-3 bg-gradient-to-br from-sidebar-foreground/10 to-sidebar-foreground/5 rounded-xl border border-sidebar-foreground/10">
             <div className="flex items-center gap-3">
               {user?.avatar ? (
                 <img
@@ -450,21 +460,23 @@ export const ComplaintsLayout: React.FC = () => {
                 />
               ) : (
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-2 ring-primary/30">
-                  <span className="text-white text-sm font-bold">
+                  <span className="text-primary-foreground text-sm font-bold">
                     {user?.first_name?.[0] || user?.username?.[0] || "U"}
                   </span>
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white truncate">
+                <p className="text-sm font-semibold text-sidebar-foreground truncate">
                   {user?.first_name || user?.username}
                 </p>
-                <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+                <p className="text-xs text-sidebar-foreground/90 truncate">
+                  {user?.email}
+                </p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-rose-400 bg-slate-900/50 hover:bg-rose-500/10 rounded-lg transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-sidebar-foreground/90 hover:text-rose-400 bg-sidebar-foreground/10 hover:bg-rose-500/10 rounded-lg transition-colors"
             >
               <LogOut size={16} />
               {t("sidebar.signOut")}
@@ -496,7 +508,7 @@ export const ComplaintsLayout: React.FC = () => {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 w-[264px] bg-slate-900 z-50 transform transition-transform duration-300 lg:hidden ${
+        className={`fixed inset-y-0 start-0 w-[264px] bg-sidebar z-50 transform transition-transform duration-300 lg:hidden ${
           mobileMenuOpen
             ? "translate-x-0"
             : "ltr:-translate-x-full rtl:translate-x-full"
@@ -504,7 +516,7 @@ export const ComplaintsLayout: React.FC = () => {
       >
         <button
           onClick={() => setMobileMenuOpen(false)}
-          className="absolute top-4 end-4 p-2 text-slate-400 hover:text-white"
+          className="absolute top-4 end-4 p-2 text-sidebar-foreground/90 hover:text-sidebar-foreground"
         >
           <X size={20} />
         </button>

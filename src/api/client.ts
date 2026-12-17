@@ -19,6 +19,8 @@ declare global {
       SIP_PASSWORD?: string;
       ENABLE_GIS?: string;
       ENABLE_WORKFLOW_CODE?: string;
+      ENABLE_CODE_FIELD?: string;
+      USER_PHONE_REQUIRED?: string;
       SESSION_TIMEOUT_MINUTES?: string;
       APP_VERSION?: string;
       ENABLE_SIGNUP?: string;
@@ -26,9 +28,21 @@ declare global {
       GOOGLE_MAPS_API_KEY?: string;
       GOOGLE_MAPS_MAP_ID?: string;
       OSRM_URL?: string;
+      ENABLE_KPI_BULK_IMPORT?: string;
+      INCIDENT_CONTENT_MAX_LENGTH?: string;
+      INCIDENT_CALLER_NUMBER_EDITABLE?: string;
     };
   }
 }
+
+// KPI bulk import buttons (Dictionary, Metrics, Targets). On unless set to
+// "false" (runtime config.js first, then the build-time env).
+export const KPI_BULK_IMPORT_ENABLED =
+  String(
+    window.APP_CONFIG?.ENABLE_KPI_BULK_IMPORT ??
+      import.meta.env.VITE_ENABLE_KPI_BULK_IMPORT ??
+      "true",
+  ).toLowerCase() !== "false";
 
 export const API_URL =
   window.APP_CONFIG?.API_URL ||

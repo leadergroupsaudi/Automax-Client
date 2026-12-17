@@ -61,11 +61,14 @@ interface Candidate {
 export function NearestRespondersPanel({
   incident,
   onRoute,
+  onRouteInfo,
   onAlert,
 }: {
   incident: DummyIncident;
   // eslint-disable-next-line no-unused-vars
   onRoute: (path: LatLng[] | null) => void;
+  // eslint-disable-next-line no-unused-vars
+  onRouteInfo?: (info: { distanceM: number; durationS: number } | null) => void;
   // eslint-disable-next-line no-unused-vars
   onAlert: (incidentId: string, target: IncidentMapMarker) => void;
 }) {
@@ -177,8 +180,27 @@ export function NearestRespondersPanel({
   useEffect(() => {
     onRoute(path ?? null);
   }, [path, onRoute]);
+  const selectedDistanceM = selected?.distanceM;
+  const selectedDurationS = selected?.durationS;
+  useEffect(() => {
+    if (!onRouteInfo) return;
+    if (path && selectedDistanceM != null && selectedDurationS != null) {
+      onRouteInfo({
+        distanceM: selectedDistanceM,
+        durationS: selectedDurationS,
+      });
+    } else {
+      onRouteInfo(null);
+    }
+  }, [path, selectedDistanceM, selectedDurationS, onRouteInfo]);
   // Clear the route when leaving the incident / closing the panel.
-  useEffect(() => () => onRoute(null), [onRoute]);
+  useEffect(
+    () => () => {
+      onRoute(null);
+      onRouteInfo?.(null);
+    },
+    [onRoute, onRouteInfo],
+  );
 
   const counts = {
     all: ranked.length,

@@ -10,7 +10,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
-  Save,
   AlertTriangle,
   AlertCircle,
   Info,
@@ -25,16 +24,17 @@ import {
   Select,
   Textarea,
   TreeSelect,
-  LocationPicker,
-  LocationPickerModal,
   ModalHeader,
   ModalTitle,
   ModalDescription,
   ModalBody,
   ModalFooter,
 } from "../../components/ui";
+import { LocationPicker } from "../../components/ui/LocationPicker";
+import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { TreeSelectNode, LocationData } from "../../components/ui";
 import { withCallStatusDot } from "../../utils/callStatus";
+import { isGisEnabled } from "../../api/mapConfig";
 import { cn } from "@/lib/utils";
 import {
   workflowApi,
@@ -71,9 +71,22 @@ import { Avatar, AvatarBadge, AvatarFallback } from "@/ui/avatar";
 import { getAvatarName } from "@/lib/utils";
 import { VirtualizedList } from "@/components/ui/virtualized-list";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
-import { errorLogApi } from "../../api/errorLogs";
 import { useImageValidation } from "@/hooks/useImageValidation";
 import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
+import { useIncidentDraft, MY_DRAFTS_PATH } from "@/hooks/useIncidentDraft";
+import {
+  DraftBanner,
+  DraftLeaveDialog,
+  DeleteDraftDialog,
+  DraftFormActions,
+  DraftWorkflowActions,
+  draftValidation,
+  missingFieldsMessage,
+  draftDueDateToInput,
+  lookupValuesFromDraft,
+  openDraftAttachment,
+  type RequiredCheck,
+} from "@/components/incidents/drafts";
 import {
   AttachmentDropzone,
   AttachmentFileRow,
@@ -84,6 +97,9 @@ import {
   getPhoneNumberCountryIssue,
   normalizePhoneNumber,
 } from "@/utils/phoneCountries";
+import { isZkffClient } from "@/utils/zkff";
+import { usePermissions } from "@/hooks/usePermissions";
+import { PERMISSIONS } from "@/constants/permissions";
 
 const statusBadgeColor: any = {
   online: "bg-green-500",
@@ -128,7 +144,8 @@ export function IncidentCreatePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
-  const { id } = useParams<{ id: string }>();
+  // draftId: a saved draft opened from My Drafts ("Continue").
+  const { id, draftId } = useParams<{ id: string; draftId: string }>();
   // Named `routerLocation` (not `location`) to avoid shadowing the geolocation
   // `location` param used by handleLocationChange/LocationPicker further below.
   const routerLocation = useLocation();
@@ -162,6 +179,7 @@ export function IncidentCreatePage() {
   });
 
   const [comment, setComment] = useState("");
+  const [draftHydrated, setDraftHydrated] = useState(false);
   const [lookupValues, setLookupValues] = useState<Record<string, any>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [callerIdentityOverflow, setCallerIdentityOverflow] = useState(false);
@@ -256,8 +274,7 @@ export function IncidentCreatePage() {
       ""
     ).toUpperCase() === "EPMCL";
 
-  const ENABLE_GIS =
-    window.APP_CONFIG?.ENABLE_GIS ?? import.meta.env.VITE_ENABLE_GIS;
+  const ENABLE_GIS = isGisEnabled();
 
   const shouldFilterDepartments =
     isEpmclClient &&
@@ -318,7 +335,8 @@ export function IncidentCreatePage() {
     !attachmentPolicy.enabled || attachments.length >= MAX_ATTACHMENTS;
 
   const validateAttachments = (files: File[]): string => {
-    if (files.length > MAX_ATTACHMENTS) {
+    // The limit covers files already saved on the draft too.
+    if (files.length + draftAttachmentCountRef.current > MAX_ATTACHMENTS) {
       return t("incidents.attachmentLimitExceeded", {
         max: MAX_ATTACHMENTS,
         defaultValue: `Maximum ${MAX_ATTACHMENTS} attachments allowed`,
@@ -326,15 +344,6 @@ export function IncidentCreatePage() {
     }
     const oversized = files.find(isAttachmentOversized);
     if (oversized) {
-      void errorLogApi.Report({
-        module: "attachment",
-        action: "Upload attachment",
-        error_type: "file_too_large",
-        severity: "low",
-        message: "Attachment exceeds the maximum allowed size",
-        details: `size=${oversized.size} bytes, limit=${MAX_ATTACHMENT_SIZE_MB}MB, type=${oversized.type}`,
-        related_label: oversized.name,
-      });
       return t("incidents.attachmentTooLarge", {
         name: oversized.name,
         max: MAX_ATTACHMENT_SIZE_MB,
@@ -347,8 +356,9 @@ export function IncidentCreatePage() {
   const addAttachmentFiles = async (newFiles: File[]) => {
     const accepted = await attachmentPolicy.filterFiles(
       newFiles,
-      attachments.length,
+      attachments.length + draftAttachmentCountRef.current,
     );
+    attachmentPolicy.logRejectedAttachments(newFiles, accepted);
     const { valid } = await imageValidation.validate(accepted);
     const next = [...attachments, ...valid];
     setAttachments(next);
@@ -818,6 +828,20 @@ export function IncidentCreatePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Map prefill: navigated here from the dispatcher map ("Create incident from
+  // map"). Declared after the reset effect above for the same reason.
+  useEffect(() => {
+    const p = (routerLocation.state as any)?.mapPrefill;
+    if (!p || !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude))
+      return;
+    setFormData((prev) => ({
+      ...prev,
+      latitude: p.latitude,
+      longitude: p.longitude,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const findClassificationById = useCallback(
     (nodes: Classification[], id: string): Classification | undefined => {
       for (const node of nodes) {
@@ -877,6 +901,11 @@ export function IncidentCreatePage() {
     formData.address,
   ]);
 
+  // ZKFF returns to Dispatch and Registry after creating, if the user can open it
+  const { hasPermission } = usePermissions();
+  const returnToDispatcher =
+    isZkffClient && hasPermission(PERMISSIONS.DISPATCHER_VIEW);
+
   const createMutation = useMutation({
     mutationFn: async ({
       data,
@@ -905,15 +934,25 @@ export function IncidentCreatePage() {
       queryClient.invalidateQueries({ queryKey: ["incidents"] });
       if (response.data) {
         toast.success(t("incidents.createdSuccess"));
-        navigate(`/incidents/${response.data.id}`);
-      } else {
-        navigate("/incidents");
       }
+      // Always leave through afterCreate: it clears the draft state
+      draftCtl.afterCreate(
+        returnToDispatcher
+          ? "/dispatcher"
+          : response.data
+            ? `/incidents/${response.data.id}`
+            : "/incidents",
+      );
     },
     onError: (error: any) => {
       console.error("Mutation error:", error);
-      // Backend field errors come as { errors: { AlternateMobile: "..." } };
-      // map PascalCase keys to our snake_case form fields so they show under the field
+      applyBackendErrors(error);
+    },
+  });
+
+  // Map backend PascalCase field errors to our snake_case form fields.
+  function applyBackendErrors(error: any) {
+    {
       const fieldErrors: Record<string, string> = {};
       const backendErrors = error.response?.data?.errors;
       if (backendErrors && typeof backendErrors === "object") {
@@ -935,8 +974,8 @@ export function IncidentCreatePage() {
           : error.message) ||
         "Failed to create incident";
       setErrors((prev) => ({ ...prev, ...fieldErrors, submit: message }));
-    },
-  });
+    }
+  }
 
   const fetchLocationCoords = async (name: string) => {
     const response = await fetch(
@@ -1170,7 +1209,7 @@ export function IncidentCreatePage() {
 
         let matched = undefined;
 
-        if (ENABLE_GIS === "false" || ENABLE_GIS === undefined) {
+        if (!ENABLE_GIS) {
           const searchName = (location.city || location.address || "")
             .toLowerCase()
             .trim();
@@ -1361,19 +1400,61 @@ export function IncidentCreatePage() {
     }));
   };
 
-  const validate = (): boolean => {
+  // Stored draft attachments; a ref because the draft hook is created later.
+  const draftAttachmentCountRef = useRef(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Runs every check; `checks` lets a draft separate missing values (allowed)
+  // from format errors (not allowed) and count "x of y".
+  const collectValidation = () => {
     const newErrors: Record<string, string> = {};
-    if (ENABLE_GIS === "true" && !gisData?.isInsideBoundary) {
-      newErrors.geolocation = t("incidents.gisError");
+    const checks: RequiredCheck[] = [];
+    const need = (
+      key: string,
+      label: string,
+      filled: boolean,
+      message: string,
+      counted = true,
+    ) => {
+      checks.push({ key, label, filled, counted });
+      if (!filled) newErrors[key] = message;
+    };
+    const fieldRequired = (label?: string) =>
+      t("incidents.fieldRequired", { field: label });
+
+    if (ENABLE_GIS && !gisData?.isInsideBoundary) {
+      // Outside the boundary is a format error; no point yet is a missing value.
+      if (formData.latitude !== undefined && formData.longitude !== undefined)
+        newErrors.geolocation = t("incidents.gisError");
+      else
+        need(
+          "geolocation",
+          t("incidents.geolocation", "Geolocation"),
+          false,
+          t("incidents.gisError"),
+          false,
+        );
     }
-    if (!generatedTitle.trim()) newErrors.title = t("incidents.titleRequired");
-    if (!formData.workflow_id)
-      newErrors.workflow_id = t("incidents.workflowRequired");
-    if (
-      workflowRequiredFields.includes("description") &&
-      !formData.description?.trim()
-    )
-      newErrors.description = t("incidents.descriptionRequired");
+    need(
+      "title",
+      t("incidents.incidentTitle"),
+      !!generatedTitle.trim(),
+      t("incidents.titleRequired"),
+      false,
+    );
+    need(
+      "workflow_id",
+      t("incidents.workflow", "Workflow"),
+      !!formData.workflow_id,
+      t("incidents.workflowRequired"),
+    );
+    if (workflowRequiredFields.includes("description"))
+      need(
+        "description",
+        t("incidents.description"),
+        !!formData.description?.trim(),
+        t("incidents.descriptionRequired"),
+      );
     if (
       isEPM940 &&
       (formData.description?.length || 0) > MAX_DESCRIPTION_LENGTH
@@ -1381,80 +1462,96 @@ export function IncidentCreatePage() {
       newErrors.description = t("incidents.descriptionTooLong", {
         max: MAX_DESCRIPTION_LENGTH,
       });
-    if (workflowRequiredFields.includes("comment") && !comment.trim())
-      newErrors.comment = t("incidents.fieldRequired", {
-        field: t("incidents.comment", "Comment"),
-      });
+    if (workflowRequiredFields.includes("comment"))
+      need(
+        "comment",
+        t("incidents.comment", "Comment"),
+        !!comment.trim(),
+        fieldRequired(t("incidents.comment", "Comment")),
+      );
     if (callerIdentityOverflow) {
       newErrors.caller_identity_text = t("incidents.callerIdentityTooLong", {
         max: 200,
         defaultValue:
           "Caller Identity exceeds 200 characters. Please shorten it before saving.",
       });
-    } else if (
-      workflowRequiredFields.includes("caller_identity_text") &&
-      !formData.caller_identity_text?.trim()
-    ) {
-      newErrors.caller_identity_text = t("incidents.fieldRequired", {
-        field: t("incidents.callerIdentity", "Caller Identity"),
-      });
+    } else if (workflowRequiredFields.includes("caller_identity_text")) {
+      need(
+        "caller_identity_text",
+        t("incidents.callerIdentity", "Caller Identity"),
+        !!formData.caller_identity_text?.trim(),
+        fieldRequired(t("incidents.callerIdentity", "Caller Identity")),
+      );
     }
-    if (
-      workflowRequiredFields.includes("cooperation_status") &&
-      !formData.cooperation_status
-    )
-      newErrors.cooperation_status = t("incidents.fieldRequired", {
-        field: t("incidents.cooperationStatus", "Cooperation Status"),
-      });
+    if (workflowRequiredFields.includes("cooperation_status"))
+      need(
+        "cooperation_status",
+        t("incidents.cooperationStatus", "Cooperation Status"),
+        !!formData.cooperation_status,
+        fieldRequired(t("incidents.cooperationStatus", "Cooperation Status")),
+      );
 
     if (isEPM940) {
-      const reporterName = [
-        callerNameParts.first.trim(),
-        callerNameParts.middle.trim(),
-        callerNameParts.last.trim(),
-      ]
-        .filter(Boolean)
-        .join(" ");
-
-      if (!callerNameParts.first.trim()) {
-        newErrors.reporter_first_name = t("incidents.firstNameRequired", {
+      const first = callerNameParts.first.trim();
+      const middle = callerNameParts.middle.trim();
+      const last = callerNameParts.last.trim();
+      need(
+        "reporter_first_name",
+        t("incidents.firstName", "First name"),
+        !!first,
+        t("incidents.firstNameRequired", {
           defaultValue: "First name is required",
-        });
-      }
-      if (!callerNameParts.middle.trim()) {
-        newErrors.reporter_middle_name = t("incidents.middleNameRequired", {
+        }),
+      );
+      need(
+        "reporter_middle_name",
+        t("incidents.middleName", "Middle name"),
+        !!middle,
+        t("incidents.middleNameRequired", {
           defaultValue: "Middle name is required",
-        });
-      }
-      if (!callerNameParts.last.trim()) {
-        newErrors.reporter_last_name = t("incidents.lastNameRequired", {
+        }),
+      );
+      need(
+        "reporter_last_name",
+        t("incidents.lastName", "Last name"),
+        !!last,
+        t("incidents.lastNameRequired", {
           defaultValue: "Last name is required",
-        });
-      }
-      if (!reporterName.trim()) {
-        newErrors.reporter_name = t("incidents.reporterNameRequired", {
+        }),
+      );
+      need(
+        "reporter_name",
+        t("incidents.callerName", "Caller name"),
+        !!(first || middle || last),
+        t("incidents.reporterNameRequired", {
           defaultValue: "Caller name is required",
-        });
-      }
+        }),
+        false,
+      );
     }
 
     const phoneError = getCountryPhoneError(formData.reporter_phone);
     if (phoneError) newErrors.reporter_phone = phoneError;
 
     // Always require classification, location, source on web client
-    if (!formData.classification_id || !formData.classification_id.trim()) {
-      newErrors.classification_id = t("incidents.classificationRequired");
-    }
-    if (!formData.location_id || !formData.location_id.trim()) {
-      newErrors.location_id = t("incidents.fieldRequired", {
-        field: t("incidents.location"),
-      });
-    }
-    if (!formData.source || !formData.source.trim()) {
-      newErrors.source = t("incidents.fieldRequired", {
-        field: t("incidents.source"),
-      });
-    }
+    need(
+      "classification_id",
+      t("incidents.classification"),
+      !!formData.classification_id?.trim(),
+      t("incidents.classificationRequired"),
+    );
+    need(
+      "location_id",
+      t("incidents.location"),
+      !!formData.location_id?.trim(),
+      fieldRequired(t("incidents.location")),
+    );
+    need(
+      "source",
+      t("incidents.source"),
+      !!formData.source?.trim(),
+      fieldRequired(t("incidents.source")),
+    );
 
     // Always require priority (lookup:PRIORITY)
     const priorityCategory = incidentLookupCategories.find(
@@ -1465,12 +1562,12 @@ export function IncidentCreatePage() {
         ? priorityCategory?.name_ar || priorityCategory?.name
         : priorityCategory?.name;
     if (priorityCategory) {
-      const priorityValue = lookupValues[priorityCategory.id];
-      if (!priorityValue) {
-        newErrors["lookup:PRIORITY"] = t("incidents.fieldRequired", {
-          field: priorityCategoryName,
-        });
-      }
+      need(
+        "lookup:PRIORITY",
+        priorityCategoryName || "Priority",
+        !!lookupValues[priorityCategory.id],
+        fieldRequired(priorityCategoryName),
+      );
     }
 
     for (const field of workflowRequiredFields) {
@@ -1498,43 +1595,44 @@ export function IncidentCreatePage() {
         if (category) {
           const value = lookupValues[category.id];
           // For multiselect, check if array is empty
-          if (category.field_type === "multiselect") {
-            if (!value || (Array.isArray(value) && value.length === 0)) {
-              newErrors[field] = t("incidents.fieldRequired", {
-                field: categoryName,
-              });
-            }
-          } else if (!value) {
-            newErrors[field] = t("incidents.fieldRequired", {
-              field: categoryName,
-            });
-          }
+          const filled =
+            category.field_type === "multiselect"
+              ? Array.isArray(value)
+                ? value.length > 0
+                : !!value
+              : !!value;
+          need(
+            field,
+            categoryName || categoryCode,
+            filled,
+            fieldRequired(categoryName),
+          );
         }
       } else if (field === "attachments") {
-        // Check attachments separately since they're not in formData
-        if (attachments.length === 0) {
-          newErrors.attachments = t("incidents.fieldRequired", {
-            field: t("incidents.attachments", "Attachments"),
-          });
-        }
+        // Local files plus files already stored on the draft.
+        need(
+          "attachments",
+          t("incidents.attachments", "Attachments"),
+          attachments.length + draftAttachmentCountRef.current > 0,
+          fieldRequired(t("incidents.attachments", "Attachments")),
+        );
       } else if (field === "geolocation") {
         // Check geolocation - both latitude and longitude must be set
-        if (
-          formData.latitude === undefined ||
-          formData.longitude === undefined
-        ) {
-          newErrors.geolocation = t("incidents.fieldRequired", {
-            field: t("incidents.geolocation", "Geolocation"),
-          });
-        }
+        need(
+          "geolocation",
+          t("incidents.geolocation", "Geolocation"),
+          formData.latitude !== undefined && formData.longitude !== undefined,
+          fieldRequired(t("incidents.geolocation", "Geolocation")),
+        );
       } else if (validFormFields.includes(field)) {
         // Standard field validation - only check fields that exist in formData
         const value = formData[field as keyof typeof formData];
-        if (!value || (typeof value === "string" && !value.trim())) {
-          newErrors[field] = t("incidents.fieldRequired", {
-            field: t(`incidents.${field}`, field),
-          });
-        }
+        need(
+          field,
+          t(`incidents.${field}`, field),
+          !(!value || (typeof value === "string" && !value.trim())),
+          fieldRequired(t(`incidents.${field}`, field)),
+        );
       }
     }
 
@@ -1556,25 +1654,17 @@ export function IncidentCreatePage() {
       newErrors.geolocation = coordinateInputError;
     }
 
+    return { errors: newErrors, checks };
+  };
+
+  const validate = (): boolean => {
+    const { errors: newErrors } = collectValidation();
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Form submitted, validating...");
-    if (!validate()) {
-      console.log("Validation failed");
-      toast.error(
-        t(
-          "incidents.fixErrorsBeforeSubmit",
-          "Please fix the errors before submitting",
-        ),
-      );
-      return;
-    }
-    console.log("Validation passed, creating incident...");
-
+  // The request the form sends to POST /incidents; also what a draft stores.
+  const buildSubmitData = (): IncidentCreateRequest => {
     // Default location is now resolved eagerly in handleLocationChange;
     // use formData.location_id directly.
     const finalLocationId = formData.location_id;
@@ -1585,6 +1675,19 @@ export function IncidentCreatePage() {
       location_id: finalLocationId,
       comment: comment.trim() || undefined,
     };
+
+    // EPM940 collects the caller name as First/Middle/Last; persist the
+    // combined value as reporter_name so the edit page can split it back.
+    if (isEPM940) {
+      const combinedName = [
+        callerNameParts.first.trim(),
+        callerNameParts.middle.trim(),
+        callerNameParts.last.trim(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+      if (combinedName) submitData.reporter_name = combinedName;
+    }
 
     // Prefilled caller IDs may still be local ("0501234567"); send the
     // country-coded form the agent saw in the phone fields
@@ -1646,8 +1749,132 @@ export function IncidentCreatePage() {
       submitData.due_date = undefined;
     }
 
+    return submitData;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("Form submitted, validating...");
+    if (!validate()) {
+      console.log("Validation failed");
+      const { errors: allErrors, checks } = collectValidation();
+      const { missing } = draftValidation(allErrors, checks).completion;
+      toast.error(
+        draftCtl.isDraft && missing.length
+          ? missingFieldsMessage(t, missing)
+          : t(
+              "incidents.fixErrorsBeforeSubmit",
+              "Please fix the errors before submitting",
+            ),
+      );
+      return;
+    }
+    console.log("Validation passed, creating incident...");
+    const submitData = buildSubmitData();
+    // Publishing a draft: same create, plus the draft id.
+    if (draftCtl.draft) submitData.draft_id = draftCtl.draft.id;
     createMutation.mutate({ data: submitData, files: attachments });
   };
+
+  // Drafts
+  const draftCtl = useIncidentDraft({
+    draftId,
+    snapshot: () => {
+      const { errors: allErrors, checks } = collectValidation();
+      return { data: buildSubmitData(), ...draftValidation(allErrors, checks) };
+    },
+    pendingFiles: attachments,
+    onFilesUploaded: (uploaded) =>
+      setAttachments((prev) => prev.filter((f) => !uploaded.includes(f))),
+    // Clone (/incidents/:id/clone) has no drafts; keep the hook idle there.
+    ready:
+      !id &&
+      !!workflowsData &&
+      !!lookupCategoriesData &&
+      (!draftId || draftHydrated),
+    // Department is picked automatically when only one is available.
+    autoFilled: ["title", "workflow_id", "department_id"],
+    onSaveError: (error) => applyBackendErrors(error),
+    onFormatErrors: (formatErrors) =>
+      setErrors((prev) => ({ ...prev, ...formatErrors })),
+    formRef,
+    paused: createMutation.isPending,
+  });
+
+  draftAttachmentCountRef.current = draftCtl.draftAttachments.length;
+  const [showDeleteDraft, setShowDeleteDraft] = useState(false);
+  const [deletingDraft, setDeletingDraft] = useState(false);
+
+  // Continue: fill the form from the draft once the lookups are known.
+  useEffect(() => {
+    const d = draftCtl.draft;
+    if (!draftId || draftHydrated || !d || !lookupCategoriesData) return;
+    const data = d.data;
+    setFormData((prev) => ({
+      ...prev,
+      title: data.title || "",
+      description: data.description || "",
+      workflow_id: data.workflow_id || "",
+      classification_id: data.classification_id || "",
+      source: data.source || "web",
+      assignee_id: data.assignee_id || "",
+      department_id: data.department_id || "",
+      location_id: data.location_id || "",
+      latitude: data.latitude ?? undefined,
+      longitude: data.longitude ?? undefined,
+      address: data.address || "",
+      city: data.city || "",
+      state: data.state || "",
+      country: data.country || "",
+      postal_code: data.postal_code || "",
+      due_date: draftDueDateToInput(data.due_date),
+      reporter_name: data.reporter_name || "",
+      reporter_email: data.reporter_email || "",
+      reporter_phone: data.reporter_phone || "",
+      caller_identity_text: data.caller_identity_text || "",
+      cooperation_status: data.cooperation_status || "",
+      alternate_mobile: data.alternate_mobile || "",
+      call_uuid: data.call_uuid || "",
+    }));
+    setComment(data.comment || "");
+    setLookupValues(
+      lookupValuesFromDraft(
+        lookupCategoriesData.data || [],
+        data.lookup_value_ids,
+        data.custom_lookup_fields,
+      ),
+    );
+    if (isEPM940) setCallerNameParts(splitCallerName(data.reporter_name || ""));
+    setCallerIdentityOverflow((data.caller_identity_text?.length || 0) > 200);
+    setDraftHydrated(true);
+  }, [draftId, draftHydrated, draftCtl.draft, lookupCategoriesData, isEPM940]);
+
+  const handleSaveDraft = async () => {
+    const saved = await draftCtl.saveDraft();
+    if (!saved) return;
+    // On failed uploads the hook already showed a warning; skip the success toast.
+    const ok = !saved.failedUploads.length;
+    if (draftId) {
+      if (ok) toast.success(t("drafts.saved", "Draft saved"));
+    } else {
+      // First save from Create Incident: go to My Drafts.
+      if (ok)
+        toast.success(t("drafts.savedSuccess", "Draft saved successfully"));
+      navigate(MY_DRAFTS_PATH);
+    }
+  };
+
+  const handleDeleteDraft = async () => {
+    setDeletingDraft(true);
+    const ok = await draftCtl.deleteDraft();
+    setDeletingDraft(false);
+    if (ok) {
+      setShowDeleteDraft(false);
+      navigate(MY_DRAFTS_PATH);
+    }
+  };
+
+  const leavePath = draftId ? MY_DRAFTS_PATH : "/incidents";
 
   const workflowOptions = [
     { value: "", label: t("incidents.selectWorkflow") },
@@ -1752,25 +1979,49 @@ export function IncidentCreatePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate("/incidents")}
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">
-            {t("incidents.createIncident")}
-          </h1>
-          <p className="text-gray-600">
-            {t("incidents.createIncidentSubtitle")}
-          </p>
+      {/* A draft shows its banner instead of the page title. */}
+      {!draftId && (
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => draftCtl.leaveTo(leavePath)}
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">
+              {t("incidents.createIncident")}
+            </h1>
+            <p className="text-gray-600">
+              {t("incidents.createIncidentSubtitle")}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <form onSubmit={handleSubmit} noValidate>
+      {draftCtl.notFound && (
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-700">
+          <AlertTriangle className="w-4 h-4" />
+          <span className="text-sm">
+            {t(
+              "drafts.notFound",
+              "This draft no longer exists. It may have been published, deleted or expired.",
+            )}
+          </span>
+        </div>
+      )}
+      {draftCtl.draft && (
+        <DraftBanner
+          isSaving={draftCtl.isSaving}
+          lastSavedAt={draftCtl.lastSavedAt}
+          lastSaveWasAuto={draftCtl.lastSaveWasAuto}
+          autoSaveFailed={draftCtl.autoSaveFailed}
+          daysToExpiry={draftCtl.draft.days_to_expiry}
+        />
+      )}
+
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <Card className="p-6">
@@ -2398,7 +2649,12 @@ export function IncidentCreatePage() {
                   <AttachmentDropzone
                     policy={attachmentPolicy}
                     onFiles={(files) => void addAttachmentFiles(files)}
-                    disabled={attachmentLimitReached || validatingAttachments}
+                    disabled={
+                      attachmentLimitReached ||
+                      attachments.length + draftCtl.draftAttachments.length >=
+                        MAX_ATTACHMENTS ||
+                      validatingAttachments
+                    }
                     busyText={
                       validatingAttachments
                         ? t("incidents.validatingImages", "Checking photos...")
@@ -2411,6 +2667,18 @@ export function IncidentCreatePage() {
                       {errors.attachments}
                     </p>
                   )}
+                  {draftCtl.draftAttachments.map((att) => (
+                    <AttachmentFileRow
+                      key={att.id}
+                      name={att.file_name}
+                      size={att.file_size}
+                      status="uploaded"
+                      onNameClick={() => void openDraftAttachment(att)}
+                      onRemove={() =>
+                        void draftCtl.removeDraftAttachment(att.id)
+                      }
+                    />
+                  ))}
                   {attachments.map((file, index) => (
                     <AttachmentFileRow
                       key={`${file.name}-${index}`}
@@ -2612,28 +2880,38 @@ export function IncidentCreatePage() {
                 </div>
               )}
               <div className="space-y-3">
-                <Button
-                  type="submit"
-                  className="w-full"
-                  leftIcon={<Save className="w-4 h-4" />}
-                  isLoading={createMutation.isPending}
-                  disabled={
+                <DraftFormActions
+                  isDraft={draftCtl.isDraft && !!draftId}
+                  createLabel={t("incidents.createIncident")}
+                  isSubmitting={createMutation.isPending}
+                  isSavingDraft={draftCtl.isSaving}
+                  submitDisabled={
                     validatingAttachments ||
-                    attachments.some(isAttachmentOversized)
+                    attachments.some(isAttachmentOversized) ||
+                    (!!draftId && !draftHydrated)
                   }
-                >
-                  {t("incidents.createIncident")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => navigate("/incidents")}
-                >
-                  {t("common.cancel")}
-                </Button>
+                  onSaveDraft={id ? undefined : () => void handleSaveDraft()}
+                  onCancel={() => draftCtl.leaveTo(leavePath)}
+                  onBackToDrafts={() => draftCtl.leaveTo(MY_DRAFTS_PATH)}
+                  onDelete={() => setShowDeleteDraft(true)}
+                  summary={
+                    draftCtl.draft
+                      ? {
+                          draftNumber: draftCtl.draft.draft_number,
+                          createdBy:
+                            [user?.first_name, user?.last_name]
+                              .filter(Boolean)
+                              .join(" ") ||
+                            user?.username ||
+                            "",
+                          completion: draftCtl.completion,
+                        }
+                      : undefined
+                  }
+                />
               </div>
             </Card>
+            {draftCtl.isDraft && !!draftId && <DraftWorkflowActions />}
           </div>
         </div>
       </form>
@@ -2688,6 +2966,20 @@ export function IncidentCreatePage() {
           onClose={() => setPreviewIndex(null)}
         />
       )}
+      <DraftLeaveDialog
+        isOpen={draftCtl.leaveDialog.isOpen}
+        isSaving={draftCtl.isSaving}
+        onSave={() => void draftCtl.leaveDialog.saveAndLeave()}
+        onDiscard={draftCtl.leaveDialog.discard}
+        onStay={draftCtl.leaveDialog.stay}
+      />
+      <DeleteDraftDialog
+        isOpen={showDeleteDraft}
+        isDeleting={deletingDraft}
+        draftNumber={draftCtl.draft?.draft_number}
+        onConfirm={() => void handleDeleteDraft()}
+        onClose={() => setShowDeleteDraft(false)}
+      />
     </div>
   );
 }

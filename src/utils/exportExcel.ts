@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "./loadExcelJS";
 import { saveAs } from "file-saver";
 import { toast } from "sonner";
 
@@ -37,7 +37,7 @@ export async function exportToExcel(
       return val ?? "";
     }),
   );
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const worksheet = workbook.addWorksheet(label);
   worksheet.addRow(headers);
   rows.forEach((row) => {

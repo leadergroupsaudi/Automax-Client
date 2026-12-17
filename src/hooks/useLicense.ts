@@ -1,14 +1,14 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { licenseApi } from '../api/license';
-import type { LicenseActivateRequest } from '../api/license';
-import { useLicenseStore } from '../stores/licenseStore';
-import { useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { licenseApi } from "../api/license";
+import type { LicenseActivateRequest } from "../api/license";
+import { useLicenseStore } from "../stores/licenseStore";
+import { useEffect } from "react";
 
 export const licenseKeys = {
-  all: ['license'] as const,
-  info: () => [...licenseKeys.all, 'info'] as const,
-  status: () => [...licenseKeys.all, 'status'] as const,
-  catalog: () => [...licenseKeys.all, 'catalog'] as const,
+  all: ["license"] as const,
+  info: () => [...licenseKeys.all, "info"] as const,
+  status: () => [...licenseKeys.all, "status"] as const,
+  catalog: () => [...licenseKeys.all, "catalog"] as const,
 };
 
 /**
@@ -99,13 +99,14 @@ export const useLicense = () => {
   return {
     info,
     isLoaded,
-    isFeatureLicensed: (feature: string) => info?.features?.includes(feature) ?? false,
+    isFeatureLicensed: (feature: string) =>
+      info?.features?.includes(feature) ?? false,
     isGracePeriod: info?.is_grace_period ?? false,
     daysRemaining: info?.days_remaining ?? null,
     maxUsers: info?.max_users ?? 0,
     activeUsers: info?.active_user_count ?? 0,
-    licenseType: info?.license_type ?? 'none',
-    isLicenseActive: info?.validation_status === 'valid',
+    licenseType: info?.license_type ?? "none",
+    isLicenseActive: info?.validation_status === "valid",
     hasLicense: isLoaded && info != null,
   };
 };

@@ -21,9 +21,11 @@ import type {
   KpiSegmentation,
   KpiSegmentationRequest,
 } from "../../../types/kpi";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 export const KpiSegmentationPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [dimensionFilter, setDimensionFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
@@ -81,7 +83,7 @@ export const KpiSegmentationPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm(t("kpi.segmentation.deleteConfirm"))) {
+    if (await confirm(t("kpi.segmentation.deleteConfirm"))) {
       await deleteSeg.mutateAsync(id);
     }
   };

@@ -78,6 +78,7 @@ import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
 import { useDocumentSearch } from "../../hooks/useDocuments";
 import type { DmsFile } from "../../types/document";
 import { ModuleLink } from "../../components/common/ModuleLink";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 type TabType =
   | "overview"
@@ -99,6 +100,7 @@ const TRANSITION_BUTTON_STYLES: Record<string, string> = {
 
 export const GoalDetailPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { hasPermission, isSuperAdmin } = usePermissions();
@@ -303,7 +305,7 @@ export const GoalDetailPage: React.FC = () => {
   };
 
   const handleDeleteMetric = async (metricId: string) => {
-    if (!window.confirm(t("goals.detail.deleteMetricConfirm"))) return;
+    if (!(await confirm(t("goals.detail.deleteMetricConfirm")))) return;
     try {
       await deleteMetric.mutateAsync(metricId);
     } catch {
@@ -313,14 +315,14 @@ export const GoalDetailPage: React.FC = () => {
 
   const handleDeleteEvidence = useCallback(
     async (evidenceId: string) => {
-      if (!window.confirm(t("goals.detail.deleteEvidenceConfirm"))) return;
+      if (!(await confirm(t("goals.detail.deleteEvidenceConfirm")))) return;
       try {
         await deleteEvidence.mutateAsync(evidenceId);
       } catch {
         // Toast handled by hook
       }
     },
-    [deleteEvidence, t],
+    [confirm, deleteEvidence, t],
   );
 
   // ── Loading / Error ────────────────────────────────
@@ -1215,9 +1217,9 @@ export const GoalDetailPage: React.FC = () => {
                   checkIn={checkIn}
                   onDelete={
                     canEdit
-                      ? (checkInId) => {
+                      ? async (checkInId) => {
                           if (
-                            window.confirm(
+                            await confirm(
                               t("goals.detail.deleteCheckInConfirm"),
                             )
                           ) {
@@ -1364,9 +1366,9 @@ export const GoalDetailPage: React.FC = () => {
                           </div>
                           {isOwn && (
                             <button
-                              onClick={() => {
+                              onClick={async () => {
                                 if (
-                                  window.confirm(
+                                  await confirm(
                                     t("goals.detail.deleteCommentConfirm"),
                                   )
                                 ) {

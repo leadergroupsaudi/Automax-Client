@@ -37,6 +37,8 @@ import type {
   KpiCollaboratorAssignment,
   KpiCollaboratorAssignmentRequest,
 } from "../../types/kpi";
+import { useTranslation } from "react-i18next";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const formatDate = (d: string) => {
   if (!d) return "";
@@ -74,6 +76,8 @@ export const CollaboratorsTab: React.FC<Props> = ({
   canAssign,
   departmentFilterIds,
 }) => {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
   const { data: assignments = [], isLoading } = useKpiCollaboratorAssignments(
     type,
     id,
@@ -548,8 +552,8 @@ export const CollaboratorsTab: React.FC<Props> = ({
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => {
-                            if (window.confirm("Remove this assignment?"))
+                          onClick={async () => {
+                            if (await confirm(t("kpi.removeAssignmentConfirm")))
                               deleteAssignment.mutate(a.id);
                           }}
                           className="p-1 rounded text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"

@@ -79,29 +79,29 @@ export function ActivityTab({
                 ) : isRejection ? (
                   <X className="h-3 w-3" />
                 ) : (
-                  <ChevronRight className="h-3 w-3 rtl:rotate-180" />
+                  <ChevronRight className="h-3 w-3 rtl:-rotate-180" />
                 )}
               </div>
-              <div className="bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border))] rounded-xl p-4 transition-all hover:border-[hsl(var(--border))]">
+              <div className="min-w-0 bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border))] rounded-xl p-4 transition-all hover:border-[hsl(var(--border))]">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
-                  <div>
-                    <span className="text-sm font-bold text-[hsl(var(--foreground))]">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <bdi className="text-sm font-bold text-[hsl(var(--foreground))]">
                       {transitionName}
-                    </span>{" "}
+                    </bdi>{" "}
                     <span className="text-xs text-[hsl(var(--muted-foreground))]">
                       {t("incidents.by")}{" "}
-                      <strong className="text-[hsl(var(--foreground))] font-semibold">
+                      <bdi className="text-[hsl(var(--foreground))] font-semibold">
                         {actorName(h)}
-                      </strong>
+                      </bdi>
                       {dept ? (
                         <span className="text-[hsl(var(--muted-foreground))] font-normal">
                           {" "}
-                          ({dept})
+                          (<bdi>{dept}</bdi>)
                         </span>
                       ) : null}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))] font-mono">
+                  <div className="shrink-0 flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))] font-mono">
                     <Clock className="h-2.5 w-2.5 text-[hsl(var(--muted-foreground))]" />
                     <span>{formatActivityDateTime(h.transitioned_at)}</span>
                   </div>
@@ -114,7 +114,7 @@ export function ActivityTab({
                     >
                       {getLocalizedName(h.from_state)}
                     </span>
-                    <ChevronRight className="h-3 w-3 text-[hsl(var(--muted-foreground))] rtl:rotate-180" />
+                    <ChevronRight className="h-3 w-3 text-[hsl(var(--muted-foreground))] rtl:-rotate-180" />
                     <span
                       className="px-2.5 py-1 rounded-md text-xs font-medium border border-transparent"
                       style={stateChipStyle(h.to_state.color)}
@@ -149,7 +149,7 @@ export function ActivityTab({
                             </div>
                           ) : null}
                         </div>
-                        <p className="text-xs italic text-[hsl(var(--muted-foreground))]">
+                        <p className="text-xs italic text-[hsl(var(--muted-foreground))] [overflow-wrap:anywhere]">
                           &quot;
                           <RenderWithIncidentMentions
                             text={h.feedbacks.comment}
@@ -159,7 +159,7 @@ export function ActivityTab({
                       </>
                     ) : null}
                     {h.comment ? (
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] leading-relaxed font-mono">
+                      <p className="text-xs text-[hsl(var(--muted-foreground))] leading-relaxed font-mono [overflow-wrap:anywhere]">
                         <RenderWithIncidentMentions text={h.comment} />
                       </p>
                     ) : null}

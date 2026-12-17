@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -29,6 +29,10 @@ import {
   ModalHeader,
   ModalTitle,
 } from "../../../components/ui";
+import {
+  DataTable,
+  type DataTableColumn,
+} from "../../../components/ui/DataTable";
 import { incidentApi, roleApi, userApi } from "../../../api/admin";
 import type { Incident, UpdateProfileRequest, User } from "../../../types";
 import { cn } from "@/lib/utils";
@@ -39,6 +43,39 @@ import { isSamePhoneNumber } from "@/utils/validations";
 interface ContactsListProps {
   variant?: "default" | "call-centre";
 }
+
+interface ContactsSavedFilters {
+  search?: string;
+  roleIds?: string[];
+  withIncident?: boolean;
+}
+
+const getUserStatus = (userId: string) => {
+  const lastChar = userId.charCodeAt(userId.length - 1);
+  if (lastChar % 3 === 0) return "online";
+  if (lastChar % 3 === 1) return "offline";
+  return "in-call";
+};
+
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case "online":
+      return "bg-green-500 border-white";
+    case "in-call":
+      return "bg-red-500 border-white";
+    case "offline":
+    default:
+      return "bg-slate-300 border-white";
+  }
+};
+
+const generateUserName = (user: User) => {
+  return (
+    [user.first_name, user.middle_name, user.last_name]
+      .filter(Boolean)
+      .join(" ") || `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
+  );
+};
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const apiError = error as {
@@ -63,7 +100,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const limit = 10;
+  const [limit, setLimit] = useState(10);
   const [openContactDetails, setOpenContactDetails] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [contactIncidentPage, setContactIncidentPage] = useState(1);
@@ -193,7 +230,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     },
   });
 
-  const openEditContact = (user: User, e: React.MouseEvent) => {
+  const openEditContact = useCallback((user: User, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingContact(user);
     setEditForm({
@@ -205,7 +242,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     });
     setEditError(null);
     setAlternateMobileError(null);
-  };
+  }, []);
 
   const handleEditSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,10 +279,6 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     )[0];
   }, [contactIncidentsData]);
 
-  const filteredUsers = data?.data;
-
-  const totalPages = data?.total_pages ?? 1;
-
   const toggleRoleId = async (id: string) => {
     const wasSelected = filterRoleIds.includes(id);
     const newIds = wasSelected
@@ -264,24 +297,246 @@ export const ContactsList: React.FC<ContactsListProps> = ({
     setPage(1);
   };
 
-  const getUserStatus = (userId: string) => {
-    const lastChar = userId.charCodeAt(userId.length - 1);
-    if (lastChar % 3 === 0) return "online";
-    if (lastChar % 3 === 1) return "offline";
-    return "in-call";
-  };
+  // Filters captured by saved views (page / page size are handled by the table).
+  const savedFilters = useMemo<ContactsSavedFilters>(() => {
+    const f: ContactsSavedFilters = {};
+    if (search) f.search = search;
+    if (filterRoleIds.length) f.roleIds = filterRoleIds;
+    if (withIncident) f.withIncident = true;
+    return f;
+  }, [search, filterRoleIds, withIncident]);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "online":
-        return "bg-green-500 border-white";
-      case "in-call":
-        return "bg-red-500 border-white";
-      case "offline":
-      default:
-        return "bg-slate-300 border-white";
+  const columns = useMemo<DataTableColumn<User>[]>(() => {
+    const isCallCentre = variant === "call-centre";
+    const cols: DataTableColumn<User>[] = [
+      {
+        id: "user",
+        header: t("users.user"),
+        hideable: false,
+        accessor: (user) => generateUserName(user),
+        exportValue: (user) => generateUserName(user),
+        cell: (user) => (
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              {user.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={user.username}
+                  className="w-10 h-10 rounded-xl object-cover ring-2 ring-white shadow-sm"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-2 ring-white shadow-sm">
+                  <span className="text-white text-sm font-bold">
+                    {user.first_name?.[0] || user.username[0]}
+                  </span>
+                </div>
+              )}
+              {isCallCentre && (
+                <div
+                  className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 ${getStatusColor(getUserStatus(user.id))}`}
+                />
+              )}
+            </div>
+            <div
+              onClick={() => {
+                setOpenContactDetails(true);
+                setSelectedUser(user);
+                setContactIncidentPage(1);
+              }}
+            >
+              <p className="text-sm font-semibold cursor-pointer hover:underline hover:text-primary">
+                {generateUserName(user)}
+              </p>
+              <p className="text-sm text-slate-500 cursor-pointer hover:underline hover:text-primary">
+                @{user.username}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "phone",
+        header: t("users.phone"),
+        accessor: (user) => user.phone,
+        cell: (user) =>
+          user.phone ? (
+            <CallablePhone
+              number={user.phone}
+              className="text-sm font-medium"
+            />
+          ) : (
+            <span className="text-sm text-slate-400 italic">
+              {t("users.noPhone")}
+            </span>
+          ),
+      },
+    ];
+
+    if (isCallCentre) {
+      cols.push({
+        id: "extension",
+        header: t("users.extension"),
+        accessor: (user) => (user as any).extension,
+        cell: (user) =>
+          (user as any).extension ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-primary/10 text-primary rounded-lg border border-violet-200">
+              <Phone className="w-3 h-3" />
+              Ext.{" "}
+              <CallablePhone
+                number={(user as any).extension}
+                showIcon={false}
+              />
+            </span>
+          ) : (
+            <span className="text-sm text-slate-400">—</span>
+          ),
+      });
     }
-  };
+
+    cols.push(
+      {
+        id: "email",
+        header: t("users.email"),
+        accessor: (user) => user.email,
+        cell: (user) => (
+          <div className="flex items-center gap-2">
+            <Mail className="w-4 h-4 text-slate-400" />
+            <span className="text-sm text-muted-foreground truncate max-w-[200px]">
+              {user.email}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "department",
+        header: t("users.department"),
+        accessor: (user) =>
+          user.departments && user.departments.length > 0
+            ? user.departments.map((d) => d.name).join(", ")
+            : user.department?.name,
+        cell: (user) => (
+          <div className="flex flex-wrap gap-1.5">
+            {user.departments && user.departments.length > 0 ? (
+              <>
+                {user.departments.slice(0, 2).map((dept) => (
+                  <span
+                    key={dept.id}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-primary/5 text-primary rounded-lg border border-primary/50"
+                  >
+                    <Building2 className="w-3 h-3" />
+                    {dept.name}
+                  </span>
+                ))}
+                {user.departments.length > 2 && (
+                  <span className="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded-lg">
+                    +{user.departments.length - 2}
+                  </span>
+                )}
+              </>
+            ) : user.department ? (
+              <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-lg border border-blue-100">
+                <Building2 className="w-3 h-3" />
+                {user.department.name}
+              </span>
+            ) : (
+              <span className="text-sm text-slate-400">—</span>
+            )}
+          </div>
+        ),
+      },
+    );
+
+    if (!isCallCentre) {
+      cols.push({
+        id: "location",
+        header: t("users.location"),
+        accessor: (user) =>
+          user.locations && user.locations.length > 0
+            ? user.locations.map((l) => l.name).join(", ")
+            : user.location?.name,
+        cell: (user) => (
+          <div className="flex flex-wrap gap-1.5">
+            {user.locations && user.locations.length > 0 ? (
+              <>
+                {user.locations.slice(0, 2).map((loc) => (
+                  <span
+                    key={loc.id}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100"
+                  >
+                    <MapPin className="w-3 h-3" />
+                    {loc.name}
+                  </span>
+                ))}
+                {user.locations.length > 2 && (
+                  <span className="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded-lg">
+                    +{user.locations.length - 2}
+                  </span>
+                )}
+              </>
+            ) : user.location ? (
+              <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100">
+                <MapPin className="w-3 h-3" />
+                {user.location.name}
+              </span>
+            ) : (
+              <span className="text-sm text-slate-400">—</span>
+            )}
+          </div>
+        ),
+      });
+    }
+
+    cols.push({
+      id: "actions",
+      header: t("users.actions"),
+      hideable: false,
+      exportable: false,
+      align: "center",
+      cell: (user) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => openEditContact(user, e)}
+            className="p-2 text-slate-500 hover:text-primary hover:bg-primary/10 rounded-xl transition-colors"
+            title={t("common.edit", "Edit")}
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+          {isCallCentre && (
+            <button
+              onClick={() => {
+                const extension = (user as any).extension || user.phone;
+                if (extension) {
+                  window.dispatchEvent(
+                    new CustomEvent("initiate-call", {
+                      detail: { number: extension },
+                    }),
+                  );
+                }
+              }}
+              disabled={!(user as any).extension && !user.phone}
+              className="p-2 text-primary hover:bg-primary/10 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
+              title={
+                (user as any).extension
+                  ? `Call ext. ${(user as any).extension}`
+                  : user.phone
+                    ? `Call ${user.phone}`
+                    : "No extension"
+              }
+            >
+              <Phone className="w-4 h-4" />
+              {(user as any).extension && (
+                <span className="text-xs font-medium">
+                  Ext. {(user as any).extension}
+                </span>
+              )}
+            </button>
+          )}
+        </div>
+      ),
+    });
+
+    return cols;
+  }, [t, variant, openEditContact]);
 
   if (error) {
     return (
@@ -303,14 +558,6 @@ export const ContactsList: React.FC<ContactsListProps> = ({
       </div>
     );
   }
-
-  const generateUserName = (user: User) => {
-    return (
-      [user.first_name, user.middle_name, user.last_name]
-        .filter(Boolean)
-        .join(" ") || `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
-    );
-  };
 
   return (
     <div className="space-y-6">
@@ -444,333 +691,35 @@ export const ContactsList: React.FC<ContactsListProps> = ({
       </div>
 
       {/* Users Table */}
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
-        {isLoading ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-primary/10 rounded-2xl mb-4">
-              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            </div>
-            <p className="text-slate-500">{t("users.loadingUsers")}</p>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-border bg-card">
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        {t("users.user")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        {t("users.phone")}
-                      </span>
-                    </th>
-                    {variant === "call-centre" && (
-                      <th className="px-6 py-4 text-start">
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                          {t("users.extension")}
-                        </span>
-                      </th>
-                    )}
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        {t("users.email")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        {t("users.department")}
-                      </span>
-                    </th>
-                    {variant !== "call-centre" && (
-                      <th className="px-6 py-4 text-start">
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                          {t("users.location")}
-                        </span>
-                      </th>
-                    )}
-                    <th className="px-6 py-4 text-center">
-                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        {t("users.actions")}
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filteredUsers?.map((user: User) => (
-                    <tr
-                      key={user.id}
-                      className="dark:hover:bg-slate-50/10 hover:bg-slate-50 transition-colors group"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-4">
-                          <div className="relative">
-                            {user.avatar ? (
-                              <img
-                                src={user.avatar}
-                                alt={user.username}
-                                className="w-10 h-10 rounded-xl object-cover ring-2 ring-white shadow-sm"
-                              />
-                            ) : (
-                              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-2 ring-white shadow-sm">
-                                <span className="text-white text-sm font-bold">
-                                  {user.first_name?.[0] || user.username[0]}
-                                </span>
-                              </div>
-                            )}
-                            {variant === "call-centre" && (
-                              <div
-                                className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 ${getStatusColor(getUserStatus(user.id))}`}
-                              />
-                            )}
-                          </div>
-                          <div
-                            onClick={() => {
-                              setOpenContactDetails(true);
-                              setSelectedUser(user);
-                              setContactIncidentPage(1);
-                            }}
-                          >
-                            <p
-                              className={`text-sm font-semibold ${"cursor-pointer hover:underline hover:text-primary"}`}
-                            >
-                              {generateUserName(user)}
-                            </p>
-                            <p
-                              className={`text-sm text-slate-500 ${"cursor-pointer hover:underline hover:text-primary"}`}
-                            >
-                              @{user.username}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        {user.phone ? (
-                          <CallablePhone
-                            number={user.phone}
-                            className="text-sm font-medium"
-                          />
-                        ) : (
-                          <span className="text-sm text-slate-400 italic">
-                            {t("users.noPhone")}
-                          </span>
-                        )}
-                      </td>
-                      {variant === "call-centre" && (
-                        <td className="px-6 py-4">
-                          {(user as any).extension ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-primary/10 text-primary rounded-lg border border-violet-200">
-                              <Phone className="w-3 h-3" />
-                              Ext.{" "}
-                              <CallablePhone
-                                number={(user as any).extension}
-                                showIcon={false}
-                              />
-                            </span>
-                          ) : (
-                            <span className="text-sm text-slate-400">—</span>
-                          )}
-                        </td>
-                      )}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-4 h-4 text-slate-400" />
-                          <span className="text-sm text-muted-foreground truncate max-w-[200px]">
-                            {user.email}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {user.departments && user.departments.length > 0 ? (
-                            <>
-                              {user.departments.slice(0, 2).map((dept) => (
-                                <span
-                                  key={dept.id}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-primary/5 text-primary rounded-lg border border-primary/50"
-                                >
-                                  <Building2 className="w-3 h-3" />
-                                  {dept.name}
-                                </span>
-                              ))}
-                              {user.departments.length > 2 && (
-                                <span className="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded-lg">
-                                  +{user.departments.length - 2}
-                                </span>
-                              )}
-                            </>
-                          ) : user.department ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-lg border border-blue-100">
-                              <Building2 className="w-3 h-3" />
-                              {user.department.name}
-                            </span>
-                          ) : (
-                            <span className="text-sm text-slate-400">—</span>
-                          )}
-                        </div>
-                      </td>
-                      {variant !== "call-centre" && (
-                        <td className="px-6 py-4">
-                          <div className="flex flex-wrap gap-1.5">
-                            {user.locations && user.locations.length > 0 ? (
-                              <>
-                                {user.locations.slice(0, 2).map((loc) => (
-                                  <span
-                                    key={loc.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100"
-                                  >
-                                    <MapPin className="w-3 h-3" />
-                                    {loc.name}
-                                  </span>
-                                ))}
-                                {user.locations.length > 2 && (
-                                  <span className="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded-lg">
-                                    +{user.locations.length - 2}
-                                  </span>
-                                )}
-                              </>
-                            ) : user.location ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100">
-                                <MapPin className="w-3 h-3" />
-                                {user.location.name}
-                              </span>
-                            ) : (
-                              <span className="text-sm text-slate-400">—</span>
-                            )}
-                          </div>
-                        </td>
-                      )}
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={(e) => openEditContact(user, e)}
-                            className="p-2 text-slate-500 hover:text-primary hover:bg-primary/10 rounded-xl transition-colors"
-                            title={t("common.edit", "Edit")}
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          {variant === "call-centre" && (
-                            <button
-                              onClick={() => {
-                                const extension =
-                                  (user as any).extension || user.phone;
-                                if (extension) {
-                                  window.dispatchEvent(
-                                    new CustomEvent("initiate-call", {
-                                      detail: { number: extension },
-                                    }),
-                                  );
-                                }
-                              }}
-                              disabled={!(user as any).extension && !user.phone}
-                              className="p-2 text-primary hover:bg-primary/10 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
-                              title={
-                                (user as any).extension
-                                  ? `Call ext. ${(user as any).extension}`
-                                  : user.phone
-                                    ? `Call ${user.phone}`
-                                    : "No extension"
-                              }
-                            >
-                              <Phone className="w-4 h-4" />
-                              {(user as any).extension && (
-                                <span className="text-xs font-medium">
-                                  Ext. {(user as any).extension}
-                                </span>
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {filteredUsers?.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="py-12 text-center text-slate-500"
-                      >
-                        {t("users.noUsersFound")}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            {filteredUsers && filteredUsers.length > 0 && (
-              <div className="px-6 py-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 bg-card">
-                <p className="text-sm text-slate-500">
-                  {t("common.showing")}{" "}
-                  <span className="font-semibold text-black dark:text-white">
-                    {(page - 1) * limit + 1}
-                  </span>{" "}
-                  {t("users.to")}{" "}
-                  <span className="font-semibold text-black dark:text-white">
-                    {Math.min(page * limit, data?.total_items || 0)}
-                  </span>{" "}
-                  {t("common.of")}{" "}
-                  <span className="font-semibold text-black dark:text-white">
-                    {data?.total_items || 0}
-                  </span>{" "}
-                  {t("users.users")}
-                </p>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="p-2 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                      let pageNum: number;
-                      if (totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (page <= 3) {
-                        pageNum = i + 1;
-                      } else if (page >= totalPages - 2) {
-                        pageNum = totalPages - 4 + i;
-                      } else {
-                        pageNum = page - 2 + i;
-                      }
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => setPage(pageNum)}
-                          className={cn(
-                            "w-8 h-8 rounded-lg text-sm font-medium transition-all",
-                            page === pageNum
-                              ? "bg-linear-to-r from-primary to-accent text-white shadow-lg shadow-primary/30"
-                              : "text-slate-600 hover:bg-white hover:shadow-sm",
-                          )}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="p-2 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      <DataTable<User, ContactsSavedFilters>
+        data={data?.data}
+        columns={columns}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        caption={t("users.users")}
+        pagination={{
+          page,
+          pageSize: limit,
+          totalItems: data?.total_items ?? 0,
+          onPageChange: setPage,
+          onPageSizeChange: (size) => {
+            setLimit(size);
+            setPage(1);
+          },
+          pageSizeOptions: [10, 20, 50, 100],
+        }}
+        savedViews={{
+          storageKey: "contacts.savedViews",
+          filters: savedFilters,
+          onApplyFilters: (f) => {
+            setSearch(f?.search ?? "");
+            setFilterRoleIds(f?.roleIds ?? []);
+            setWithIncident(Boolean(f?.withIncident));
+            setPage(1);
+          },
+        }}
+        emptyState={{ title: t("users.noUsersFound") }}
+      />
       {/* contact details */}
       <Modal
         size="4xl"

@@ -135,24 +135,21 @@ export const userApi = {
     call_status?: string,
     with_incident?: boolean,
     with_ivr?: boolean,
+    is_active?: boolean,
   ): Promise<PaginatedResponse<User>> => {
-    const params = new URLSearchParams({
-      page: String(page),
-      limit: String(limit),
-    });
-    if (search) params.append("search", search);
-    if (roleIds.length) params.append("role_ids", roleIds.join(","));
-    if (departmentIds.length)
-      params.append("department_ids", departmentIds.join(","));
-    if (locationIds.length)
-      params.append("location_ids", locationIds.join(","));
-    if (classificationIds.length)
-      params.append("classification_ids", classificationIds.join(","));
-    if (call_status) params.append("call_status", call_status);
-    if (with_incident) params.append("with_incident", "true");
-    if (with_ivr) params.append("with_ivr", "true");
-    const response = await apiClient.get<PaginatedResponse<User>>(
-      `/admin/users?${params.toString()}`,
+    const body: Record<string, unknown> = { page, limit };
+    if (is_active !== undefined) body.is_active = is_active;
+    if (search) body.search = search;
+    if (roleIds.length) body.role_ids = roleIds;
+    if (departmentIds.length) body.department_ids = departmentIds;
+    if (locationIds.length) body.location_ids = locationIds;
+    if (classificationIds.length) body.classification_ids = classificationIds;
+    if (call_status) body.call_status = call_status;
+    if (with_incident) body.with_incident = true;
+    if (with_ivr) body.with_ivr = true;
+    const response = await apiClient.post<PaginatedResponse<User>>(
+      "/admin/users/search",
+      body,
     );
     return response.data;
   },
@@ -1405,6 +1402,8 @@ function buildIncidentSearchBody(
   if (filter.transition_id) body.transition_id = filter.transition_id;
   if (filter.reporter_phone_search)
     body.reporter_phone_search = filter.reporter_phone_search;
+  if (filter.caller_number_search)
+    body.caller_number_search = filter.caller_number_search;
   if (filter.cooperation_status)
     body.cooperation_status = filter.cooperation_status;
   if (filter.momra_ref) body.momra_ref = filter.momra_ref;
@@ -1934,6 +1933,9 @@ export const incidentApi = {
         params.append("transition_id", filter.transition_id);
       if (filter.reporter_phone_search) {
         params.append("reporter_phone_search", filter.reporter_phone_search);
+      }
+      if (filter.caller_number_search) {
+        params.append("caller_number_search", filter.caller_number_search);
       }
       if (filter.momra_ref) params.append("momra_ref", filter.momra_ref);
       params.append("record_type", recordType);

@@ -88,7 +88,7 @@ export const ReportsLayout: React.FC = () => {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div
-        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
+        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-sidebar-foreground/10`}
       >
         <div className="flex items-center gap-3">
           <BrandLogo className={collapsed ? "h-8 w-auto" : "h-10 w-auto"} />
@@ -98,7 +98,7 @@ export const ReportsLayout: React.FC = () => {
       {/* Collapse Button */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-slate-800 border border-slate-700 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all shadow-lg`}
+        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-sidebar border border-sidebar-foreground/20 rounded-full items-center justify-center text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all shadow-lg`}
       >
         <ChevronLeft
           className={`w-3.5 h-3.5 transition-transform ${collapsed ? "rotate-180 rtl:rotate-180" : "rtl:-rotate-180"}`}
@@ -108,7 +108,7 @@ export const ReportsLayout: React.FC = () => {
       {/* Navigation */}
       <nav className="flex-1 py-6 px-3 overflow-y-auto">
         {!collapsed && (
-          <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+          <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
             {t("reports.title")}
           </p>
         )}
@@ -124,7 +124,7 @@ export const ReportsLayout: React.FC = () => {
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-e-full" />
+                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground rounded-e-full" />
                 )}
                 <List size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -146,7 +146,7 @@ export const ReportsLayout: React.FC = () => {
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-e-full" />
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground rounded-e-full" />
                   )}
                   <Plus size={20} className="flex-shrink-0" />
                   {!collapsed && (
@@ -168,7 +168,7 @@ export const ReportsLayout: React.FC = () => {
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-e-full" />
+                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground rounded-e-full" />
                 )}
                 <LayoutTemplate size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -182,12 +182,14 @@ export const ReportsLayout: React.FC = () => {
         </div>
 
         {/* Divider + Quick Links */}
-        {!collapsed && <div className="my-6 border-t border-white/5" />}
+        {!collapsed && (
+          <div className="my-6 border-t border-sidebar-foreground/10" />
+        )}
 
         <NavLink
           to="/dashboard"
           onClick={() => setMobileMenuOpen(false)}
-          className={`group flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/5 transition-colors`}
+          className={`group flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 text-sidebar-foreground/90 hover:text-sidebar-foreground rounded-xl hover:bg-sidebar-foreground/10 transition-colors`}
         >
           <Home size={20} />
           {!collapsed && (
@@ -199,40 +201,42 @@ export const ReportsLayout: React.FC = () => {
       </nav>
 
       {/* User Section */}
-      <div className="p-3 border-t border-white/5">
+      <div className="p-3 border-t border-sidebar-foreground/10">
         {collapsed ? (
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center w-full p-2.5 text-slate-400 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition-colors"
+            className="flex items-center justify-center w-full p-2.5 text-sidebar-foreground/90 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition-colors"
           >
             <LogOut size={20} />
           </button>
         ) : (
-          <div className="p-3 bg-gradient-to-br from-slate-800/80 to-slate-800/40 rounded-xl border border-white/5">
+          <div className="p-3 bg-gradient-to-br from-sidebar-foreground/10 to-sidebar-foreground/5 rounded-xl border border-sidebar-foreground/10">
             <div className="flex items-center gap-3">
               {user?.avatar ? (
                 <img
                   src={user.avatar}
                   alt={user.username}
-                  className="w-10 h-10 rounded-xl object-cover ring-2 ring-blue-500/30"
+                  className="w-10 h-10 rounded-xl object-cover ring-2 ring-sidebar-foreground/20"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-2 ring-blue-500/30">
-                  <span className="text-white text-sm font-bold">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-2 ring-sidebar-foreground/20">
+                  <span className="text-primary-foreground text-sm font-bold">
                     {user?.first_name?.[0] || user?.username?.[0] || "U"}
                   </span>
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white truncate">
+                <p className="text-sm font-semibold text-sidebar-foreground truncate">
                   {user?.first_name || user?.username}
                 </p>
-                <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+                <p className="text-xs text-sidebar-foreground/90 truncate">
+                  {user?.email}
+                </p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-rose-400 bg-slate-900/50 hover:bg-rose-500/10 rounded-lg transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-sidebar-foreground/90 hover:text-rose-400 bg-sidebar-foreground/10 hover:bg-rose-500/10 rounded-lg transition-colors"
             >
               <LogOut size={16} />
               {t("workflows.signOut")}
@@ -262,11 +266,11 @@ export const ReportsLayout: React.FC = () => {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 w-[264px] bg-slate-900 z-50 transform transition-transform duration-300 lg:hidden ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
+        className={`fixed inset-y-0 start-0 w-[264px] bg-sidebar z-50 transform transition-transform duration-300 lg:hidden ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
       >
         <button
           onClick={() => setMobileMenuOpen(false)}
-          className="absolute top-4 end-4 p-2 text-slate-400 hover:text-white"
+          className="absolute top-4 end-4 p-2 text-sidebar-foreground/90 hover:text-sidebar-foreground"
         >
           <X size={20} />
         </button>

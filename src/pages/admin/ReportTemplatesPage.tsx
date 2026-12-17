@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FileBarChart, Plus, Loader2 } from "lucide-react";
 import { Button } from "../../components/ui";
@@ -25,6 +25,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import i18n from "@/i18n";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const dataSourceInfo: Record<
   ReportDataSource,
@@ -85,10 +86,19 @@ interface DynamicReportOption {
 
 export const ReportTemplatesPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { hasPermission, isSuperAdmin } = usePermissions();
-  const [filterSource, setFilterSource] = useState<ReportDataSource | "">("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filterSource, setFilterSource] = useState<ReportDataSource | "">(
+    () => {
+      const param = searchParams.get("data_source");
+      return param && param in dataSourceInfo
+        ? (param as ReportDataSource)
+        : "";
+    },
+  );
   const [dynamicOptionsMap, setDynamicOptionsMap] = useState<
     Record<string, DynamicReportOption[]>
   >({});
@@ -178,8 +188,8 @@ export const ReportTemplatesPage: React.FC = () => {
     },
   });
 
-  const handleDelete = (template: ReportTemplate) => {
-    if (confirm(`${t("reports.deleteConfirm")} "${template.name}"?`)) {
+  const handleDelete = async (template: ReportTemplate) => {
+    if (await confirm(`${t("reports.deleteConfirm")} "${template.name}"?`)) {
       deleteMutation.mutate(template.id);
     }
   };
@@ -347,9 +357,14 @@ export const ReportTemplatesPage: React.FC = () => {
       <div className="flex items-center gap-3">
         <select
           value={filterSource}
-          onChange={(e) =>
-            setFilterSource(e.target.value as ReportDataSource | "")
-          }
+          onChange={(e) => {
+            const value = e.target.value as ReportDataSource | "";
+            setFilterSource(value);
+            const next = new URLSearchParams(searchParams);
+            if (value) next.set("data_source", value);
+            else next.delete("data_source");
+            setSearchParams(next, { replace: true });
+          }}
           className="px-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
         >
           <option value="">{t("reports.allDataSources")}</option>

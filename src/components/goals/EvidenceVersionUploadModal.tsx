@@ -117,9 +117,7 @@ export default function EvidenceVersionUploadModal({
               <div className="space-y-2">
                 <Upload size={32} className="mx-auto text-slate-300" />
                 <p className="text-sm text-slate-500">
-                  {t(
-                    "goals.components.evidence.versionUploadModal.selectFile",
-                  )}
+                  {t("goals.components.evidence.versionUploadModal.selectFile")}
                 </p>
               </div>
             )}
@@ -130,7 +128,9 @@ export default function EvidenceVersionUploadModal({
               htmlFor="version-description"
               className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
             >
-              {t("goals.components.evidence.versionUploadModal.descriptionLabel")}{" "}
+              {t(
+                "goals.components.evidence.versionUploadModal.descriptionLabel",
+              )}{" "}
               <span className="text-slate-400">
                 {t("goals.components.evidence.versionUploadModal.optional")}
               </span>

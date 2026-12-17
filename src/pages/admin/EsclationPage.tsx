@@ -22,7 +22,7 @@ import { Button } from "../../components/ui";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { escalationApi, escalationPolicyApi } from "@/api/admin";
-import CreateEscalationModal from "@/components/esclation/CreateEscalationModal";
+import CreateEscalationModal from "@/components/escalation/CreateEscalationModal";
 import EscalationPolicyModal from "@/components/escalation/EscalationPolicyModal";
 import { toast } from "sonner";
 import usePermissions from "@/hooks/usePermissions";

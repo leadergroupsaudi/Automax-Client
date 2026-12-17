@@ -25,6 +25,7 @@ import {
 } from "../../hooks/useReviews";
 import { userApi } from "../../api/admin";
 import type { ReviewAssignmentStatus } from "../../types/review";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -173,6 +174,7 @@ const AddAssignmentModal: React.FC<{
 
 export const ReviewCycleDetailPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
   const { data: cycleData, isLoading: cycleLoading } = useReviewCycle(id!);
   const { data: assignmentsData, isLoading: assignmentsLoading } =
@@ -413,8 +415,12 @@ export const ReviewCycleDetailPage: React.FC = () => {
                       </Link>
                       {a.status !== "completed" && (
                         <button
-                          onClick={() => {
-                            if (confirm(t("goals.reviews.detail.removePrompt")))
+                          onClick={async () => {
+                            if (
+                              await confirm(
+                                t("goals.reviews.detail.removePrompt"),
+                              )
+                            )
                               removeAssignment.mutate(a.id);
                           }}
                           aria-label={t("common.remove")}

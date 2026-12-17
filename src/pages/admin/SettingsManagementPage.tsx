@@ -13,7 +13,6 @@ import { supportedLanguages } from "../../i18n";
 import {
   Save,
   Settings as SettingsIcon,
-  Palette,
   Image,
   FileText,
   Globe,
@@ -30,8 +29,51 @@ import { UnsavedChangesDialog } from "@/components/common/UnsavedChangesDialog";
 import { useUnsavedChangesPrompt } from "@/hooks/useUnsavedChangesPrompt";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { getActiveExtensions } from "@/utils/attachmentPolicy";
+import {
+  MAP_CONFIG_QUERY_KEY,
+  mapConfigApi,
+  parseMapCenter,
+  parseMapConfig,
+  type MapDefaultCenter,
+} from "@/api/mapConfig";
+import {
+  MapConfigCard,
+  type MapCenterDraft,
+} from "@/components/settings/MapConfigCard";
+import { IncidentDraftConfigCard } from "@/components/settings/IncidentDraftConfigCard";
+import { ThemeConfigCard } from "@/components/settings/ThemeConfigCard";
+import { ConfigCardActions } from "@/components/settings/ConfigCardActions";
 
 const SETTINGS_QUERY_KEY = ["settings"];
+const MAP_CONFIG_ADMIN_QUERY_KEY = [...MAP_CONFIG_QUERY_KEY, "admin"];
+
+const toMapCenterDraft = (center: MapDefaultCenter | null): MapCenterDraft => {
+  return center
+    ? {
+        latitude: String(center.latitude),
+        longitude: String(center.longitude),
+        zoom: String(center.zoom),
+      }
+    : { latitude: "", longitude: "", zoom: "" };
+};
+
+// Validated center from the form, or null if latitude/longitude/zoom are invalid.
+const fromMapCenterDraft = (draft: MapCenterDraft): MapDefaultCenter | null => {
+  const num = /^-?\d+(\.\d+)?$/;
+  if (!num.test(draft.latitude.trim()) || !num.test(draft.longitude.trim())) {
+    return null;
+  }
+  const zoomText = draft.zoom.trim();
+  if (zoomText) {
+    const zoom = Number(zoomText);
+    if (!Number.isInteger(zoom) || zoom < 1 || zoom > 20) return null;
+  }
+  return parseMapCenter({
+    latitude: draft.latitude.trim(),
+    longitude: draft.longitude.trim(),
+    zoom: zoomText || undefined,
+  });
+};
 
 // Editable subset of the settings, with defaults for missing values.
 const toSettingsForm = (data?: Settings) => ({
@@ -42,9 +84,6 @@ const toSettingsForm = (data?: Settings) => ({
   logo_small_url: data?.logo_small_url || "",
   favicon_url: data?.favicon_url || "",
   logo_alt_text: data?.logo_alt_text || "",
-  primary_color: data?.primary_color || "",
-  secondary_color: data?.secondary_color || "",
-  accent_color: data?.accent_color || "",
   copyright_text: data?.copyright_text || "",
   contact_email: data?.contact_email || "",
   contact_phone: data?.contact_phone || "",
@@ -58,8 +97,10 @@ const toSettingsForm = (data?: Settings) => ({
   time_format: data?.time_format || "",
   default_language: data?.default_language || "",
   show_evaluate_button: data?.show_evaluate_button ?? false,
-  error_log_retention_value: 12,
-  error_log_retention_unit: "months" as "days" | "months",
+  error_log_retention_value: data?.error_log_retention_value ?? 12,
+  error_log_retention_unit: (data?.error_log_retention_unit ?? "months") as
+    | "days"
+    | "months",
   auth_setting: {
     totp_enabled: data?.auth_setting?.totp_enabled ?? false,
     show_forgot_password: data?.auth_setting?.show_forgot_password ?? true,
@@ -145,7 +186,7 @@ export const SettingsManagementPage: React.FC = () => {
   // Config API (attachment_config)
   const { data: attachmentConfig, isError: attachmentConfigFailed } = useQuery({
     queryKey: ATTACHMENT_CONFIG_QUERY_KEY,
-    queryFn: attachmentConfigApi.get,
+    queryFn: attachmentConfigApi.getOrCreate,
   });
   const [attachmentDraft, setAttachmentDraft] = useState(
     attachmentConfig?.value,
@@ -155,35 +196,107 @@ export const SettingsManagementPage: React.FC = () => {
     [attachmentConfig],
   );
 
+  // Config API (map/map_config): default center + search toggle in one row.
+  const {
+    data: mapConfigRow,
+    isError: mapConfigFailed,
+    isPending: mapConfigLoading,
+  } = useQuery({
+    queryKey: MAP_CONFIG_ADMIN_QUERY_KEY,
+    queryFn: mapConfigApi.getRow,
+  });
+  const savedMapConfig = useMemo(
+    () => parseMapConfig(mapConfigRow?.value),
+    [mapConfigRow],
+  );
+  const savedMapCenter = useMemo(
+    () => toMapCenterDraft(savedMapConfig.default_center),
+    [savedMapConfig],
+  );
+  const [mapCenterDraft, setMapCenterDraft] = useState(savedMapCenter);
+
+  const prevSavedMapCenterRef = useRef(savedMapCenter);
+  React.useEffect(() => {
+    const prevSaved = prevSavedMapCenterRef.current;
+    prevSavedMapCenterRef.current = savedMapCenter;
+    setMapCenterDraft((current) => {
+      const next = { ...savedMapCenter };
+      for (const key of Object.keys(next) as (keyof MapCenterDraft)[]) {
+        if (current[key] !== prevSaved[key]) next[key] = current[key];
+      }
+      return next;
+    });
+  }, [savedMapCenter]);
+
+  const savedMapSearchEnabled = savedMapConfig.search_enabled;
+  const [mapSearchDraft, setMapSearchDraft] = useState(savedMapSearchEnabled);
+  React.useEffect(
+    () => setMapSearchDraft(savedMapSearchEnabled),
+    [savedMapSearchEnabled],
+  );
+
   const isSettingsDirty = !isSame(formData, savedSettings);
   const isAttachmentDirty = !isSame(attachmentDraft, attachmentConfig?.value);
-  const isDirty = isSettingsDirty || isAttachmentDirty;
+  const isMapCenterDirty = !isSame(mapCenterDraft, savedMapCenter);
+  const isMapSearchDirty = mapSearchDraft !== savedMapSearchEnabled;
+  const isMapConfigDirty =
+    !mapConfigLoading &&
+    !mapConfigFailed &&
+    (isMapCenterDirty || isMapSearchDirty);
+  // Anything unsaved on the page, for the leave prompt.
+  const isDirty = isSettingsDirty || isAttachmentDirty || isMapConfigDirty;
 
-  // Only the API(s) whose data changed are called.
-  const saveMutation = useMutation({
+  const showSaveError = (error: any) =>
+    toast.error(
+      error?.response?.data?.error ||
+        t("settings.saveFailed", "Failed to update settings"),
+    );
+
+  // Main settings: saved by the bottom save bar.
+  const settingsMutation = useMutation({
     mutationFn: async () => {
-      if (isSettingsDirty) {
-        await settingsApi.update(formData);
-        await queryClient.invalidateQueries({ queryKey: SETTINGS_QUERY_KEY });
-      }
-      if (isAttachmentDirty && attachmentConfig && attachmentDraft) {
-        await attachmentConfigApi.update(attachmentConfig.id, attachmentDraft);
-        await queryClient.invalidateQueries({
-          queryKey: ATTACHMENT_CONFIG_QUERY_KEY,
-        });
-      }
+      await settingsApi.update(formData);
+      await queryClient.invalidateQueries({ queryKey: SETTINGS_QUERY_KEY });
     },
-    onSuccess: () => {
-      toast.success(t("settings.saved", "Settings updated successfully"));
-    },
-    onError: (error: any) => {
-      toast.error(
-        error.response?.data?.error ||
-          t("settings.saveFailed", "Failed to update settings"),
-      );
-    },
+    onSuccess: () =>
+      toast.success(t("settings.saved", "Settings updated successfully")),
+    onError: showSaveError,
   });
-  const isBusy = saveMutation.isPending || brandingUploadCount > 0;
+
+  // Config API cards: each saved from its own card.
+  const attachmentMutation = useMutation({
+    mutationFn: async () => {
+      if (!attachmentConfig || !attachmentDraft) return;
+      await attachmentConfigApi.update(attachmentConfig.id, attachmentDraft);
+      await queryClient.invalidateQueries({
+        queryKey: ATTACHMENT_CONFIG_QUERY_KEY,
+      });
+    },
+    onSuccess: () =>
+      toast.success(
+        t("settings.attachments.saved", "Attachment settings saved."),
+      ),
+    onError: showSaveError,
+  });
+
+  const mapMutation = useMutation({
+    mutationFn: async () => {
+      // The whole row is written; an unchanged center keeps its saved value.
+      await mapConfigApi.save(mapConfigRow ?? null, {
+        default_center: isMapCenterDirty
+          ? fromMapCenterDraft(mapCenterDraft)
+          : savedMapConfig.default_center,
+        search_enabled: mapSearchDraft,
+      });
+      // Prefix match: refreshes both the admin row and the maps' value.
+      await queryClient.invalidateQueries({ queryKey: MAP_CONFIG_QUERY_KEY });
+    },
+    onSuccess: () =>
+      toast.success(t("settings.map.saved", "Map settings saved.")),
+    onError: showSaveError,
+  });
+
+  const isBusy = settingsMutation.isPending || brandingUploadCount > 0;
   const trackBrandingUpload = (uploading: boolean) =>
     setBrandingUploadCount((count) =>
       Math.max(0, count + (uploading ? 1 : -1)),
@@ -205,7 +318,17 @@ export const SettingsManagementPage: React.FC = () => {
     setNoFileTypesPrompt(null);
   };
 
-  const saveChanges = async () => {
+  /** Runs a save; true when it succeeded (errors are toasted by the mutation). */
+  const run = async (save: () => Promise<unknown>) => {
+    try {
+      await save();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const saveSettings = async () => {
     if (brandingUploadCount > 0) {
       toast.error(
         t(
@@ -215,7 +338,12 @@ export const SettingsManagementPage: React.FC = () => {
       );
       return false;
     }
-    if (attachmentDraft && !hasValidAttachmentLimits(attachmentDraft)) {
+    return run(settingsMutation.mutateAsync);
+  };
+
+  const saveAttachments = async () => {
+    if (!attachmentDraft) return false;
+    if (!hasValidAttachmentLimits(attachmentDraft)) {
       toast.error(
         t(
           "settings.attachments.invalidLimits",
@@ -224,24 +352,39 @@ export const SettingsManagementPage: React.FC = () => {
       );
       return false;
     }
-    const emptyGroup =
-      isAttachmentDirty && attachmentDraft
-        ? getGroupWithNoFileTypes(attachmentDraft)
-        : null;
+    const emptyGroup = getGroupWithNoFileTypes(attachmentDraft);
     if (emptyGroup && !(await askToConfirmNoFileTypes(emptyGroup))) {
       return false;
     }
-    try {
-      await saveMutation.mutateAsync();
-      return true;
-    } catch {
-      return false;
-    }
+    return run(attachmentMutation.mutateAsync);
   };
 
-  const discardChanges = () => {
-    setFormData(savedSettings);
-    setAttachmentDraft(attachmentConfig?.value);
+  const saveMap = async () => {
+    if (isMapCenterDirty && !fromMapCenterDraft(mapCenterDraft)) {
+      toast.error(
+        t(
+          "settings.map.invalid",
+          "Enter a valid map center: latitude -90 to 90, longitude -180 to 180, zoom 1 to 20.",
+        ),
+      );
+      return false;
+    }
+    return run(mapMutation.mutateAsync);
+  };
+
+  // "Save" in the leave prompt: everything with changes, stopping at a failure.
+  const saveAll = async () => {
+    if (isSettingsDirty && !(await saveSettings())) return false;
+    if (isAttachmentDirty && !(await saveAttachments())) return false;
+    if (isMapConfigDirty && !(await saveMap())) return false;
+    return true;
+  };
+
+  const discardSettings = () => setFormData(savedSettings);
+  const discardAttachments = () => setAttachmentDraft(attachmentConfig?.value);
+  const discardMap = () => {
+    setMapCenterDraft(savedMapCenter);
+    setMapSearchDraft(savedMapSearchEnabled);
   };
 
   const leavePrompt = useUnsavedChangesPrompt(
@@ -250,7 +393,7 @@ export const SettingsManagementPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void saveChanges();
+    void saveSettings();
   };
 
   const handleChange = (
@@ -437,92 +580,8 @@ export const SettingsManagementPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Theme Colors Section */}
-        <div className="bg-[hsl(var(--card))] rounded-xl p-6 shadow-sm border border-[hsl(var(--border))]">
-          <div className="flex items-center gap-3 mb-6">
-            <Palette className="w-5 h-5 text-emerald-600" />
-            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">
-              {t("settings.themeColors")}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.primaryColor")}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  name="primary_color"
-                  value={formData.primary_color}
-                  onChange={handleChange}
-                  className="w-16 h-10 rounded border border-[hsl(var(--border))] cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={formData.primary_color}
-                  onChange={(e) =>
-                    setFormData({ ...formData, primary_color: e.target.value })
-                  }
-                  className="flex-1 px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                  placeholder="#2563eb"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.secondaryColor")}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  name="secondary_color"
-                  value={formData.secondary_color}
-                  onChange={handleChange}
-                  className="w-16 h-10 rounded border border-[hsl(var(--border))] cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={formData.secondary_color}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      secondary_color: e.target.value,
-                    })
-                  }
-                  className="flex-1 px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                  placeholder="#7c3aed"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.accentColor")}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  name="accent_color"
-                  value={formData.accent_color}
-                  onChange={handleChange}
-                  className="w-16 h-10 rounded border border-[hsl(var(--border))] cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={formData.accent_color}
-                  onChange={(e) =>
-                    setFormData({ ...formData, accent_color: e.target.value })
-                  }
-                  className="flex-1 px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                  placeholder="#059669"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Brand theme: primary, secondary and accent colours, saved separately */}
+        <ThemeConfigCard />
 
         {/* Contact Information Section */}
         <div className="bg-[hsl(var(--card))] rounded-xl p-6 shadow-sm border border-[hsl(var(--border))]">
@@ -700,6 +759,18 @@ export const SettingsManagementPage: React.FC = () => {
           <AttachmentConfigCard
             value={attachmentDraft}
             onChange={setAttachmentDraft}
+            actions={
+              <ConfigCardActions
+                dirty={isAttachmentDirty}
+                saving={attachmentMutation.isPending}
+                saveLabel={t(
+                  "settings.attachments.save",
+                  "Save attachment settings",
+                )}
+                onSave={() => void saveAttachments()}
+                onCancel={discardAttachments}
+              />
+            }
           />
         ) : (
           <div className="bg-[hsl(var(--card))] rounded-xl p-6 shadow-sm border border-[hsl(var(--border))] flex items-center gap-2 text-sm text-[hsl(var(--muted-foreground))]">
@@ -719,6 +790,40 @@ export const SettingsManagementPage: React.FC = () => {
             )}
           </div>
         )}
+
+        {/* Map Configuration Section (config API: map/map_config) */}
+        {mapConfigFailed ? (
+          <div className="bg-[hsl(var(--card))] rounded-xl p-6 shadow-sm border border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
+            {t(
+              "settings.map.loadFailed",
+              "Couldn't load the map configuration.",
+            )}
+          </div>
+        ) : (
+          <MapConfigCard
+            value={mapCenterDraft}
+            onChange={setMapCenterDraft}
+            notConfigured={
+              !mapConfigLoading && savedMapConfig.default_center === null
+            }
+            disabled={mapConfigLoading}
+            searchEnabled={mapSearchDraft}
+            onSearchEnabledChange={setMapSearchDraft}
+            actions={
+              <ConfigCardActions
+                dirty={isMapConfigDirty}
+                saving={mapMutation.isPending}
+                disabled={mapConfigLoading}
+                saveLabel={t("settings.map.save", "Save map settings")}
+                onSave={() => void saveMap()}
+                onCancel={discardMap}
+              />
+            }
+          />
+        )}
+
+        {/* Incident drafts (incidents/draft_settings), saved separately */}
+        <IncidentDraftConfigCard />
 
         {/* Auth Configuration Section */}
         <div className="bg-[hsl(var(--card))] rounded-xl p-6 shadow-sm border border-[hsl(var(--border))]">
@@ -898,27 +1003,27 @@ export const SettingsManagementPage: React.FC = () => {
         </div>
 
         {/* Save bar */}
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/95 backdrop-blur shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
           <p className="flex items-center gap-2 text-sm text-[hsl(var(--muted-foreground))]">
             <span
-              className={`w-2 h-2 rounded-full ${isDirty ? "bg-amber-500" : "bg-emerald-500"}`}
+              className={`w-2 h-2 rounded-full ${isSettingsDirty ? "bg-amber-500" : "bg-emerald-500"}`}
             />
-            {isDirty
+            {isSettingsDirty
               ? t("common.unsavedChangesTitle", "You have unsaved changes")
               : t("settings.allChangesSaved", "All changes saved")}
           </p>
           <div className="flex gap-3">
             <button
               type="button"
-              onClick={discardChanges}
-              disabled={!isDirty || isBusy}
+              onClick={discardSettings}
+              disabled={!isSettingsDirty || isBusy}
               className="px-5 py-2.5 rounded-lg border border-[hsl(var(--border))] text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t("common.discard", "Discard")}
             </button>
             <button
               type="submit"
-              disabled={!isDirty || isBusy}
+              disabled={!isSettingsDirty || isBusy}
               className="px-6 py-2.5 bg-gradient-to-r from-primary to-accent text-white rounded-lg hover:from-accent hover:to-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-medium shadow-lg shadow-violet-500/30"
             >
               {isBusy ? (
@@ -938,8 +1043,10 @@ export const SettingsManagementPage: React.FC = () => {
         isOpen={leavePrompt.isOpen}
         onLeave={leavePrompt.leave}
         onStay={leavePrompt.stay}
-        onSave={saveChanges}
-        isSaving={isBusy}
+        onSave={saveAll}
+        isSaving={
+          isBusy || attachmentMutation.isPending || mapMutation.isPending
+        }
       />
 
       <ConfirmDialog

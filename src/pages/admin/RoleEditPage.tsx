@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { CODE_FIELD_ENABLED } from "@/utils/fieldConfig";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -60,10 +61,6 @@ export const RoleEditPage: React.FC = () => {
   const [permissionFilter, setPermissionFilter] =
     useState<PermissionFilterMode>("all");
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const isEPM940 =
-    window.APP_CONFIG?.CLIENT === "EPM940" ||
-    import.meta.env.VITE_CLIENT === "EPM940";
 
   const shouldVerifyTotp = settings?.auth_setting.totp_enabled === true;
 
@@ -269,7 +266,7 @@ export const RoleEditPage: React.FC = () => {
           </h2>
           <div
             className={`grid grid-cols-1 ${
-              !isEPM940 ? "md:grid-cols-3" : "md:grid-cols-2"
+              CODE_FIELD_ENABLED ? "md:grid-cols-3" : "md:grid-cols-2"
             } gap-6`}
           >
             <div>
@@ -310,7 +307,7 @@ export const RoleEditPage: React.FC = () => {
                 </p>
               )}
             </div>
-            {!isEPM940 ? (
+            {CODE_FIELD_ENABLED ? (
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   {t("roles.roleCode")}
@@ -323,7 +320,9 @@ export const RoleEditPage: React.FC = () => {
                 />
               </div>
             ) : null}
-            <div className={!isEPM940 ? "md:col-span-3" : "md:col-span-2"}>
+            <div
+              className={CODE_FIELD_ENABLED ? "md:col-span-3" : "md:col-span-2"}
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">

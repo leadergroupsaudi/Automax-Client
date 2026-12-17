@@ -49,6 +49,7 @@ import type {
   KpiCorrectiveAction,
   CorrectiveActionStatus,
 } from "../../../types/kpi";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const statusColorMap: Record<KPIPerfStatus, string> = {
   draft: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
@@ -88,6 +89,7 @@ const transitionColorMap: Record<string, string> = {
 
 export const KpiPerformanceDetailPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -155,7 +157,7 @@ export const KpiPerformanceDetailPage: React.FC = () => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(t("common.confirmDelete"))) return;
+    if (!(await confirm(t("common.confirmDelete")))) return;
     await deletePerf.mutateAsync(id!);
     navigate("/goals/kpi/performance");
   };
@@ -836,6 +838,7 @@ function EvidencePanel({
   isLocked: boolean;
 }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { data: evidence, isLoading } = usePerformanceEvidence(performanceId);
   const createEvidence = useCreatePerformanceEvidence();
   const deleteEvidence = useDeletePerformanceEvidence();
@@ -856,7 +859,7 @@ function EvidencePanel({
   };
 
   const handleRemove = async (evidenceId: string) => {
-    if (!window.confirm(t("common.confirmDelete"))) return;
+    if (!(await confirm(t("common.confirmDelete")))) return;
     await deleteEvidence.mutateAsync({ id: performanceId, evidenceId });
   };
 

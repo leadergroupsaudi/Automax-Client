@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
+import { CODE_FIELD_ENABLED } from "@/utils/fieldConfig";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -26,7 +27,7 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { locationApi, userApi, departmentApi } from "../../api/admin";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import type {
   Location,
@@ -307,10 +308,6 @@ export const LocationsPage: React.FC = () => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
 
-  const isEPM940 =
-    window.APP_CONFIG?.CLIENT === "EPM940" ||
-    import.meta.env.VITE_CLIENT === "EPM940";
-
   const canCreateLocation =
     isSuperAdmin || hasPermission(PERMISSIONS.LOCATIONS_CREATE);
   const canEditLocation =
@@ -483,7 +480,7 @@ export const LocationsPage: React.FC = () => {
       });
     }
 
-    if (!isEPM940 && !formData.code.trim()) {
+    if (CODE_FIELD_ENABLED && !formData.code.trim()) {
       newErrors.code = t("locations.codeRequired", {
         defaultValue: "Location code is required",
       });
@@ -603,7 +600,7 @@ export const LocationsPage: React.FC = () => {
               selectedIds.includes(location.id),
             );
 
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Locations");
 
       worksheet.columns = [
@@ -660,13 +657,13 @@ export const LocationsPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Locations");
 
     worksheet.columns = [
       { header: "name (Required)", key: "name", width: 26 },
       { header: "name_ar (Optional)", key: "name_ar", width: 26 },
-      ...(isEPM940
+      ...(!CODE_FIELD_ENABLED
         ? []
         : [{ header: "code (Required)", key: "code", width: 18 }]),
       { header: "description (Optional)", key: "description", width: 30 },
@@ -728,7 +725,7 @@ export const LocationsPage: React.FC = () => {
       }
 
       const arrayBuffer = await importFile.arrayBuffer();
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       await workbook.xlsx.load(arrayBuffer);
       const worksheet = workbook.getWorksheet(1);
       if (!worksheet) {
@@ -799,7 +796,7 @@ export const LocationsPage: React.FC = () => {
           return;
         }
 
-        if (!isEPM940 && !code) {
+        if (CODE_FIELD_ENABLED && !code) {
           errors.push(t("locations.importRowCodeRequired", { row: rowLabel }));
           return;
         }
@@ -1715,7 +1712,7 @@ export const LocationsPage: React.FC = () => {
                   </div>
                 </div>
 
-                {!isEPM940 ? (
+                {CODE_FIELD_ENABLED ? (
                   <div>
                     <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                       {t("locations.code")}{" "}

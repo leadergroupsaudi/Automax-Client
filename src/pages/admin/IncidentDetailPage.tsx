@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import SingleLocationMap from "../../components/maps/SingleLocationMap";
 import { withCallStatusDot } from "../../utils/callStatus";
-import { errorLogApi } from "../../api/errorLogs";
+import { isGisEnabled } from "../../api/mapConfig";
 import { useImageValidation } from "../../hooks/useImageValidation";
 import { useAttachmentPolicy } from "../../hooks/useAttachmentPolicy";
 import { AttachmentUploadPanel } from "../../components/attachments/AttachmentUpload";
@@ -56,6 +56,7 @@ import {
   Mail,
   Globe2,
   Share2,
+  ScrollText,
 } from "lucide-react";
 import {
   Button,
@@ -113,8 +114,17 @@ import type {
   ValidationRules,
   IncidentRevision,
 } from "../../types";
-import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
+import {
+  cn,
+  getChangeSummary,
+  getLocalizedField,
+  getLocalizedName,
+} from "@/lib/utils";
 import { usePermissions } from "../../hooks/usePermissions";
+import { NazahaIncidentDetails } from "../../components/incidents/NazahaIncidentDetails";
+import { isNazahaClient } from "../../utils/nazaha";
+import { IncidentDispatchLogTab } from "../incidents/components/workspace/IncidentDispatchLogTab";
+import { IncidentCallRecording } from "../../components/incidents/IncidentCallRecording";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "../../stores/authStore";
 import "leaflet/dist/leaflet.css";
@@ -123,10 +133,9 @@ import {
   formatCustomLookupValue,
 } from "../../utils/customFields";
 import { useIncidentWebSocket } from "../../lib/services/incidentWebSocket";
-import ImageEditor from "@/components/common/ImageEditor";
 import { ZoomableImage } from "@/components/common/ZoomableImage";
 import { useFullscreen } from "@/hooks/useFullscreen";
-import { useAppSelector } from "../../hooks/redux";
+import { useAllUsers } from "../../hooks/useAllUsers";
 import { integrationApi } from "../../api/integration";
 import type { IncidentBridge } from "../../api/integration";
 import { useSoftphoneStore } from "../../stores/softphoneStore";
@@ -135,6 +144,8 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { localizeDurationLabel } from "@/utils/localizedDurationOptions";
+
+const ImageEditor = lazy(() => import("@/components/common/ImageEditor"));
 
 const parseAllowMultiple = (validationRules?: string): boolean => {
   if (!validationRules) return false;
@@ -263,7 +274,7 @@ export const IncidentDetailPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { hasPermission, isSuperAdmin, canViewAllIncidents } = usePermissions();
-  const { users } = useAppSelector((state) => state.users);
+  const { users } = useAllUsers();
 
   const isEPM940 =
     window.APP_CONFIG?.CLIENT === "EPM940" ||
@@ -300,6 +311,7 @@ export const IncidentDetailPage: React.FC = () => {
     | "revisions"
     | "communications"
     | "escalation-log"
+    | "dispatch-log"
     | "rejections"
     | "ai-quality"
     | "linked-systems"
@@ -544,17 +556,6 @@ export const IncidentDetailPage: React.FC = () => {
     }
     const oversized = files.find(isTransitionAttachmentOversized);
     if (oversized) {
-      void errorLogApi.Report({
-        module: "attachment",
-        action: "Upload attachment",
-        error_type: "file_too_large",
-        severity: "low",
-        message: "Attachment exceeds the maximum allowed size",
-        details: `size=${oversized.size} bytes, limit=${MAX_TRANSITION_ATTACHMENT_SIZE_MB}MB, type=${oversized.type}`,
-        related_type: "incident",
-        related_id: id,
-        related_label: oversized.name,
-      });
       return t("incidents.attachmentTooLarge", {
         name: oversized.name,
         max: MAX_TRANSITION_ATTACHMENT_SIZE_MB,
@@ -571,10 +572,9 @@ export const IncidentDetailPage: React.FC = () => {
     replace = false,
   ) => {
     const base = replace ? [] : transitionAttachment;
-    const accepted = await attachmentPolicy.filterFiles(
-      replace ? newFiles.slice(0, 1) : newFiles,
-      base.length,
-    );
+    const picked = replace ? newFiles.slice(0, 1) : newFiles;
+    const accepted = await attachmentPolicy.filterFiles(picked, base.length);
+    attachmentPolicy.logRejectedAttachments(picked, accepted, id);
     const { valid } = await transitionImageValidation.validate(accepted);
     const next = [...base, ...valid];
     setTransitionAttachment(next);
@@ -769,6 +769,10 @@ export const IncidentDetailPage: React.FC = () => {
   useEffect(() => {
     const checkLocation = async () => {
       try {
+        if (!isGisEnabled()) {
+          setDisableApproveTransition(false);
+          return;
+        }
         if (!incident?.latitude || !incident?.longitude) return;
 
         const response: any = await gisLocationApi.identifyLocation({
@@ -792,7 +796,9 @@ export const IncidentDetailPage: React.FC = () => {
     };
 
     checkLocation();
-  }, [incident]);
+    // Re-check only when the incident or its coordinates change, not on every
+    // refetch of the same incident.
+  }, [incident?.id, incident?.latitude, incident?.longitude]);
 
   // State-level edit restriction: if current state has editable_roles configured,
   // user must be in one of those roles (superadmin bypasses this check).
@@ -2466,6 +2472,11 @@ export const IncidentDetailPage: React.FC = () => {
             )}
           </div>
 
+          {/* Keyed by incident so a revealed reporter never carries over to another incident. */}
+          {isNazahaClient && (
+            <NazahaIncidentDetails key={incident.id} incident={incident} />
+          )}
+
           <NearbyIncidents
             incidentId={incident.id}
             latitude={incident.latitude}
@@ -2678,6 +2689,20 @@ export const IncidentDetailPage: React.FC = () => {
                   </span>
                 </button>
               )}
+              <button
+                onClick={() => setActiveTab("dispatch-log")}
+                className={cn(
+                  "flex-1 min-w-fit px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
+                  activeTab === "dispatch-log"
+                    ? "text-[hsl(var(--primary))] border-b-2 border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.05)]"
+                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]",
+                )}
+              >
+                <span className="flex items-center justify-center gap-2">
+                  <ScrollText className="w-4 h-4" />
+                  {t("dispatcher.incidentDispatchLog", "Incident Dispatch Log")}
+                </span>
+              </button>
               <button
                 onClick={() => setActiveTab("rejections")}
                 className={cn(
@@ -3197,10 +3222,23 @@ export const IncidentDetailPage: React.FC = () => {
                   {/* Upload */}
                   <AttachmentUploadPanel
                     audience="internal"
+                    incidentId={id}
                     uploadFile={(file) =>
                       uploadAttachmentMutation.mutateAsync(file)
                     }
                   />
+
+                  {/* Voice Recordings */}
+                  {isNazahaClient &&
+                    hasPermission(PERMISSIONS.CALL_LOGS_VIEW) && (
+                      <IncidentCallRecording
+                        key={incident.call_log_id ?? incident.id}
+                        callUuid={incident.call_uuid}
+                        callLogId={incident.call_log_id}
+                        hasCallRecording={incident.has_call_recording}
+                        callDuration={incident.call_duration}
+                      />
+                    )}
 
                   {/* Attachments List */}
                   <div className="space-y-3">
@@ -3973,6 +4011,10 @@ export const IncidentDetailPage: React.FC = () => {
                 )}
 
               {/* Escalation Log Tab */}
+              {activeTab === "dispatch-log" && (
+                <IncidentDispatchLogTab incidentId={incident.id} />
+              )}
+
               {activeTab === "escalation-log" &&
                 hasPermission(PERMISSIONS.ESCALATION_LOGS_VIEW) && (
                   <EscalationLogView incidentId={id!} />
@@ -4327,7 +4369,9 @@ export const IncidentDetailPage: React.FC = () => {
                 {incident.location && (
                   <div>
                     <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                      {t("incidents.location")}
+                      {isNazahaClient
+                        ? t("nazaha.processingBranch")
+                        : t("incidents.location")}
                     </label>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
                       <MapPin className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))] shrink-0" />
@@ -4758,7 +4802,7 @@ export const IncidentDetailPage: React.FC = () => {
                 )}
 
               {/* Reporter - compact */}
-              {!isVd2 ? (
+              {!isVd2 && !incident.reporter_hidden ? (
                 <div className="pt-2 border-t border-[hsl(var(--border))]">
                   <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
                     {t("incidents.reporter")}
@@ -7021,16 +7065,20 @@ export const IncidentDetailPage: React.FC = () => {
         </Modal>
       )}
 
-      {/* Image Editor Modal */}
-      <ImageEditor
-        isOpen={openImageEditor}
-        onClose={() => setOpenImageEditor(false)}
-        imageUrl={getAttachmentUrl(selectedImage?.id ?? "")}
-        showReplaceButton={evaluateReplaceButton()}
-        showSaveAsCopyButton={evaluateSaveAsCopyButton()}
-        onSave={replaceImage}
-        onSaveAsCopy={saveAsCopy}
-      />
+      {/* Image Editor Modal — mounted only while open so fabric loads on demand. */}
+      {openImageEditor ? (
+        <Suspense fallback={null}>
+          <ImageEditor
+            isOpen
+            onClose={() => setOpenImageEditor(false)}
+            imageUrl={getAttachmentUrl(selectedImage?.id ?? "")}
+            showReplaceButton={evaluateReplaceButton()}
+            showSaveAsCopyButton={evaluateSaveAsCopyButton()}
+            onSave={replaceImage}
+            onSaveAsCopy={saveAsCopy}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 };
@@ -7041,7 +7089,7 @@ export const IncidentDetailPage: React.FC = () => {
 function AIQualityReport({ feedback }: { feedback: AIQualityFeedback }) {
   const { t } = useTranslation();
   const isResolved = feedback.resolution_status?.toLowerCase() === "resolved";
-  const changeSummary = getLocalizedField(feedback, "changed_summary");
+  const changeSummary = getChangeSummary(feedback);
   const resolutionStatus = getLocalizedField(feedback, "resolution_status");
 
   console.log("[AIQuality] Rendering AIQualityReport with feedback:", feedback);

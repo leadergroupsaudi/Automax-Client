@@ -26,6 +26,7 @@ import type {
   ReviewCycleCreateRequest,
 } from "../../types/review";
 import { Button } from "@/components/ui";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -176,6 +177,7 @@ const CreateCycleModal: React.FC<{
 
 export const ReviewCyclesPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("");
   const [showCreate, setShowCreate] = useState(false);
@@ -360,8 +362,10 @@ export const ReviewCyclesPage: React.FC = () => {
                             <Play size={14} />
                           </button>
                           <button
-                            onClick={() => {
-                              if (confirm(t("goals.reviews.deletePrompt")))
+                            onClick={async () => {
+                              if (
+                                await confirm(t("goals.reviews.deletePrompt"))
+                              )
                                 deleteCycle.mutate(cycle.id);
                             }}
                             title={t("common.delete")}

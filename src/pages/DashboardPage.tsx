@@ -28,7 +28,7 @@ import {
   Radio,
   Briefcase,
 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { getApplicationLinkIcon as getIconComponent } from "../constants/applicationLinkIcons";
 
 interface NavigationCard {
   title: string;
@@ -50,12 +50,6 @@ const resolveImageUrl = (url: string) => {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("/")) return url;
   return `/${url}`;
-};
-
-// Helper to get Lucide icon component by name
-const getIconComponent = (iconName: string): React.ElementType => {
-  const Icons = LucideIcons as unknown as Record<string, React.ElementType>;
-  return Icons[iconName] || ExternalLink;
 };
 
 // Helper to get gradient classes by color name
@@ -423,7 +417,7 @@ export const DashboardPage: React.FC = () => {
                   hover:shadow-xl hover:scale-[1.02]
                   transition-all duration-300 ease-out
                   min-h-[160px] flex flex-col justify-between
-                  text-left w-full cursor-pointer
+                  text-start w-full cursor-pointer
                 `}
               >
                 {/* Background decoration */}
@@ -441,7 +435,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
 
                 {/* Group / external-link indicator */}
-                <div className="absolute top-3 right-3 p-1 bg-white/20 rounded-md">
+                <div className="absolute top-3 end-3 p-1 bg-white/20 rounded-md">
                   {appLink.children && appLink.children.length > 0 ? (
                     <Layers className="w-3 h-3 text-white" />
                   ) : (
@@ -475,8 +469,8 @@ export const DashboardPage: React.FC = () => {
 
                 {/* Arrow indicator */}
                 <div className="relative z-10 flex items-center justify-end mt-3">
-                  <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-white/20 group-hover:translate-x-1 transition-all ml-auto">
-                    <ArrowRight className="w-4 h-4 text-white" />
+                  <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-white/20 group-hover:rtl:-translate-x-1 group-hover:ltr:translate-x-1 transition-all ms-auto">
+                    <ArrowRight className="w-4 h-4 text-white rtl:-rotate-180" />
                   </div>
                 </div>
 

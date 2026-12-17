@@ -422,12 +422,7 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
                         {t("escalation.policy.emailTemplate", "Email Template")}
                         <span className="ml-1 text-[hsl(var(--muted-foreground))] font-normal">
-                          (
-                          {t(
-                            "common.optional",
-                            "optional — uses default if blank",
-                          )}
-                          )
+                          ({t("common.optional", "Optional")})
                         </span>
                       </label>
                       <select
@@ -445,8 +440,8 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       >
                         <option value="">
                           {t(
-                            "escalation.policy.defaultTemplate",
-                            "Default (SLA_POLICY_BREACH)",
+                            "escalation.defaultTemplate",
+                            "None (nothing will be sent)",
                           )}
                         </option>
                         {emailTemplates.map((tpl) => (
@@ -463,12 +458,7 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
                         {t("escalation.policy.smsTemplate", "SMS Template")}
                         <span className="ml-1 text-[hsl(var(--muted-foreground))] font-normal">
-                          (
-                          {t(
-                            "common.optional",
-                            "optional — uses default if blank",
-                          )}
-                          )
+                          ({t("common.optional", "Optional")})
                         </span>
                       </label>
                       <select
@@ -484,8 +474,8 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       >
                         <option value="">
                           {t(
-                            "escalation.policy.defaultTemplate",
-                            "Default (SLA_POLICY_BREACH_SMS)",
+                            "escalation.defaultTemplate",
+                            "None (nothing will be sent)",
                           )}
                         </option>
                         {smsTemplates.map((tpl) => (

@@ -26,7 +26,7 @@ import { cn, getLocalizedDescription, getLocalizedName } from "@/lib/utils";
 import { Button, HierarchicalTreeSelect } from "../../components/ui";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import {
   validateCode,
@@ -180,7 +180,7 @@ export const RolesPage: React.FC = () => {
         exported.map((r) => [r.id, (r.users ?? []).join(", ")]),
       );
 
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Roles");
 
       worksheet.columns = [
@@ -230,7 +230,7 @@ export const RolesPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Roles");
 
     worksheet.columns = [
@@ -303,7 +303,7 @@ export const RolesPage: React.FC = () => {
       }
 
       // Excel import
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const buffer = await file.arrayBuffer();
 
       await workbook.xlsx.load(buffer);

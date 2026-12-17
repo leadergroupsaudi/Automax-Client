@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, X } from "lucide-react";
 import { useSavedViews, sanitizeFilters } from "../../hooks/useSavedViews";
 import type { GoalFilter } from "../../types/goal";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 interface SavedViewsBarProps {
   filters: GoalFilter;
@@ -28,6 +29,7 @@ export const SavedViewsBar: React.FC<SavedViewsBarProps> = ({
   onApply,
 }) => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { views, saveView, deleteView, seedDefaults } = useSavedViews();
   const [showSavePopover, setShowSavePopover] = useState(false);
   const [name, setName] = useState("");
@@ -100,13 +102,15 @@ export const SavedViewsBar: React.FC<SavedViewsBarProps> = ({
     onApply({ ...filters });
   };
 
-  const handleDelete = (
+  const handleDelete = async (
     e: React.MouseEvent,
     id: string,
     viewName: string,
   ) => {
     e.stopPropagation();
-    if (window.confirm(t("goals.savedViews.deleteConfirm", { name: viewName }))) {
+    if (
+      await confirm(t("goals.savedViews.deleteConfirm", { name: viewName }))
+    ) {
       deleteView(id);
     }
   };

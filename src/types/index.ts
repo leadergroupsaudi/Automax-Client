@@ -14,6 +14,13 @@ export type ClassificationType =
 export interface User {
   id: string;
   national_id?: string;
+  // Reporter details (Nazaha)
+  nationality_id?: string;
+  nationality?: LookupValue;
+  gender?: string;
+  address?: string;
+  work_address?: string;
+  home_phone?: string;
   email: string;
   username: string;
   first_name: string;
@@ -809,6 +816,24 @@ export type IncidentFormField =
   | "attachments"
   | "attachment"
   | "comment"
+  // Nazaha fields
+  | "reporter_mobile"
+  | "previous_report_ids"
+  | "linked_incident_number"
+  | "concerned_authority_id"
+  | "reporter_nationality"
+  | "reporter_national_id"
+  | "reporter_address"
+  | "reporter_work_address"
+  | "reporter_home_phone"
+  | "reporter_gender"
+  | "content"
+  | "notes"
+  | "street"
+  | "additional_location_details"
+  | "report_region"
+  | "report_city"
+  | "report_address"
   | `lookup:${string}`; // Dynamic lookup category required fields
 
 // Workflow types
@@ -1193,6 +1218,7 @@ export interface NotificationTemplate {
   subject_ar?: string;
   body_ar?: string;
   variables?: string;
+  variable_defaults?: string;
   transition_id?: string;
   is_active: boolean;
   created_at: string;
@@ -1219,6 +1245,8 @@ export interface Incident {
   source?: string;
   assignee?: User;
   assignees?: User[];
+  /** Driver of the unit that accepted the incident. Null until that accept. */
+  driver_name?: string | null;
   department?: Department;
   /** MOMRA external entity currently responsible for this incident, if assigned.
    * Distinct from `department` — see docs/MOMRA_Outbound_Integration_Spec_v1.0.md §7.
@@ -1255,8 +1283,26 @@ export interface Incident {
   reporter_phone: string;
   caller_identity_text?: string;
   cooperation_status?: "cooperative" | "uncooperative" | "";
+  call_uuid?: string;
+  // Nazaha fields (empty for other clients)
+  caller_number?: string;
+  content?: string;
+  notes?: string;
+  street?: string;
+  additional_location_details?: string;
+  report_region?: string;
+  report_city?: string;
+  report_address?: string;
+  concerned_authority?: LookupValue;
+  linked_incident?: { id: string; incident_number: string };
+  previous_reports?: { id: string; incident_number: string }[];
+  /** True when an uncooperative reporter's details were left out (Nazaha). */
+  reporter_hidden?: boolean;
+  // True when the search matched the reporter name (Nazaha).
+  matched_reporter_name?: boolean;
   // Complaint-specific fields
   channel?: string;
+  created_by_id?: string;
   created_by_name?: string;
   created_by_mobile?: string;
   evaluation_count?: number;
@@ -1291,6 +1337,9 @@ export interface Incident {
 }
 
 export interface IncidentDetail extends Incident {
+  call_log_id?: string;
+  has_call_recording?: boolean;
+  call_duration?: number;
   comments?: IncidentComment[];
   attachments?: IncidentAttachment[];
   feedback?: IncidentFeedback[];
@@ -1339,6 +1388,7 @@ export interface AIQualityFeedback {
   incident_id: string;
   changed_summary: string;
   changed_summary_ar?: string;
+  change_summary_ar?: string;
   resolution_status: string;
   resolution_status_ar?: string;
   distance_meters: number;
@@ -1477,6 +1527,26 @@ export interface IncidentCreateRequest {
   comment?: string;
   /** CTI call this incident was created from (links the call to the incident). */
   call_uuid?: string;
+  // Nazaha fields (ignored for other clients)
+  caller_number?: string;
+  previous_report_ids?: string[];
+  linked_incident_number?: string;
+  concerned_authority_id?: string;
+  reporter_nationality_id?: string;
+  reporter_national_id?: string;
+  reporter_gender?: string;
+  reporter_address?: string;
+  reporter_work_address?: string;
+  reporter_home_phone?: string;
+  content?: string;
+  notes?: string;
+  street?: string;
+  additional_location_details?: string;
+  report_region?: string;
+  report_city?: string;
+  report_address?: string;
+  /** Publishes this draft: the incident is created as usual and the draft removed. */
+  draft_id?: string;
 }
 
 export interface IncidentUpdateRequest {
@@ -1503,6 +1573,24 @@ export interface IncidentUpdateRequest {
   reporter_phone?: string;
   caller_identity_text?: string;
   cooperation_status?: "cooperative" | "uncooperative" | "";
+  // Nazaha fields (undefined = unchanged, "" = clear)
+  caller_number?: string;
+  linked_incident_number?: string;
+  concerned_authority_id?: string;
+  previous_report_ids?: string[];
+  content?: string;
+  notes?: string;
+  street?: string;
+  additional_location_details?: string;
+  report_region?: string;
+  report_city?: string;
+  report_address?: string;
+  reporter_national_id?: string;
+  reporter_nationality_id?: string;
+  reporter_gender?: string;
+  reporter_address?: string;
+  reporter_work_address?: string;
+  reporter_home_phone?: string;
 }
 
 export interface IncidentTransitionRequest {
@@ -1600,6 +1688,7 @@ export interface IncidentFilter {
   transition_id?: string;
   reporter_phone?: string;
   reporter_phone_search?: string;
+  caller_number_search?: string;
   cooperation_status?: "cooperative" | "uncooperative";
   momra_ref?: string;
   current_state_code?: string | string[];
@@ -2026,6 +2115,11 @@ export interface Settings {
   // Values are normally URL strings, but are read defensively (see
   // resolveLogoUrl) in case the API returns attachment objects.
   settings_attachments?: Partial<Record<string, unknown>> | null;
+  /**
+   * Public configs of the "settings" module: config name -> stored value
+   * (e.g. modules.theme, see parseThemeConfig). Absent when there are none.
+   */
+  modules?: Partial<Record<string, unknown>> | null;
 }
 
 export interface SettingsUpdateRequest {

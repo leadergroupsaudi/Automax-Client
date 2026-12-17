@@ -1,3 +1,4 @@
+import { KPI_BULK_IMPORT_ENABLED } from "@/api/client";
 import { Suspense } from "react";
 import { lazyWithRetry as lazy } from "./utils/lazyWithRetry";
 import {
@@ -34,23 +35,29 @@ import {
 import { PERMISSIONS } from "./constants/permissions";
 import { SettingsProvider } from "./contexts/SettingsContext";
 // Eager: shell + auth + first-paint pages (load on every visit)
-import {
-  LoginPage,
-  RegisterPage,
-  DashboardPage,
-  ProfilePage,
-  SettingsPage,
-  SSOCompletePage,
-} from "./pages";
+// Import each page directly: the "./pages" barrel re-exports every admin page
+// and would pull them (and their heavy deps) into the initial bundle.
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { SettingsPage } from "./pages/SettingsPage";
+import SSOCompletePage from "./pages/SSOCompletePage";
 import { CitizenAuthLayout } from "./components/layout/CitizenAuthLayout";
 import { CitizenLayout } from "./components/layout/CitizenLayout";
 import { CitizenVerifyPage } from "./pages/CitizenverifyPage";
 import { CitizenReportVerifyPage } from "./pages/CitizenReportVerifyPage";
-import { CitizenIncidentUpdatePage } from "./pages/CitizenIncidentUpdatePage";
+
+const CitizenIncidentUpdatePage = lazy(() =>
+  import("./pages/CitizenIncidentUpdatePage").then((m) => ({
+    default: m.CitizenIncidentUpdatePage,
+  })),
+);
 import { UserBootstrap } from "./components/common/UserBootstrap";
 import { ForgotPasswordPage } from "./pages/ForgetPasswordPage";
 import IncidentLister from "./components/incidents/IncidentLister";
 import TemplateFormPage from "./pages/admin/templates/TemplateFormPage";
+import { isNazahaClient } from "./utils/nazaha";
 
 // Lazy: admin/feature pages — only fetched when navigated to.
 // We import each page from its own file (NOT the barrel) so Rollup can emit a
@@ -140,6 +147,27 @@ const IncidentCreatePage = lazy(() =>
     default: m.IncidentCreatePage,
   })),
 );
+// Nazaha create and edit pages, used instead of the generic ones
+const NazahaIncidentCreatePage = lazy(() =>
+  import("./pages/admin/NazahaIncidentForm").then((m) => ({
+    default: m.NazahaIncidentCreatePage,
+  })),
+);
+const NazahaIncidentEditPage = lazy(() =>
+  import("./pages/admin/NazahaIncidentForm").then((m) => ({
+    default: m.NazahaIncidentEditPage,
+  })),
+);
+const NazahaIncidentDraftPage = lazy(() =>
+  import("./pages/admin/NazahaIncidentForm").then((m) => ({
+    default: m.NazahaIncidentDraftPage,
+  })),
+);
+const MyDraftsPage = lazy(() =>
+  import("./pages/incidents/MyDraftsPage").then((m) => ({
+    default: m.MyDraftsPage,
+  })),
+);
 const IncidentEditPage = lazy(() =>
   import("./pages/admin/IncidentEditPage").then((m) => ({
     default: m.IncidentEditPage,
@@ -163,6 +191,16 @@ const IncidentsListPage = lazy(() =>
 const isEPM940Client =
   window.APP_CONFIG?.CLIENT === "EPM940" ||
   import.meta.env.VITE_CLIENT === "EPM940";
+
+// Keyed by draft id so switching drafts remounts a clean form.
+function IncidentDraftRoute() {
+  const { draftId } = useParams();
+  return isNazahaClient ? (
+    <NazahaIncidentDraftPage key={draftId} />
+  ) : (
+    <IncidentCreatePage key={draftId} />
+  );
+}
 
 function IncidentDetailsRoute() {
   const { id } = useParams();
@@ -450,22 +488,21 @@ const ProcessDetailPage = lazy(() =>
     default: m.ProcessDetailPage,
   })),
 );
-// KPI Dictionary, Metrics and Targets import pages hidden for now — bulk import is not working as expected.
-// const KpiDictionaryImportPage = lazy(() =>
-//   import("./pages/admin/kpi/KpiDictionaryImportPage").then((m) => ({
-//     default: m.KpiDictionaryImportPage,
-//   })),
-// );
-// const KpiMetricsImportPage = lazy(() =>
-//   import("./pages/admin/kpi/KpiMetricsImportPage").then((m) => ({
-//     default: m.KpiMetricsImportPage,
-//   })),
-// );
-// const KpiTargetsImportPage = lazy(() =>
-//   import("./pages/admin/kpi/KpiTargetsImportPage").then((m) => ({
-//     default: m.KpiTargetsImportPage,
-//   })),
-// );
+const KpiDictionaryImportPage = lazy(() =>
+  import("./pages/admin/kpi/KpiDictionaryImportPage").then((m) => ({
+    default: m.KpiDictionaryImportPage,
+  })),
+);
+const KpiMetricsImportPage = lazy(() =>
+  import("./pages/admin/kpi/KpiMetricsImportPage").then((m) => ({
+    default: m.KpiMetricsImportPage,
+  })),
+);
+const KpiTargetsImportPage = lazy(() =>
+  import("./pages/admin/kpi/KpiTargetsImportPage").then((m) => ({
+    default: m.KpiTargetsImportPage,
+  })),
+);
 const KpiDictionaryPage = lazy(() =>
   import("./pages/admin/kpi/KpiDictionaryPage").then((m) => ({
     default: m.KpiDictionaryPage,
@@ -1104,7 +1141,13 @@ function App() {
                         />
                         <Route
                           path="/incidents/:id/edit"
-                          element={<IncidentEditPage />}
+                          element={
+                            isNazahaClient ? (
+                              <NazahaIncidentEditPage />
+                            ) : (
+                              <IncidentEditPage />
+                            )
+                          }
                         />
                       </Route>
                       <Route
@@ -1146,11 +1189,25 @@ function App() {
                         />
                         <Route
                           path="/incidents/new"
-                          element={<IncidentCreatePage />}
+                          element={
+                            isNazahaClient ? (
+                              <NazahaIncidentCreatePage />
+                            ) : (
+                              <IncidentCreatePage />
+                            )
+                          }
                         />
                         <Route
                           path="/incidents/:id/clone"
                           element={<IncidentCreatePage />}
+                        />
+                        <Route
+                          path="/incidents/drafts"
+                          element={<MyDraftsPage />}
+                        />
+                        <Route
+                          path="/incidents/drafts/:draftId"
+                          element={<IncidentDraftRoute />}
                         />
                       </Route>
                     </Route>
@@ -1520,16 +1577,18 @@ function App() {
                           path="/goals/kpi/dictionary/new/award"
                           element={<KpiDictionaryFormAwardPage />}
                         />
-                        {/* KPI Dictionary and Metrics import routes hidden for now — bulk import is not working as expected.
-                        <Route
-                          path="/goals/kpi/dictionary/import"
-                          element={<KpiDictionaryImportPage />}
-                        />
-                        <Route
-                          path="/goals/kpi/metrics/import"
-                          element={<KpiMetricsImportPage />}
-                        />
-                        */}
+                        {KPI_BULK_IMPORT_ENABLED && (
+                          <>
+                            <Route
+                              path="/goals/kpi/dictionary/import"
+                              element={<KpiDictionaryImportPage />}
+                            />
+                            <Route
+                              path="/goals/kpi/metrics/import"
+                              element={<KpiMetricsImportPage />}
+                            />
+                          </>
+                        )}
                       </Route>
 
                       <Route
@@ -1620,7 +1679,6 @@ function App() {
                         />
                       </Route>
 
-                      {/* Targets import route hidden for now — bulk import is not working as expected.
                       <Route
                         element={
                           <PermissionRoute
@@ -1628,12 +1686,13 @@ function App() {
                           />
                         }
                       >
-                        <Route
-                          path="/goals/kpi/targets/import"
-                          element={<KpiTargetsImportPage />}
-                        />
+                        {KPI_BULK_IMPORT_ENABLED && (
+                          <Route
+                            path="/goals/kpi/targets/import"
+                            element={<KpiTargetsImportPage />}
+                          />
+                        )}
                       </Route>
-                      */}
 
                       <Route
                         element={

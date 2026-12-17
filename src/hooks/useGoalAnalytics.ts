@@ -34,7 +34,10 @@ export function useGoalStats(filter?: AnalyticsFilter) {
   });
 }
 
-export function useGoalDistributions(departmentId?: string, filter?: AnalyticsFilter) {
+export function useGoalDistributions(
+  departmentId?: string,
+  filter?: AnalyticsFilter,
+) {
   return useQuery({
     queryKey: goalAnalyticsKeys.distributions(departmentId, filter),
     queryFn: () => goalAnalyticsApi.getDistributions(departmentId, filter),

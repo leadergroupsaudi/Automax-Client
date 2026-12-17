@@ -11,14 +11,9 @@ import {
   Send,
   MapPin,
 } from "lucide-react";
-import {
-  Button,
-  Card,
-  Textarea,
-  LocationPicker,
-  LocationPickerModal,
-  type LocationData,
-} from "@/components/ui";
+import { Button, Card, Textarea, type LocationData } from "@/components/ui";
+import { LocationPicker } from "@/components/ui/LocationPicker";
+import { LocationPickerModal } from "@/components/ui/LocationPickerModal";
 import { incidentApi } from "@/api/admin";
 import IncidentDetailsCard from "@/components/incidents/IncidentDetailsCard";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";

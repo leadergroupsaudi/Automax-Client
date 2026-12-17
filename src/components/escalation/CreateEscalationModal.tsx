@@ -35,9 +35,9 @@ import { useAuthStore } from "../../stores/authStore";
 import MultiSelect from "../ui/MultiSelect";
 import Select from "../ui/SelectInput";
 import { toast } from "sonner";
-import TargetPicker from "../escalation/TargetPicker";
-import type { TargetEntry } from "../escalation/TargetPicker";
-import { toTargetRequests, fromBackendTarget } from "../escalation/targetUtils";
+import TargetPicker from "./TargetPicker";
+import type { TargetEntry } from "./TargetPicker";
+import { toTargetRequests, fromBackendTarget } from "./targetUtils";
 
 interface CreateEscalationProps {
   isOpen: boolean;
@@ -415,7 +415,7 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
       // Always send the actual value (including ""), never collapse to
       // undefined: on update the backend treats an omitted field as "no
       // change" (see UpdateEscalationGroupRequest's *string fields), so
-      // selecting "— Use default built-in message —" (empty string) must be
+      // selecting "— None (nothing will be sent) —" (empty string) must be
       // sent explicitly to actually clear a previously-set template code.
       email_template_code: emailTemplateCode,
       sms_template_code: smsTemplateCode,
@@ -673,7 +673,7 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                     <option value="">
                       {t(
                         "escalation.defaultTemplate",
-                        "— Use default built-in message —",
+                        "— None (nothing will be sent) —",
                       )}
                     </option>
                     {emailTemplates.map((tpl) => (
@@ -706,7 +706,7 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                     <option value="">
                       {t(
                         "escalation.defaultTemplate",
-                        "— Use default built-in message —",
+                        "— None (nothing will be sent) —",
                       )}
                     </option>
                     {smsTemplates.map((tpl) => (
@@ -751,7 +751,7 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                 <p className="text-xs text-muted-foreground">
                   {t(
                     "escalation.languageHelp",
-                    "Controls the language of the attached Incident Report, and of the notification template above when a custom template is selected (the default built-in message is always English).",
+                    "Controls the language of the attached Incident Report, and of the notification template above when a template is selected.",
                   )}
                 </p>
               </div>

@@ -1,10 +1,9 @@
 import React, { useState, useMemo, useCallback, useRef } from "react";
+import { USER_PHONE_REQUIRED } from "@/utils/fieldConfig";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Search,
-  ChevronLeft,
-  ChevronRight,
   MoreHorizontal,
   Mail,
   Shield,
@@ -40,6 +39,7 @@ import {
   getPasswordRequirements,
   type TreeNode,
 } from "../../components/ui";
+import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
 import CallablePhone from "@/components/common/CallablePhone";
 import {
   userApi,
@@ -55,7 +55,7 @@ import { ldapApi } from "../../api/ldap";
 import { toast } from "sonner";
 import type { User, Role, UpdateProfileRequest, Department } from "../../types";
 import type { LDAPUserListItem } from "../../api/ldap";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import { cn, getLocalizedName } from "@/lib/utils";
 import { FolderTree } from "lucide-react";
@@ -207,6 +207,15 @@ const NafathLoginFields: React.FC<{
   );
 };
 
+// Filters captured by a saved view of the users table.
+interface UsersViewFilters {
+  search?: string;
+  role_ids?: string[];
+  department_ids?: string[];
+  location_ids?: string[];
+  classification_ids?: string[];
+}
+
 type UserFieldErrors = Partial<
   Record<
     "email" | "username" | "password" | "phone" | "national_id" | "form",
@@ -336,7 +345,7 @@ export const UsersPage: React.FC = () => {
     null,
   );
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const limit = 10;
+  const [limit, setLimit] = useState(10);
 
   const [deptSearch, setDeptSearch] = useState("");
   const [locSearch, setLocSearch] = useState("");
@@ -349,10 +358,6 @@ export const UsersPage: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const isEPM940 =
-    window.APP_CONFIG?.CLIENT === "EPM940" ||
-    import.meta.env.VITE_CLIENT === "EPM940";
 
   const passwordRequirementLabels = useMemo(
     () => ({
@@ -1086,7 +1091,7 @@ export const UsersPage: React.FC = () => {
       errors.password = t("users.passwordPolicy");
     }
 
-    if (isEPM940 && !createFormData.phone.trim()) {
+    if (USER_PHONE_REQUIRED && !createFormData.phone.trim()) {
       errors.phone = t("validation.fieldRequired", {
         field: t("users.phone"),
       });
@@ -1221,7 +1226,7 @@ export const UsersPage: React.FC = () => {
         field: t("users.username"),
       });
     }
-    if (isEPM940 && !formData.phone.trim()) {
+    if (USER_PHONE_REQUIRED && !formData.phone.trim()) {
       errors.phone = t("validation.fieldRequired", {
         field: t("users.phone"),
       });
@@ -1307,7 +1312,7 @@ export const UsersPage: React.FC = () => {
               .filter(Boolean)
               .join(", ")
           : "";
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Users");
 
       worksheet.columns = [
@@ -1433,7 +1438,7 @@ export const UsersPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
 
     const worksheet = workbook.addWorksheet("Users");
 
@@ -1443,7 +1448,7 @@ export const UsersPage: React.FC = () => {
       { header: "first_name (Optional)", key: "first_name", width: 20 },
       { header: "last_name (Optional)", key: "last_name", width: 20 },
       {
-        header: isEPM940 ? "phone (Required)" : "phone (Optional)",
+        header: USER_PHONE_REQUIRED ? "phone (Required)" : "phone (Optional)",
         key: "phone",
         width: 20,
       },
@@ -1524,7 +1529,7 @@ export const UsersPage: React.FC = () => {
         );
       }
 
-      if (isEPM940 && !row.phone?.trim()) {
+      if (USER_PHONE_REQUIRED && !row.phone?.trim()) {
         errors.push(
           `${rowLabel}: ${t("users.importPhoneRequired", { defaultValue: "Phone is required" })}`,
         );
@@ -1584,7 +1589,7 @@ export const UsersPage: React.FC = () => {
       }>;
       if (importFile.name.toLowerCase().endsWith(".xlsx")) {
         const arrayBuffer = await importFile.arrayBuffer();
-        const workbook = new ExcelJs.Workbook();
+        const workbook = new (await loadExcelJS()).Workbook();
         await workbook.xlsx.load(arrayBuffer);
         const worksheet = workbook.getWorksheet(1);
         if (!worksheet) {
@@ -1682,7 +1687,7 @@ export const UsersPage: React.FC = () => {
             `Row ${rowNum}: "${row.username || ""}" - Invalid username`,
           );
         }
-        if (isEPM940 && !row.phone?.trim()) {
+        if (USER_PHONE_REQUIRED && !row.phone?.trim()) {
           rowErrors.push(`Row ${rowNum}: Phone number is required`);
         } else if (row.phone?.trim() && !PHONE_REGEX.test(row.phone.trim())) {
           rowErrors.push(
@@ -1782,7 +1787,285 @@ export const UsersPage: React.FC = () => {
     );
   }, [data?.data, currentUser?.departments]);
 
-  const totalPages = data?.total_pages ?? 1;
+  const columns = useMemo<DataTableColumn<User>[]>(
+    () => [
+      {
+        id: "user",
+        header: t("users.user"),
+        accessor: (user) =>
+          `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() ||
+          user.username,
+        hideable: false,
+        cell: (user) => (
+          <div className="flex items-center gap-4">
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.username}
+                className="w-10 h-10 rounded-xl object-cover ring-2 ring-[hsl(var(--border))]"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] flex items-center justify-center ring-2 ring-[hsl(var(--primary)/0.2)]">
+                <span className="text-[hsl(var(--primary-foreground))] text-sm font-semibold">
+                  {user.first_name?.[0] || user.username[0]}
+                </span>
+              </div>
+            )}
+            <div>
+              <p className="text-sm font-semibold text-[hsl(var(--foreground))] flex items-center gap-2">
+                {user.first_name} {user.last_name}
+                {user.is_ad_user && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-700 rounded-full">
+                    <Building2 className="w-3 h-3" />
+                    AD
+                  </span>
+                )}
+                {realNationalId(user.national_id) && (
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full"
+                    title={t(
+                      "users.nafathBadgeTitle",
+                      "Can sign in with Nafath",
+                    )}
+                  >
+                    <Fingerprint className="w-3 h-3" />
+                    {t("users.nafathBadge", "Nafath")}
+                  </span>
+                )}
+              </p>
+              <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                @{user.username}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "email",
+        header: t("users.email"),
+        accessor: (user) => user.email,
+        cell: (user) => (
+          <div className="flex items-center gap-2">
+            <Mail className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+            <span className="text-sm text-[hsl(var(--foreground))] truncate max-w-[200px]">
+              {user.email}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "extension",
+        header: t("users.extension"),
+        accessor: (user) => (user as { extension?: string }).extension ?? "",
+        cell: (user) =>
+          (user as any).extension ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] rounded-lg">
+              <Phone className="w-3 h-3" />
+              Ext.{" "}
+              <CallablePhone
+                number={(user as any).extension}
+                showIcon={false}
+              />
+            </span>
+          ) : (
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              —
+            </span>
+          ),
+      },
+      {
+        id: "phone",
+        header: t("users.phone"),
+        accessor: (user) => user.phone ?? "",
+        cell: (user) =>
+          user.phone ? (
+            <div className="flex items-center gap-2">
+              {/* the + sign goes to the end when changing to arabic so adding dir="ltr" */}
+              <CallablePhone number={user.phone} className="text-sm" />
+            </div>
+          ) : (
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("users.noPhone")}
+            </span>
+          ),
+      },
+      {
+        id: "roles",
+        header: t("users.roles"),
+        accessor: (user) =>
+          (user.roles ?? []).map((role) => getLocalizedName(role)).join(", "),
+        cell: (user) => (
+          <div className="flex flex-wrap gap-1.5">
+            {user.is_super_admin && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg shadow-sm">
+                <Shield className="w-3 h-3" />
+                {t("profile.superAdmin")}
+              </span>
+            )}
+            {user.roles?.slice(0, 2).map((role) => (
+              <span
+                key={role.id}
+                className="px-2 py-1 text-xs font-medium bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] rounded-lg inline-flex items-center gap-1"
+              >
+                {role.is_department_manager && (
+                  <Crown className="w-3 h-3 text-indigo-500" />
+                )}
+                {getLocalizedName(role)}
+              </span>
+            ))}
+            {(user.roles?.length || 0) > 2 && (
+              <span className="px-2 py-1 text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg">
+                +{user.roles!.length - 2}
+              </span>
+            )}
+            {!user.is_super_admin &&
+              (!user.roles || user.roles.length === 0) && (
+                <span className="text-sm text-[hsl(var(--muted-foreground))]">
+                  {t("users.noRoles")}
+                </span>
+              )}
+          </div>
+        ),
+      },
+      {
+        id: "department",
+        header: t("users.department"),
+        accessor: (user) =>
+          user.departments?.length
+            ? user.departments.map((dept) => getLocalizedName(dept)).join(", ")
+            : user.department
+              ? getLocalizedName(user.department)
+              : "",
+        cell: (user) => (
+          <div className="flex flex-wrap gap-1.5">
+            {user.departments && user.departments.length > 0 ? (
+              <>
+                {user.departments.slice(0, 2).map((dept) => (
+                  <span
+                    key={dept.id}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-[hsl(var(--accent)/0.1)] rounded-lg"
+                  >
+                    <Building2 className="w-3 h-3" />
+                    {getLocalizedName(dept)}
+                  </span>
+                ))}
+                {user.departments.length > 2 && (
+                  <span className="px-2 py-1 text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg">
+                    +{user.departments.length - 2}
+                  </span>
+                )}
+              </>
+            ) : user.department ? (
+              <span className="inline-flex items-center gap-1 px-2 py-1 text-xs  bg-[hsl(var(--accent)/0.1)] rounded-lg">
+                <Building2 className="w-3 h-3" />
+                {getLocalizedName(user.department)}
+              </span>
+            ) : (
+              <span className="text-sm text-[hsl(var(--muted-foreground))]">
+                —
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        id: "location",
+        header: t("users.location"),
+        accessor: (user) =>
+          user.locations?.length
+            ? user.locations.map((loc) => getLocalizedName(loc)).join(", ")
+            : user.location
+              ? getLocalizedName(user.location)
+              : "",
+        cell: (user) => (
+          <div className="flex flex-wrap gap-1.5">
+            {user.locations && user.locations.length > 0 ? (
+              <>
+                {user.locations.slice(0, 2).map((loc) => (
+                  <span
+                    key={loc.id}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-lg"
+                  >
+                    <MapPin className="w-3 h-3" />
+                    {getLocalizedName(loc)}
+                  </span>
+                ))}
+                {user.locations.length > 2 && (
+                  <span className="px-2 py-1 text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg">
+                    +{user.locations.length - 2}
+                  </span>
+                )}
+              </>
+            ) : user.location ? (
+              <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-lg">
+                <MapPin className="w-3 h-3" />
+                {getLocalizedName(user.location)}
+              </span>
+            ) : (
+              <span className="text-sm text-[hsl(var(--muted-foreground))]">
+                —
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        id: "status",
+        header: t("users.status"),
+        accessor: (user) => user.is_active,
+        cell: (user) =>
+          user.is_active ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-full">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {t("users.active")}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-full">
+              <XCircle className="w-3.5 h-3.5" />
+              {t("users.inactive")}
+            </span>
+          ),
+      },
+      {
+        id: "actions",
+        header: t("common.actions"),
+        hideable: false,
+        exportable: false,
+        align: "end",
+        headerClassName: "sticky right-0 z-10 bg-[hsl(var(--card))]",
+        className:
+          "sticky right-0 z-10 bg-[hsl(var(--card))] group-hover:bg-[hsl(var(--muted))] transition-colors",
+        cell: (user) => (
+          <button
+            id={`action-btn-${user.id}`}
+            onClick={() => handleDropdownToggle(user.id)}
+            className="p-2 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto hover:bg-[hsl(var(--muted))] transition-opacity"
+          >
+            <MoreHorizontal className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
+          </button>
+        ),
+      },
+    ],
+    [t, handleDropdownToggle],
+  );
+
+  // Saved views store the filters, not the page position.
+  const savedFilters = useMemo<UsersViewFilters>(() => {
+    const f: UsersViewFilters = {};
+    if (search) f.search = search;
+    if (filterRoleIds.length) f.role_ids = filterRoleIds;
+    if (filterDepartmentIds.length) f.department_ids = filterDepartmentIds;
+    if (filterLocationIds.length) f.location_ids = filterLocationIds;
+    if (filterClassificationIds.length)
+      f.classification_ids = filterClassificationIds;
+    return f;
+  }, [
+    search,
+    filterRoleIds,
+    filterDepartmentIds,
+    filterLocationIds,
+    filterClassificationIds,
+  ]);
 
   if (error) {
     return (
@@ -2201,347 +2484,41 @@ export const UsersPage: React.FC = () => {
       </div>
 
       {/* Users Table */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-sm">
-        {isLoading ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--primary)/0.1)] rounded-2xl mb-4">
-              <div className="w-6 h-6 border-2 border-[hsl(var(--primary))] border-t-transparent rounded-full animate-spin" />
-            </div>
-            <p className="text-[hsl(var(--muted-foreground))]">
-              {t("users.loadingUsers")}
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-[hsl(var(--border))]">
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.user")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.email")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.extension")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.phone")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.roles")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.department")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.location")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.status")}
-                      </span>
-                    </th>
-                    <th className="sticky right-0 z-10 bg-[hsl(var(--card))] px-6 py-4 text-right">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("common.actions")}
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[hsl(var(--border))]">
-                  {filteredUsers?.map((user: User) => (
-                    <tr
-                      key={user.id}
-                      className="hover:bg-[hsl(var(--muted)/0.5)] transition-colors group"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-4">
-                          {user.avatar ? (
-                            <img
-                              src={user.avatar}
-                              alt={user.username}
-                              className="w-10 h-10 rounded-xl object-cover ring-2 ring-[hsl(var(--border))]"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] flex items-center justify-center ring-2 ring-[hsl(var(--primary)/0.2)]">
-                              <span className="text-[hsl(var(--primary-foreground))] text-sm font-semibold">
-                                {user.first_name?.[0] || user.username[0]}
-                              </span>
-                            </div>
-                          )}
-                          <div>
-                            <p className="text-sm font-semibold text-[hsl(var(--foreground))] flex items-center gap-2">
-                              {user.first_name} {user.last_name}
-                              {user.is_ad_user && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-700 rounded-full">
-                                  <Building2 className="w-3 h-3" />
-                                  AD
-                                </span>
-                              )}
-                              {realNationalId(user.national_id) && (
-                                <span
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full"
-                                  title={t(
-                                    "users.nafathBadgeTitle",
-                                    "Can sign in with Nafath",
-                                  )}
-                                >
-                                  <Fingerprint className="w-3 h-3" />
-                                  {t("users.nafathBadge", "Nafath")}
-                                </span>
-                              )}
-                            </p>
-                            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                              @{user.username}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                          <span className="text-sm text-[hsl(var(--foreground))] truncate max-w-[200px]">
-                            {user.email}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        {(user as any).extension ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] rounded-lg">
-                            <Phone className="w-3 h-3" />
-                            Ext.{" "}
-                            <CallablePhone
-                              number={(user as any).extension}
-                              showIcon={false}
-                            />
-                          </span>
-                        ) : (
-                          <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        {user.phone ? (
-                          <div className="flex items-center gap-2">
-                            {/* the + sign goes to the end when changing to arabic so adding dir="ltr" */}
-                            <CallablePhone
-                              number={user.phone}
-                              className="text-sm"
-                            />
-                          </div>
-                        ) : (
-                          <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                            {t("users.noPhone")}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {user.is_super_admin && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg shadow-sm">
-                              <Shield className="w-3 h-3" />
-                              {t("profile.superAdmin")}
-                            </span>
-                          )}
-                          {user.roles?.slice(0, 2).map((role) => (
-                            <span
-                              key={role.id}
-                              className="px-2 py-1 text-xs font-medium bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] rounded-lg inline-flex items-center gap-1"
-                            >
-                              {role.is_department_manager && (
-                                <Crown className="w-3 h-3 text-indigo-500" />
-                              )}
-                              {getLocalizedName(role)}
-                            </span>
-                          ))}
-                          {(user.roles?.length || 0) > 2 && (
-                            <span className="px-2 py-1 text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg">
-                              +{user.roles!.length - 2}
-                            </span>
-                          )}
-                          {!user.is_super_admin &&
-                            (!user.roles || user.roles.length === 0) && (
-                              <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                                {t("users.noRoles")}
-                              </span>
-                            )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {user.departments && user.departments.length > 0 ? (
-                            <>
-                              {user.departments.slice(0, 2).map((dept) => (
-                                <span
-                                  key={dept.id}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-[hsl(var(--accent)/0.1)] rounded-lg"
-                                >
-                                  <Building2 className="w-3 h-3" />
-                                  {getLocalizedName(dept)}
-                                </span>
-                              ))}
-                              {user.departments.length > 2 && (
-                                <span className="px-2 py-1 text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg">
-                                  +{user.departments.length - 2}
-                                </span>
-                              )}
-                            </>
-                          ) : user.department ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs  bg-[hsl(var(--accent)/0.1)] rounded-lg">
-                              <Building2 className="w-3 h-3" />
-                              {getLocalizedName(user.department)}
-                            </span>
-                          ) : (
-                            <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                              —
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {user.locations && user.locations.length > 0 ? (
-                            <>
-                              {user.locations.slice(0, 2).map((loc) => (
-                                <span
-                                  key={loc.id}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-lg"
-                                >
-                                  <MapPin className="w-3 h-3" />
-                                  {getLocalizedName(loc)}
-                                </span>
-                              ))}
-                              {user.locations.length > 2 && (
-                                <span className="px-2 py-1 text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg">
-                                  +{user.locations.length - 2}
-                                </span>
-                              )}
-                            </>
-                          ) : user.location ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-lg">
-                              <MapPin className="w-3 h-3" />
-                              {getLocalizedName(user.location)}
-                            </span>
-                          ) : (
-                            <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                              —
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        {user.is_active ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-full">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            {t("users.active")}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-full">
-                            <XCircle className="w-3.5 h-3.5" />
-                            {t("users.inactive")}
-                          </span>
-                        )}
-                      </td>
-                      <td className="sticky right-0 z-10 bg-[hsl(var(--card))] group-hover:bg-[hsl(var(--muted))] px-6 py-4 text-right transition-colors">
-                        <button
-                          id={`action-btn-${user.id}`}
-                          onClick={() => handleDropdownToggle(user.id)}
-                          className="p-2 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto hover:bg-[hsl(var(--muted))] transition-opacity"
-                        >
-                          <MoreHorizontal className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            <div className="px-6 py-4 border-t border-[hsl(var(--border))] flex flex-col sm:flex-row items-center justify-between gap-4 bg-[hsl(var(--muted)/0.3)]">
-              <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("common.showing")}{" "}
-                <span className="font-semibold text-[hsl(var(--foreground))]">
-                  {(page - 1) * limit + 1}
-                </span>{" "}
-                {t("users.to")}{" "}
-                <span className="font-semibold text-[hsl(var(--foreground))]">
-                  {Math.min(page * limit, data?.total_items || 0)}
-                </span>{" "}
-                {t("common.of")}{" "}
-                <span className="font-semibold text-[hsl(var(--foreground))]">
-                  {data?.total_items || 0}
-                </span>{" "}
-                {t("users.users")}
-              </p>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] rounded-lg border border-[hsl(var(--border))] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-5 h-5 rtl:-rotate-180" />
-                </button>
-
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum: number;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (page <= 3) {
-                      pageNum = i + 1;
-                    } else if (page >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = page - 2 + i;
-                    }
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => setPage(pageNum)}
-                        className={cn(
-                          "w-10 h-10 rounded-lg text-sm font-semibold transition-all",
-                          page === pageNum
-                            ? "bg-linear-to-br from-primary to-accent text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary)/0.3)]"
-                            : "text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] hover:border-[hsl(var(--border))] border border-transparent",
-                        )}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] rounded-lg border border-[hsl(var(--border))] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight className="w-5 h-5 rtl:-rotate-180" />
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+      <DataTable<User, UsersViewFilters>
+        data={filteredUsers}
+        columns={columns}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        rowClassName={() => "group"}
+        caption={t("users.title")}
+        pagination={{
+          page,
+          pageSize: limit,
+          totalItems: data?.total_items ?? 0,
+          onPageChange: setPage,
+          onPageSizeChange: (size) => {
+            setLimit(size);
+            setPage(1);
+          },
+          pageSizeOptions: [10, 20, 50, 100],
+        }}
+        savedViews={{
+          storageKey: "users.savedViews",
+          filters: savedFilters,
+          onApplyFilters: (f) => {
+            setSearch(f?.search ?? "");
+            setFilterRoleIds(f?.role_ids ?? []);
+            setFilterDepartmentIds(f?.department_ids ?? []);
+            setFilterLocationIds(f?.location_ids ?? []);
+            setFilterClassificationIds(f?.classification_ids ?? []);
+            setPage(1);
+          },
+        }}
+        emptyState={{
+          icon: <UsersIcon className="w-6 h-6" />,
+          title: t("users.noUsers"),
+        }}
+      />
 
       {/* Action Dropdown - rendered as fixed portal */}
       {activeDropdown && dropdownPosition && (
@@ -3519,7 +3496,7 @@ export const UsersPage: React.FC = () => {
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("users.phone")}{" "}
-                    {isEPM940 ? (
+                    {USER_PHONE_REQUIRED ? (
                       <span className="text-destructive">*</span>
                     ) : null}
                   </label>

@@ -17,9 +17,10 @@ export type {
 } from "./HierarchicalTreeSelect";
 export { TreeSelect } from "./TreeSelect";
 export type { TreeSelectNode } from "../../utils/treeUtils";
-export { LocationPicker } from "./LocationPicker";
+// LocationPicker / LocationPickerModal are NOT re-exported here: they pull in
+// leaflet + Google Maps, and this barrel is imported by the app shell. Import
+// them from "./LocationPicker" / "./LocationPickerModal" directly.
 export type { LocationData } from "./LocationPicker";
-export { LocationPickerModal } from "./LocationPickerModal";
 export {
   PasswordChecklist,
   getPasswordRequirements,

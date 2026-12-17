@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { format, startOfToday } from "date-fns";
 import {
   ArrowLeft,
   Truck,
@@ -38,6 +38,11 @@ import { userApi, locationApi, classificationApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import type { User } from "../../types";
 import { parseApiError } from "./apiError";
+import {
+  UNIT_FIELD_RULES,
+  breaksUnitRule,
+  type UnitRuleField,
+} from "./unitFieldRules";
 
 type Form = {
   name: string;
@@ -259,21 +264,37 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     };
   const text = (k: keyof Form) => (e: { target: { value: string } }) =>
     set(k)(e.target.value as never);
+  const upperText =
+    (k: "chassis_number" | "plate_number") =>
+    (e: { target: { value: string } }) =>
+      set(k)(e.target.value.toUpperCase());
 
   const missing = {
     name: !form.name.trim(),
+    unique_id: !form.unique_id.trim(),
+    chassis_number: !form.chassis_number.trim(),
     plate_number: !form.plate_number.trim(),
     resource_type_id: !form.resource_type_id,
     location_id: !form.location_id,
     classification_ids: form.classification_ids.length === 0,
   };
   const partnerNeedsDriver = !!form.partner_user_id && !form.driver_user_id;
-  const isValid = !Object.values(missing).some(Boolean) && !partnerNeedsDriver;
+  // Checked on every keystroke, not only on save
+  const badFormat = (k: UnitRuleField) =>
+    breaksUnitRule(k, form[k], existing?.[k]);
+  const isValid =
+    !Object.values(missing).some(Boolean) &&
+    !(Object.keys(UNIT_FIELD_RULES) as UnitRuleField[]).some(badFormat) &&
+    !partnerNeedsDriver;
   const required = t("common.required", "Required");
   const err = (k: keyof Form) =>
     submitted && k in missing && missing[k as keyof typeof missing]
       ? required
       : serverErrors[k]?.[0] || undefined;
+  const ruleErr = (k: UnitRuleField) =>
+    badFormat(k)
+      ? t(UNIT_FIELD_RULES[k].key, UNIT_FIELD_RULES[k].message)
+      : err(k);
 
   const goBack = () => navigate("/unit-management/units");
 
@@ -326,15 +347,12 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     onError: (e) => {
       const { status, message, fields } = parseApiError(e);
       if (status === 409) {
-        setServerErrors({
-          unique_id: [
-            message ||
-              t(
-                "unitManagement.unitCodeExists",
-                "This Unique ID already exists",
-              ),
-          ],
-        });
+        // Duplicate: toast only, no inline field error.
+        setServerErrors({});
+        toast.error(
+          message ||
+            t("unitManagement.unitCodeExists", "This Unique ID already exists"),
+        );
       } else {
         setServerErrors(fields);
         toast.error(
@@ -383,7 +401,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           required
           value={form.name}
           onChange={text("name")}
-          error={err("name")}
+          error={ruleErr("name")}
         />
         <Input
           label={t("unitManagement.alternateName", "Alternate Name")}
@@ -394,22 +412,31 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         />
         <Input
           label={t("unitManagement.uniqueId", "Unique ID")}
+          required
+          inputMode="numeric"
+          maxLength={5}
+          placeholder="12345"
           value={form.unique_id}
           onChange={text("unique_id")}
-          error={err("unique_id")}
+          error={ruleErr("unique_id")}
         />
         <Input
           label={t("unitManagement.chassisNumber", "Chassis Number")}
+          required
+          maxLength={7}
+          placeholder="CHA-123"
           value={form.chassis_number}
-          onChange={text("chassis_number")}
-          error={err("chassis_number")}
+          onChange={upperText("chassis_number")}
+          error={ruleErr("chassis_number")}
         />
         <Input
           label={t("unitManagement.plateNumber", "Plate Number")}
           required
+          maxLength={8}
+          placeholder="ABC-1234"
           value={form.plate_number}
-          onChange={text("plate_number")}
-          error={err("plate_number")}
+          onChange={upperText("plate_number")}
+          error={ruleErr("plate_number")}
         />
         <Select
           label={t("unitManagement.unitType", "Unit Type")}
@@ -472,6 +499,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
             value={form.active_till_date}
             onChange={(d) => set("active_till_date")(d)}
             disabled={!form.is_active}
+            disabledDate={{ before: startOfToday() }}
             placeholder={t("unitManagement.activeTillDate", "Active Till Date")}
           />
         </div>

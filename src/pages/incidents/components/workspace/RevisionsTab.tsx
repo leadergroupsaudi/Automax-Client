@@ -25,6 +25,7 @@ import type {
 } from "../../../../types";
 import { stateTone } from "@/utils/incidentTone";
 import { saveAs } from "file-saver";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 
 const PAGE_LIMIT = 10;
 
@@ -129,10 +130,7 @@ export function RevisionsTab({
     // ExcelJS loads on demand (export click only).
     try {
       setExporting(true);
-      const excelNamespace = (await import("exceljs")) as unknown as {
-        default?: typeof import("exceljs");
-      } & typeof import("exceljs");
-      const ExcelJS = excelNamespace.default ?? excelNamespace;
+      const ExcelJS = await loadExcelJS();
       const PAGE_SIZE = 100;
       const fetchPage = (p: number) =>
         incidentApi.getRevisions(incidentId, {

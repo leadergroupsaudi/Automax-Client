@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { CODE_FIELD_ENABLED } from "@/utils/fieldConfig";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,7 @@ import {
   Power,
   MoreHorizontal,
 } from "lucide-react";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import {
   departmentApi,
@@ -544,10 +545,6 @@ export const DepartmentsPage: React.FC = () => {
     setErrors({});
   };
 
-  const isEPM940 =
-    window.APP_CONFIG?.CLIENT === "EPM940" ||
-    import.meta.env.VITE_CLIENT === "EPM940";
-
   const validateDepartmentName = (name: string): string | undefined => {
     const trimmed = name.trim();
 
@@ -576,7 +573,7 @@ export const DepartmentsPage: React.FC = () => {
     if (name_ar && !/^[\u0600-\u06FF0-9\s]+$/.test(name_ar)) {
       newErrors.name_ar = t("departments.invalidArabicName");
     }
-    if (!isEPM940) {
+    if (CODE_FIELD_ENABLED) {
       if (!code) {
         newErrors.code = t("departments.codeRequired", {
           defaultValue: "Department code is required",
@@ -791,7 +788,7 @@ export const DepartmentsPage: React.FC = () => {
               selectedIds.includes(dept.id),
             );
 
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Departments");
 
       worksheet.columns = [
@@ -853,13 +850,13 @@ export const DepartmentsPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Departments");
 
     worksheet.columns = [
       { header: "name (Required)", key: "name", width: 26 },
       { header: "name_ar (Optional)", key: "name_ar", width: 26 },
-      ...(isEPM940
+      ...(!CODE_FIELD_ENABLED
         ? []
         : [{ header: "code (Required)", key: "code", width: 18 }]),
       { header: "description (Optional)", key: "description", width: 30 },
@@ -927,7 +924,7 @@ export const DepartmentsPage: React.FC = () => {
       }
 
       const arrayBuffer = await importFile.arrayBuffer();
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       await workbook.xlsx.load(arrayBuffer);
       const worksheet = workbook.getWorksheet(1);
       if (!worksheet) {
@@ -997,7 +994,7 @@ export const DepartmentsPage: React.FC = () => {
           return;
         }
 
-        if (!isEPM940 && !code) {
+        if (CODE_FIELD_ENABLED && !code) {
           errors.push(
             t("departments.importRowCodeRequired", { row: rowLabel }),
           );
@@ -1959,7 +1956,7 @@ export const DepartmentsPage: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  {!isEPM940 && (
+                  {CODE_FIELD_ENABLED && (
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">

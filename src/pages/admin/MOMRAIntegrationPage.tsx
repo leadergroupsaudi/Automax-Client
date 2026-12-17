@@ -37,6 +37,7 @@ import type {
 import { workflowApi } from "../../api/admin";
 import type { IntegrationExecutionLog } from "../../api/integration";
 import type { ApiResponse } from "../../types";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 // Docs: docs/MOMRA_Outbound_Integration_Spec_v1.0.md
 // Admin page covering:
@@ -133,6 +134,7 @@ const EMPTY_FORM = (workflowId: string): MappingFormState => ({
 
 export const MOMRAIntegrationPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [selectedWorkflowId, setSelectedWorkflowId] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -466,8 +468,15 @@ export const MOMRAIntegrationPage: React.FC = () => {
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => {
-                          if (confirm("Delete this status mapping?"))
+                        onClick={async () => {
+                          if (
+                            await confirm(
+                              t(
+                                "admin.momraDeleteStatusMappingConfirm",
+                                "Delete this status mapping?",
+                              ),
+                            )
+                          )
                             deleteMutation.mutate(m.id);
                         }}
                         className="p-1.5 rounded-lg hover:bg-[hsl(var(--destructive))]/10 text-[hsl(var(--destructive))]"

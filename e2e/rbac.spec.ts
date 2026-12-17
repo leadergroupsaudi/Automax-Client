@@ -6,7 +6,7 @@ test.describe("Role-Based Access Control", () => {
 
     // Admin should see management links in the sidebar
     const sidebar = page.locator(
-      'nav, [class*="sidebar"], [class*="Sidebar"], aside'
+      'nav, [class*="sidebar"], [class*="Sidebar"], aside',
     );
     await expect(sidebar.first()).toBeVisible({ timeout: 10000 });
 
@@ -49,7 +49,7 @@ test.describe("Role-Based Access Control", () => {
       // If visible, it might be disabled
       const isDisabled = await createBtn.isDisabled().catch(() => false);
       console.log(
-        `Create button visible for viewer: ${isVisible}, disabled: ${isDisabled}`
+        `Create button visible for viewer: ${isVisible}, disabled: ${isDisabled}`,
       );
     }
     // Either way, this test documents what a viewer sees
@@ -94,7 +94,7 @@ test.describe("Role-Based Access Control", () => {
       // Khalid can access admin (has some permissions) — check that
       // at least the admin panel loaded
       const sidebar = page.locator(
-        'nav, [class*="sidebar"], [class*="Sidebar"], aside'
+        'nav, [class*="sidebar"], [class*="Sidebar"], aside',
       );
       const hasSidebar = await sidebar
         .first()

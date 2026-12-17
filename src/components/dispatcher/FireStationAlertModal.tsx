@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { dispatcherApi, type FireStation } from "../../api/dispatcher";
 import { useFireStations } from "../../pages/dispatcher/useDispatchData";
 import FireStationMap from "./FireStationMap";
+import { showZetronAlarmResult } from "./zetronAlarmToast";
 
 /**
  * Shown when creating an incident from the dispatcher: pick fire stations on
@@ -61,10 +62,13 @@ export function FireStationAlertModal({
 
   const alertMutation = useMutation({
     mutationFn: () => dispatcherApi.alertFireStations(selectedIds),
-    onSuccess: () => {
-      toast.success(
-        t("dispatcher.alertSent", "Fire stations alerted successfully"),
-      );
+    onSuccess: (report) => {
+      // With the Zetron alarm enabled the toast says which stations failed.
+      if (report) showZetronAlarmResult(report, t);
+      else
+        toast.success(
+          t("dispatcher.alertSent", "Fire stations alerted successfully"),
+        );
       onProceed();
     },
     onError: (error) =>

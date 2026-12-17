@@ -1,3 +1,5 @@
+import { isZkffClient } from "./zkff";
+
 // Country dialing metadata used by PhoneNumberInput. `pattern` validates the
 // national significant number (no country code, no trunk "0", digits only);
 // `example` is shown as the input placeholder for that country.
@@ -123,7 +125,7 @@ export const PHONE_COUNTRIES: PhoneCountry[] = [
     iso2: "IN",
     name: "India",
     dialCode: "91",
-    pattern: /^[1-9]\d{9}$/,
+    pattern: /^[6-9]\d{9}$/,
     example: "81234 56789",
   },
   {
@@ -156,7 +158,7 @@ export const PHONE_COUNTRIES: PhoneCountry[] = [
   },
 ];
 
-export const DEFAULT_PHONE_COUNTRY = "SA";
+export const DEFAULT_PHONE_COUNTRY = isZkffClient ? "KW" : "SA";
 
 // Longest dial code first so "+966…" never matches a shorter code by accident
 const BY_DIAL_CODE_LENGTH = [...PHONE_COUNTRIES].sort(

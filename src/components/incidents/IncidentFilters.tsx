@@ -28,6 +28,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { PERMISSIONS } from "@/constants/permissions";
 import usePermissions from "@/hooks/usePermissions";
 import { useDebounce } from "@/hooks/useDebounce";
+import { isNazahaClient } from "@/utils/nazaha";
 
 // Column configuration (shared across pages)
 export interface ColumnConfig {
@@ -95,6 +96,10 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
     filter.reporter_phone_search || "",
   );
   const [reporterPhoneError, setReporterPhoneError] = useState("");
+  const [callerNumberInput, setCallerNumberInput] = useState(
+    filter.caller_number_search || "",
+  );
+  const [callerNumberError, setCallerNumberError] = useState("");
   const [momraRefNum, setMomraRefNum] = useState(filter.momra_ref || "");
   const columnConfigRef = useRef<HTMLDivElement>(null);
   const { hasPermission, isSuperAdmin } = usePermissions();
@@ -427,11 +432,14 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
     });
   }
   if (filter.location_ids && filter.location_ids.length > 0) {
+    const locationLabel = isNazahaClient
+      ? t("nazaha.processingBranch")
+      : t("common.location", "Location");
     const label =
       filter.location_ids.length === 1
         ? findTreeNodeName(locationsData?.data || [], filter.location_ids[0]) ||
-          t("common.location", "Location")
-        : `${t("common.location", "Location")} (${filter.location_ids.length})`;
+          locationLabel
+        : `${locationLabel} (${filter.location_ids.length})`;
     filterBadges.push({
       key: "location_ids",
       label,
@@ -510,6 +518,13 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
       onClear: () => onFilterChange("reporter_phone_search", undefined),
     });
   }
+  if (filter.caller_number_search) {
+    filterBadges.push({
+      key: "caller_number_search",
+      label: `${t("nazaha.callerNumber", "Caller Number")}: ${filter.caller_number_search}`,
+      onClear: () => onFilterChange("caller_number_search", undefined),
+    });
+  }
   if (filter.momra_ref) {
     filterBadges.push({
       key: "momra_ref",
@@ -535,6 +550,23 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
     return () => window.clearTimeout(timeoutId);
   }, [reporterPhoneInput, filter.reporter_phone_search, onFilterChange]);
 
+  useEffect(() => {
+    setCallerNumberInput(filter.caller_number_search || "");
+  }, [filter.caller_number_search]);
+
+  useEffect(() => {
+    const currentValue = (filter.caller_number_search || "").trim();
+    const nextValue = callerNumberInput.trim();
+
+    if (currentValue === nextValue) return;
+
+    const timeoutId = window.setTimeout(() => {
+      onFilterChange("caller_number_search", nextValue || undefined);
+    }, 400);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [callerNumberInput, filter.caller_number_search, onFilterChange]);
+
   const debouncedMomraSearch = useDebounce(momraRefNum, 600);
 
   useEffect(() => {
@@ -558,7 +590,11 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
           <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
           <input
             type="text"
-            placeholder={t("incidents.searchPlaceholder")}
+            placeholder={
+              isNazahaClient
+                ? t("incidents.searchPlaceholderWithReporterName")
+                : t("incidents.searchPlaceholder")
+            }
             value={filter.search || ""}
             onChange={(e) =>
               onFilterChange("search", e.target.value || undefined)
@@ -834,8 +870,16 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             onSelectionChange={(ids) =>
               onFilterChange("location_ids", ids.length ? ids : undefined)
             }
-            label={t("common.location")}
-            placeholder={t("common.allLocations")}
+            label={
+              isNazahaClient
+                ? t("nazaha.processingBranch")
+                : t("common.location")
+            }
+            placeholder={
+              isNazahaClient
+                ? t("nazaha.allProcessingBranches")
+                : t("common.allLocations")
+            }
             leafOnly={false}
           />
           <div>
@@ -990,6 +1034,41 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
                 )}
               />
               {reporterPhoneError && (
+                <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
+                  {t("users.invalidPhone")}
+                </p>
+              )}
+            </div>
+          ) : null}
+          {isNazahaClient && hasReporterPhonePermission ? (
+            <div>
+              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                {t("nazaha.callerNumber", "Caller Number")}
+              </label>
+              <Input
+                value={callerNumberInput}
+                type="tel"
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCallerNumberInput(value);
+                  if (value && !/^\+?\d*$/.test(value)) {
+                    setCallerNumberError(
+                      t("common.invalidPhoneNumber", "invalid phone number"),
+                    );
+                  } else {
+                    setCallerNumberError("");
+                  }
+                }}
+                placeholder={t("nazaha.callerNumber", "Caller Number")}
+                inputMode="tel"
+                className={cn(
+                  "w-full px-3 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2",
+                  callerNumberError
+                    ? "border-[hsl(var(--destructive))] focus:border-[hsl(var(--destructive))] focus:ring-[hsl(var(--destructive)/0.2)]"
+                    : "border-[hsl(var(--border))] focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary)/0.2)]",
+                )}
+              />
+              {callerNumberError && (
                 <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
                   {t("users.invalidPhone")}
                 </p>

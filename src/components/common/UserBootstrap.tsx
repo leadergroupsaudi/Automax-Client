@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useAuthStore } from "../../stores/authStore";
-import { useAppDispatch } from "../../hooks/redux";
-import { fetchUsers } from "../../store/usersSlice";
+import { useAllUsers } from "../../hooks/useAllUsers";
 import SoftPhone from "../sip/Softphone";
 import { useSettings } from "../../contexts/SettingsContext";
 import { useSoftphoneStore } from "../../stores/softphoneStore";
@@ -16,7 +15,6 @@ export const UserBootstrap: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { user, isAuthenticated } = useAuthStore();
-  const dispatch = useAppDispatch();
   const { settings } = useSettings();
   // Use zustand selectors so this component re-renders only when the
   // specific slice it reads changes. Subscribing to the full store via
@@ -43,11 +41,9 @@ export const UserBootstrap: React.FC<{ children: React.ReactNode }> = ({
     (window.APP_CONFIG?.CTI_PROVIDER ?? import.meta.env.VITE_CTI_PROVIDER) ===
     "cintrix";
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      dispatch(fetchUsers());
-    }
-  }, [isAuthenticated, dispatch]);
+  // Warm the shared user list once signed in (no-op until authenticated).
+  // Data is not read here, so refetches don't re-render this component.
+  useAllUsers();
 
   const { showWarning, remainingSeconds, totalWarningSeconds, stayLoggedIn } =
     useInactivityTimeout();

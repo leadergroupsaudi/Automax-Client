@@ -32,6 +32,10 @@ interface AudioPlayerProps {
   getSrc?: (activity: AudioAccessActivity) => Promise<AudioAccessGrant>;
   fileName?: string;
   onDownload?: () => void;
+  /** Total time (seconds) to show before the audio loads. */
+  initialDuration?: number;
+  /** Called with the real length (seconds) once the audio loads. */
+  onDurationChange?: (seconds: number) => void;
   className?: string;
 }
 
@@ -63,6 +67,8 @@ export function AudioPlayer({
   getSrc,
   fileName,
   onDownload,
+  initialDuration,
+  onDurationChange,
   className,
 }: AudioPlayerProps) {
   const { t } = useTranslation();
@@ -75,7 +81,11 @@ export function AudioPlayer({
   const grantRef = useRef<{ url: string; expiresAt: number } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const onDurationChangeRef = useRef(onDurationChange);
+  onDurationChangeRef.current = onDurationChange;
+  const [duration, setDuration] = useState(
+    initialDuration && initialDuration > 0 ? initialDuration : 0,
+  );
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
   // Static mode preloads metadata, so it starts loading; gated mode has no
@@ -90,7 +100,10 @@ export function AudioPlayer({
     if (!audio) return;
 
     const handleLoadedMetadata = () => {
-      setDuration(audio.duration);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setDuration(audio.duration);
+        onDurationChangeRef.current?.(audio.duration);
+      }
       setIsLoading(false);
     };
 
@@ -222,6 +235,7 @@ export function AudioPlayer({
     const audio = audioRef.current;
     const progressBar = progressRef.current;
     if (!audio || !progressBar || isLoading || !duration) return;
+    if (gated && !grantRef.current) return;
 
     const rect = progressBar.getBoundingClientRect();
     const offset = isRtlElement(progressBar)

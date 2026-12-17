@@ -145,7 +145,8 @@ export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
     !!filter.end_date ||
     filter.cooperation_status !== undefined ||
     !!filter.reporter_phone ||
-    !!filter.reporter_phone_search
+    !!filter.reporter_phone_search ||
+    !!filter.caller_number_search
   );
 
   // Keep the shared filter store in sync so "All Incidents" and the sidebar's

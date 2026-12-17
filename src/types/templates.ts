@@ -19,6 +19,7 @@ export interface NotificationTemplate {
   subject_ar: string;
   body_ar: string;
   variables: string;
+  variable_defaults?: string;
 
   is_active: boolean;
 
@@ -38,6 +39,7 @@ export interface NotificationTemplateCreatePayload {
   description?: string;
 
   variables: string;
+  variable_defaults?: string;
 
   subject_en: string;
   body_en: string;

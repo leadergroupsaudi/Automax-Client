@@ -6,6 +6,8 @@ import "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { attachOsmBaseLayer } from "../../utils/mapProvider";
+import { useMapDefaultCenter } from "../../hooks/useMapConfig";
+import { formatDistance, formatDuration } from "../../utils/roadRoute";
 import MapFallbackNotice from "../maps/MapFallbackNotice";
 import {
   DEFAULT_PIN_COLOR,
@@ -48,7 +50,9 @@ export default function IncidentsLeafletMap({
   onDropIncident,
   focusPoint,
   routePath,
+  routeInfo,
   links,
+  onContextPoint,
 }: IncidentsMapProps) {
   const focusMarkerRef = useRef<L.Marker | null>(null);
   const onDropRef = useRef(onDropIncident);
@@ -105,15 +109,21 @@ export default function IncidentsLeafletMap({
       fireDrop.current(incidentId, dataRefs.current.get(id) ?? d),
     );
   });
+  const center = useMapDefaultCenter();
+  const centerRef = useRef(center);
+  centerRef.current = center;
+  const markerCountRef = useRef(markers.length);
+  markerCountRef.current = markers.length;
   const selectedRef = useRef<string | null>(selectedId);
   const prevSelectedRef = useRef<string | null>(null);
   selectedRef.current = selectedId;
 
   useEffect(() => {
     if (!mapEl.current) return;
+    const { latitude, longitude, zoom } = centerRef.current;
     const map = L.map(mapEl.current, { zoomControl: true }).setView(
-      [24.7136, 46.6753],
-      10,
+      [latitude, longitude],
+      zoom,
     );
     attachOsmBaseLayer(map);
     const cluster = L.markerClusterGroup({
@@ -281,6 +291,13 @@ export default function IncidentsLeafletMap({
     });
   }, [markers]);
 
+  // The configured default center (Settings → Map) loads after mount; move
+  // there while there are no pins to fit to.
+  useEffect(() => {
+    if (markerCountRef.current > 0) return;
+    mapRef.current?.setView([center.latitude, center.longitude], center.zoom);
+  }, [center.latitude, center.longitude, center.zoom]);
+
   // Fit to all pins only when the set of incidents changes.
   const markerKey = `${markers.length}:${markers[0]?.id ?? ""}:${markers[markers.length - 1]?.id ?? ""}`;
   useEffect(() => {
@@ -361,15 +378,27 @@ export default function IncidentsLeafletMap({
     const latLngs = routePath.map(
       (p) => [p.latitude, p.longitude] as [number, number],
     );
-    const group = L.layerGroup([
+    const layers: L.Layer[] = [
       L.polyline(latLngs, { color: "#ffffff", weight: 9, opacity: 1 }),
       L.polyline(latLngs, { color: ROUTE_COLOR, weight: 5, opacity: 1 }),
-    ]).addTo(map);
+    ];
+    if (routeInfo) {
+      const mid = latLngs[Math.floor(latLngs.length / 2)];
+      const label = `${formatDistance(routeInfo.distanceM)} · ${formatDuration(routeInfo.durationS)}`;
+      const icon = L.divIcon({
+        className: "",
+        iconSize: undefined as unknown as L.PointExpression,
+        iconAnchor: [0, 0],
+        html: `<div style="transform:translate(-50%,16px);background:${ROUTE_COLOR};color:#fff;font:600 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:9999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff">${label}</div>`,
+      });
+      layers.push(L.marker(mid, { icon, interactive: false, keyboard: false }));
+    }
+    const group = L.layerGroup(layers).addTo(map);
     map.fitBounds(L.latLngBounds(latLngs), { padding: [50, 50] });
     return () => {
       group.remove();
     };
-  }, [routePath]);
+  }, [routePath, routeInfo]);
 
   // Unit → incident road lines: solid, with a white casing for contrast.
   useEffect(() => {
@@ -390,6 +419,28 @@ export default function IncidentsLeafletMap({
       group.remove();
     };
   }, [links]);
+
+  // Right-click reports the point so the host can offer "create incident".
+  const onContextRef = useRef(onContextPoint);
+  onContextRef.current = onContextPoint;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const onContext = (e: L.LeafletMouseEvent) => {
+      if (!onContextRef.current) return;
+      e.originalEvent.preventDefault();
+      onContextRef.current({
+        latitude: e.latlng.lat,
+        longitude: e.latlng.lng,
+        clientX: e.originalEvent.clientX,
+        clientY: e.originalEvent.clientY,
+      });
+    };
+    map.on("contextmenu", onContext);
+    return () => {
+      map.off("contextmenu", onContext);
+    };
+  }, []);
 
   return (
     <div className="relative h-full w-full">

@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Maximize2, MapPin, Minimize2, Search, X } from "lucide-react";
+import { Maximize2, MapPin, Minimize2, Plus, Search, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { usePermissions } from "../../hooks/usePermissions";
+import { PERMISSIONS } from "../../constants/permissions";
 import { cn } from "@/lib/utils";
 import IncidentsMap from "../../components/dispatcher/IncidentsMap";
 import type {
+  MapContextPoint,
   FocusPoint,
   IncidentMapMarker,
   MapLink,
 } from "../../components/dispatcher/incidentMap.types";
 import { useMapProvider } from "../../utils/mapProvider";
+import { useMapSearchEnabled } from "../../hooks/useMapConfig";
 import {
   searchGooglePlaces,
   type PlaceSuggestion,
@@ -67,6 +72,7 @@ export function DispatcherMapPanel({
   selectedId,
   onSelect,
   onDropIncident,
+  onAlertIncident,
 }: {
   incidents: DummyIncident[];
   selectedId: string | null;
@@ -74,6 +80,9 @@ export function DispatcherMapPanel({
   onSelect: (id: string) => void;
   // eslint-disable-next-line no-unused-vars
   onDropIncident: (incidentId: string, target: IncidentMapMarker) => void;
+  /** The responders panel's Alert button (defaults to the drop handler). */
+  // eslint-disable-next-line no-unused-vars
+  onAlertIncident?: (incidentId: string, target: IncidentMapMarker) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [layer, setLayer] = useState<Layer>("all");
@@ -96,6 +105,8 @@ export function DispatcherMapPanel({
   const [focus, setFocus] = useState<FocusPoint | null>(null);
 
   const { provider } = useMapProvider();
+  // Search box, switchable in Settings → Map configuration.
+  const searchEnabled = useMapSearchEnabled();
   const [results, setResults] = useState<PlaceSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -185,6 +196,58 @@ export function DispatcherMapPanel({
   );
   const [entity, setEntity] = useState<MapEntity | null>(null);
 
+  // Right-click on the map offers "Create incident here", which opens the
+  // create form prefilled with that point's coordinates.
+  const navigate = useNavigate();
+  const { hasPermission } = usePermissions();
+  const canCreateIncident = hasPermission(PERMISSIONS.INCIDENTS_CREATE);
+  const mapBoxRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<{
+    latitude: number;
+    longitude: number;
+    x: number;
+    y: number;
+  } | null>(null);
+  const handleContext = useCallback((pt: MapContextPoint) => {
+    const box = mapBoxRef.current?.getBoundingClientRect();
+    if (!box) return;
+    setMenu({
+      latitude: pt.latitude,
+      longitude: pt.longitude,
+      x: pt.clientX - box.left,
+      y: pt.clientY - box.top,
+    });
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: Event) => {
+      if (
+        e instanceof MouseEvent &&
+        menuRef.current?.contains(e.target as Node)
+      )
+        return;
+      setMenu(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    window.addEventListener("mousedown", close);
+    window.addEventListener("wheel", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("wheel", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
+  const createHere = () => {
+    if (!menu) return;
+    navigate("/incidents/new", {
+      state: {
+        mapPrefill: { latitude: menu.latitude, longitude: menu.longitude },
+      },
+    });
+  };
+
   // Live tracking: each unit's assigned incident (`incident_id` on the unit).
   // Known incidents come from the list; the rest are fetched by id.
   const assignedIds = useMemo(
@@ -223,6 +286,10 @@ export function DispatcherMapPanel({
   const [routePath, setRoutePath] = useState<
     { latitude: number; longitude: number }[] | null
   >(null);
+  const [routeInfo, setRouteInfo] = useState<{
+    distanceM: number;
+    durationS: number;
+  } | null>(null);
   const selectedIncident = selectedId
     ? incidents.find((i) => i.id === selectedId)
     : undefined;
@@ -479,56 +546,58 @@ export function DispatcherMapPanel({
             ))}
           </div>
         ) : null}
-        <div className="relative ms-2 w-72 max-w-[45%]">
-          <Search className="pointer-events-none absolute start-2.5 top-2 h-4 w-4 text-[hsl(var(--muted-foreground))]" />
-          <input
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            onFocus={() => setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && results[0]) goTo(results[0]);
-              if (e.key === "Escape") setOpen(false);
-            }}
-            placeholder={t("dispatcher.searchMap", "Search the map")}
-            className="h-8 w-full rounded-md border border-[hsl(var(--border))] bg-transparent ps-8 pe-7 text-xs outline-none"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={clearSearch}
-              aria-label={t("common.clear", "Clear")}
-              className="absolute end-1.5 top-1.5 text-[hsl(var(--muted-foreground))]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          ) : null}
-          {open && query.trim().length >= 3 ? (
-            <ul className="absolute start-0 top-9 w-full overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg">
-              {searching ? (
-                <li className="px-3 py-2 text-xs text-[hsl(var(--muted-foreground))]">
-                  {t("common.loading", "Loading…")}
-                </li>
-              ) : results.length === 0 ? (
-                <li className="px-3 py-2 text-xs text-[hsl(var(--muted-foreground))]">
-                  {t("common.noResults", "No results")}
-                </li>
-              ) : (
-                results.map((r, idx) => (
-                  <li key={`${r.label}-${idx}`}>
-                    <button
-                      type="button"
-                      onClick={() => goTo(r)}
-                      className="flex w-full items-start gap-2 px-3 py-2 text-start text-xs hover:bg-[hsl(var(--muted))]"
-                    >
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span className="line-clamp-2">{r.label}</span>
-                    </button>
+        {searchEnabled ? (
+          <div className="relative ms-2 w-72 max-w-[45%]">
+            <Search className="pointer-events-none absolute start-2.5 top-2 h-4 w-4 text-[hsl(var(--muted-foreground))]" />
+            <input
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              onFocus={() => setOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && results[0]) goTo(results[0]);
+                if (e.key === "Escape") setOpen(false);
+              }}
+              placeholder={t("dispatcher.searchMap", "Search the map")}
+              className="h-8 w-full rounded-md border border-[hsl(var(--border))] bg-transparent ps-8 pe-7 text-xs outline-none"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t("common.clear", "Clear")}
+                className="absolute end-1.5 top-1.5 text-[hsl(var(--muted-foreground))]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
+            {open && query.trim().length >= 3 ? (
+              <ul className="absolute start-0 top-9 w-full overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg">
+                {searching ? (
+                  <li className="px-3 py-2 text-xs text-[hsl(var(--muted-foreground))]">
+                    {t("common.loading", "Loading…")}
                   </li>
-                ))
-              )}
-            </ul>
-          ) : null}
-        </div>
+                ) : results.length === 0 ? (
+                  <li className="px-3 py-2 text-xs text-[hsl(var(--muted-foreground))]">
+                    {t("common.noResults", "No results")}
+                  </li>
+                ) : (
+                  results.map((r, idx) => (
+                    <li key={`${r.label}-${idx}`}>
+                      <button
+                        type="button"
+                        onClick={() => goTo(r)}
+                        className="flex w-full items-start gap-2 px-3 py-2 text-start text-xs hover:bg-[hsl(var(--muted))]"
+                      >
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                        <span className="line-clamp-2">{r.label}</span>
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         <span className="ms-auto flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))]">
           <MapPin className="h-3.5 w-3.5 text-primary" />
           {t("dispatcher.itemsOnMap", "{{count}} on map", {
@@ -557,7 +626,7 @@ export function DispatcherMapPanel({
           )}
         </button>
       </div>
-      <div className="relative min-h-0 flex-1">
+      <div ref={mapBoxRef} className="relative min-h-0 flex-1">
         <IncidentsMap
           markers={markers}
           selectedId={selectedId}
@@ -565,8 +634,31 @@ export function DispatcherMapPanel({
           onDropIncident={onDropIncident}
           focusPoint={focus}
           routePath={routePath}
+          routeInfo={routeInfo}
           links={links}
+          onContextPoint={canCreateIncident ? handleContext : undefined}
         />
+        {menu ? (
+          <div
+            ref={menuRef}
+            role="menu"
+            style={{ left: menu.x, top: menu.y }}
+            className="absolute z-[1100] min-w-44 overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] py-1 shadow-lg"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={createHere}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-start text-xs font-medium hover:bg-[hsl(var(--muted))]"
+            >
+              <Plus className="h-3.5 w-3.5 text-primary" />
+              {t("dispatcher.createIncidentHere", "Create incident here")}
+            </button>
+            <div className="px-3 pb-1 text-[10px] text-[hsl(var(--muted-foreground))]">
+              {menu.latitude.toFixed(5)}, {menu.longitude.toFixed(5)}
+            </div>
+          </div>
+        ) : null}
         {mode !== "live" &&
         selectedIncident &&
         hasCoordinates(selectedIncident) ? (
@@ -574,7 +666,8 @@ export function DispatcherMapPanel({
             key={selectedIncident.id}
             incident={selectedIncident}
             onRoute={setRoutePath}
-            onAlert={onDropIncident}
+            onRouteInfo={setRouteInfo}
+            onAlert={onAlertIncident ?? onDropIncident}
           />
         ) : null}
         <StationDropDock incidents={incidents} onDrop={onDropIncident} />

@@ -10,6 +10,9 @@ const pushGuardEntry = () => {
   );
 };
 
+/** True when the current history entry is the extra one added for the Back button. */
+export const isGuardEntry = () => !!window.history.state?.[GUARD_STATE_KEY];
+
 /**
  * Warns before leaving the current page with unsaved changes.
  * - Refresh / tab close: the browser's native "Leave site?" prompt.

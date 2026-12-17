@@ -6,14 +6,12 @@ export const documentKeys = {
   all: ["documents"] as const,
   files: (parentId?: string) =>
     [...documentKeys.all, "files", parentId ?? "root"] as const,
-  search: (query: string) =>
-    [...documentKeys.all, "search", query] as const,
+  search: (query: string) => [...documentKeys.all, "search", query] as const,
   fileInfo: (fileId: string) =>
     [...documentKeys.all, "fileInfo", fileId] as const,
   comments: (fileId: string) =>
     [...documentKeys.all, "comments", fileId] as const,
-  tags: (fileId: string) =>
-    [...documentKeys.all, "tags", fileId] as const,
+  tags: (fileId: string) => [...documentKeys.all, "tags", fileId] as const,
   versions: (fileId: string) =>
     [...documentKeys.all, "versions", fileId] as const,
 };

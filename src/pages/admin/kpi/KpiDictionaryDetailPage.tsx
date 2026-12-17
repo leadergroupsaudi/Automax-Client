@@ -1,3 +1,4 @@
+import { KPI_BULK_IMPORT_ENABLED } from "@/api/client";
 import React, { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -36,6 +37,7 @@ import {
   Scale,
   Database,
   CheckCircle2,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   useStrategicKPIDetail,
@@ -98,6 +100,7 @@ import type {
 } from "../../../types/kpi";
 import { formatBaselinePeriod } from "../../../types/kpi";
 import type { KpiAction } from "../../../types/kpi";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const statusColorMap: Record<string, string> = {
   draft: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
@@ -216,7 +219,11 @@ const MetricRollupCard: React.FC<MetricRollupCardProps> = ({
   const { data: rollup } = useKpiMetricDisplayRollup(kpiType, kpiId, m.id);
 
   const hasData = !!rollup?.has_data;
-  const hasTarget = hasData && rollup?.target != null;
+  // The period's approved target is shown with or without approved data;
+  // achievement needs both (the server only sends it then).
+  const hasTarget = rollup?.target != null;
+  const pendingTarget =
+    !hasTarget && rollup?.pending_target != null ? rollup.pending_target : null;
   const achievement =
     hasTarget && rollup?.achievement_capped != null
       ? rollup.achievement_capped
@@ -309,11 +316,24 @@ const MetricRollupCard: React.FC<MetricRollupCardProps> = ({
               ? formatValue(m, rollup.target)
               : "No target set"}
           </p>
+          {pendingTarget !== null && (
+            <p
+              className="text-[10px] text-amber-600 dark:text-amber-400 truncate"
+              title={`A target of ${formatValue(m, pendingTarget)} is ${rollup?.pending_target_status ?? "draft"} — it counts once approved`}
+            >
+              {rollup?.pending_target_status === "submitted"
+                ? "Submitted"
+                : rollup?.pending_target_status === "returned"
+                  ? "Returned"
+                  : "Draft"}{" "}
+              target {formatValue(m, pendingTarget)} — awaiting approval
+            </p>
+          )}
           <p
             className="text-[10px] text-blue-600 dark:text-blue-400 truncate"
             title={
               rollup?.is_fallback_period
-                ? `No data for the current period yet — showing ${periodLabel}, the most recent period with approved data`
+                ? `Nothing for the current period yet — showing ${periodLabel}, the most recent period with approved data or an approved target`
                 : `${rollup?.entry_count ?? 0} approved entr${rollup?.entry_count === 1 ? "y" : "ies"} for ${periodLabel}`
             }
           >
@@ -340,7 +360,7 @@ const MetricRollupCard: React.FC<MetricRollupCardProps> = ({
             {rollup?.is_fallback_period && (
               <span
                 className="ms-1 text-blue-500 dark:text-blue-400"
-                title="Current period has no data — showing the most recent period that does"
+                title="Nothing for the current period yet — showing the most recent period with approved data or an approved target"
               >
                 (latest)
               </span>
@@ -358,7 +378,9 @@ const MetricRollupCard: React.FC<MetricRollupCardProps> = ({
               ? "No Data"
               : !hasTarget
                 ? "No target for this period"
-                : `${achievement!.toFixed(2)}%`}
+                : achievement === null
+                  ? "—"
+                  : `${achievement.toFixed(2)}%`}
           </span>
         </div>
       </div>
@@ -398,9 +420,10 @@ const DUPLICATE_METRIC_NAME_MSG =
 
 export const KpiDictionaryDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const confirm = useConfirm();
   const { type, id } = useParams<{ type: string; id: string }>();
   const navigate = useNavigate();
-  // const { canCreateKpi } = usePermissions(); // hidden with the import button
+  const { canCreateKpi } = usePermissions();
   const permissions = usePermissions();
   const kpiAccess = useKpiAccess();
   // An action needs both the role permission and the user's collaborator
@@ -712,6 +735,15 @@ export const KpiDictionaryDetailPage: React.FC = () => {
   const handleCreateMetric = async () => {
     if (!metricForm.name.trim()) {
       toast.error("Name is required");
+      return;
+    }
+    if (
+      metricForm.calculation_type === "Formula" &&
+      !metricForm.formula?.trim()
+    ) {
+      toast.error(
+        "Formula is required when Calculation Type is Formula (see Formula Readiness)",
+      );
       return;
     }
     if (isDuplicateMetricName(metricForm.name)) {
@@ -1612,8 +1644,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
           {canUpdateKpi() && (
             <div className="flex justify-end gap-2">
-              {/* Metrics import hidden for now — bulk import is not working as expected.
-              {canCreateKpi() && (
+              {KPI_BULK_IMPORT_ENABLED && canCreateKpi() && (
                 <Link
                   to="/goals/kpi/metrics/import"
                   className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
@@ -1622,7 +1653,6 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   {t("kpi.metricsImport.button")}
                 </Link>
               )}
-              */}
               <Button
                 size="sm"
                 variant="outline"
@@ -1696,13 +1726,6 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                       ...p,
                       display_order: Number(e.target.value),
                     }))
-                  }
-                />
-                <Input
-                  label="Unit"
-                  value={metricForm.unit}
-                  onChange={(e) =>
-                    setMetricForm((p) => ({ ...p, unit: e.target.value }))
                   }
                 />
                 {metricForm.unit === "Custom" && (
@@ -1790,7 +1813,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 <div className="p-4 border-t border-slate-200 dark:border-slate-700/60 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <Select
-                      label="Calculation Type *"
+                      label="Calculation Type"
                       value={metricForm.calculation_type}
                       onChange={(e) =>
                         setMetricForm((p) => ({
@@ -1816,7 +1839,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                       ]}
                     />
                     <Select
-                      label="Direction *"
+                      label="Direction"
                       value={metricForm.direction}
                       onChange={(e) =>
                         setMetricForm((p) => ({
@@ -1877,7 +1900,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                       ]}
                     />
                     <Select
-                      label="Aggregation Method *"
+                      label="Aggregation Method"
                       value={metricForm.aggregation_method}
                       onChange={(e) =>
                         setMetricForm((p) => ({
@@ -2098,7 +2121,11 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                       ]}
                     />
                     <Textarea
-                      label="Formula (optional)"
+                      label={
+                        metricForm.calculation_type === "Formula"
+                          ? "Formula *"
+                          : "Formula (optional)"
+                      }
                       value={metricForm.formula}
                       onChange={(e) =>
                         setMetricForm((p) => ({
@@ -2259,7 +2286,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Metric Code *"
+                  label="Metric Code"
                   value={configForm.metric_code ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2269,7 +2296,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Select
-                  label="Metric Status *"
+                  label="Metric Status"
                   value={configForm.metric_status ?? "Active"}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2296,7 +2323,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Weight (%) *"
+                  label="Weight (%)"
                   type="number"
                   step="0.1"
                   min={0}
@@ -2315,7 +2342,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Baseline *"
+                  label="Baseline"
                   type="number"
                   value={configForm.baseline_value ?? 0}
                   disabled={!canUpdateKpi() || configLocked}
@@ -2347,7 +2374,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
                 <div className="sm:col-span-2 lg:col-span-4">
                   <Textarea
-                    label="Metric Description *"
+                    label="Metric Description"
                     rows={2}
                     value={configForm.metric_description ?? ""}
                     disabled={!canUpdateKpi()}
@@ -2360,7 +2387,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 </div>
 
                 <Select
-                  label="Calculation Type *"
+                  label="Calculation Type"
                   value={configForm.calculation_type ?? "Direct Value"}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2389,7 +2416,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   ]}
                 />
                 <Select
-                  label="Direction *"
+                  label="Direction"
                   value={configForm.direction ?? "Higher is Better"}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2408,7 +2435,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   ]}
                 />
                 <Select
-                  label="Unit *"
+                  label="Unit"
                   value={configForm.unit ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2435,7 +2462,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   ]}
                 />
                 <Select
-                  label="Decimal Precision *"
+                  label="Decimal Precision"
                   value={String(configForm.decimal_precision ?? 2)}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2458,7 +2485,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 />
 
                 <Select
-                  label="Aggregation Method *"
+                  label="Aggregation Method"
                   value={configForm.aggregation_method ?? "Sum"}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2490,7 +2517,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   ]}
                 />
                 <Select
-                  label="Reporting Frequency *"
+                  label="Reporting Frequency"
                   value={configForm.reporting_frequency ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2508,7 +2535,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   ]}
                 />
                 <Input
-                  label="Target Source *"
+                  label="Target Source"
                   value={
                     configForm.calculation_type === "Formula"
                       ? "Formula"
@@ -2539,7 +2566,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 />
 
                 <Input
-                  label="Numerator Label *"
+                  label="Numerator Label"
                   value={configForm.numerator_label ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2549,7 +2576,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Numerator Variable Code *"
+                  label="Numerator Variable Code"
                   value={configForm.numerator_variable_code ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2564,7 +2591,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Denominator Label *"
+                  label="Denominator Label"
                   value={configForm.denominator_label ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2574,7 +2601,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Denominator Variable Code *"
+                  label="Denominator Variable Code"
                   value={configForm.denominator_variable_code ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2590,7 +2617,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 />
 
                 <Input
-                  label="Metric Owner *"
+                  label="Metric Owner"
                   value={configForm.metric_owner_id ?? ""}
                   disabled={!canUpdateKpi()}
                   placeholder="User UUID"
@@ -2601,7 +2628,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Input
-                  label="Data Source *"
+                  label="Data Source"
                   value={configForm.data_source ?? ""}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2611,7 +2638,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   }
                 />
                 <Select
-                  label="Evidence Required *"
+                  label="Evidence Required"
                   value={configForm.evidence_required ? "Yes" : "No"}
                   disabled={!canUpdateKpi()}
                   onChange={(e) =>
@@ -2914,8 +2941,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     </div>
                     {canContribute() && (
                       <button
-                        onClick={() => {
-                          if (window.confirm("Delete this check-in?")) {
+                        onClick={async () => {
+                          if (
+                            await confirm(
+                              t("goals.detail.deleteCheckInConfirm"),
+                            )
+                          ) {
                             deleteCheckIn.mutate(ci.id);
                           }
                         }}
@@ -3025,8 +3056,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                           </div>
                           {isOwn && (
                             <button
-                              onClick={() => {
-                                if (window.confirm("Delete this comment?")) {
+                              onClick={async () => {
+                                if (
+                                  await confirm(
+                                    t("goals.detail.deleteCommentConfirm"),
+                                  )
+                                ) {
                                   deleteComment.mutate(c.id);
                                 }
                               }}

@@ -20,8 +20,7 @@ export const reviewKeys = {
     [...reviewKeys.cycles(), params] as const,
   cycleDetail: (id: string) => [...reviewKeys.cycles(), id] as const,
   assignments: () => [...reviewKeys.all, "assignments"] as const,
-  assignmentDetail: (id: string) =>
-    [...reviewKeys.assignments(), id] as const,
+  assignmentDetail: (id: string) => [...reviewKeys.assignments(), id] as const,
   cycleAssignments: (cycleId: string) =>
     [...reviewKeys.assignments(), "cycle", cycleId] as const,
   myReviews: (page: number, limit: number) =>
@@ -57,8 +56,7 @@ export function useReviewCycle(id: string) {
 export function useCreateCycle() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: ReviewCycleCreateRequest) =>
-      reviewApi.createCycle(data),
+    mutationFn: (data: ReviewCycleCreateRequest) => reviewApi.createCycle(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: reviewKeys.cycles() });
       toast.success("Review cycle created");

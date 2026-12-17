@@ -10,6 +10,8 @@ import { usePermissions } from "../../../hooks/usePermissions";
 import { Button } from "../../../components/ui/Button";
 import { Modal } from "../../../components/ui/Modal";
 import type { PerformanceBand } from "../../../types/kpi";
+import { useTranslation } from "react-i18next";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const GlobalBandEditor: React.FC<{
   band?: PerformanceBand;
@@ -56,6 +58,8 @@ const GlobalBandEditor: React.FC<{
 };
 
 export const KpiPerformanceBandsPage: React.FC = () => {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
   const { data: bands, isLoading, error } = usePerformanceBands();
   const { data: allCards } = useKpiCardDefinitions();
   const upsertBand = useUpsertPerformanceBand();
@@ -93,7 +97,7 @@ export const KpiPerformanceBandsPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Remove this KPI's threshold override?")) {
+    if (await confirm(t("kpi.removeThresholdOverrideConfirm"))) {
       await deleteBand.mutateAsync(id);
     }
   };

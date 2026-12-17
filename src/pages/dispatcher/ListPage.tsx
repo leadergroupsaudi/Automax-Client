@@ -17,12 +17,20 @@ import { cn } from "@/lib/utils";
 import { isAxiosError } from "axios";
 import {
   INCIDENT_DRAG_TYPE,
+  pinHtml,
+  pinSize,
   type IncidentMapMarker,
 } from "../../components/dispatcher/incidentMap.types";
-import { dispatcherApi } from "../../api/dispatcher";
+import {
+  dispatcherApi,
+  servicePointApi,
+  type ZetronAlarmReport,
+} from "../../api/dispatcher";
+import { useFireStations } from "./useDispatchData";
 import { DispatcherMapPanel } from "./DispatcherMapPanel";
 import { IncidentDetailModal } from "./IncidentDetailModal";
 import { FireStationAlertModal } from "../../components/dispatcher/FireStationAlertModal";
+import { showZetronAlarmResult } from "../../components/dispatcher/zetronAlarmToast";
 import { STATUS_COLORS, type DummyIncident } from "./dummyIncidents";
 import {
   DISPATCHED_TAB_STATE_CODES,
@@ -53,6 +61,36 @@ const PRIORITY_BADGE: Record<number, string> = {
 };
 
 type Tab = "waiting" | "dispatched";
+
+/**
+ * When dragging a ticket onto the map, the browser's default drag ghost is a
+ * full-width snapshot of the ticket card. That ghost is too wide to aim
+ * precisely at a fire-station pin, so a click sometimes lands on the wrong
+ * station. We replace it with a small yellow pin (same shape as an incident
+ * marker on the map) so the user can see which station they're over.
+ *
+ * The pin DOM has to be in the live document for `setDragImage` to render
+ * it, so we position it off-screen and reuse the same element for every
+ * drag. The anchor is at the pin's tip (bottom-center) so the hotspot
+ * matches what the eye expects.
+ */
+const DRAG_PIN_COLOR = "#f59e0b"; // amber-500, matches the "waiting" pin colour
+const DRAG_PIN_KIND = "incident" as const;
+
+let dragGhostEl: HTMLDivElement | null = null;
+function getDragGhost(): HTMLDivElement {
+  if (dragGhostEl) return dragGhostEl;
+  const el = document.createElement("div");
+  el.innerHTML = pinHtml(DRAG_PIN_KIND, DRAG_PIN_COLOR, false);
+  // Off-screen but still laid out, so the browser can rasterise it.
+  el.style.position = "fixed";
+  el.style.top = "-1000px";
+  el.style.left = "-1000px";
+  el.style.pointerEvents = "none";
+  document.body.appendChild(el);
+  dragGhostEl = el;
+  return el;
+}
 
 /**
  * Dispatcher view: status tabs, a searchable incident list and a clustered
@@ -210,13 +248,41 @@ export function DispatcherListPage() {
   // Only incidents with coordinates can be plotted on the map.
   const mappable = useMemo(() => incidents.filter(hasCoordinates), [incidents]);
 
-  // Alerting a fire station (drop on its pin, or the responders panel).
+  // Dropping an incident on a fire station pushes it to that station
+  // (POST /dispatch/fcm/push, with the incident). The responders panel's Alert
+  // button uses POST /dispatch/fire-station-alerts instead.
+  const { servicePoints } = useFireStations();
   const pushMutation = useMutation({
-    mutationFn: (v: { serviceId: string; incidentId: string }) =>
-      dispatcherApi.alertFireStations([v.serviceId]),
+    mutationFn: async (v: {
+      serviceId: string;
+      incidentId: string;
+      via: "drop" | "alert";
+    }): Promise<ZetronAlarmReport | undefined> => {
+      if (v.via !== "drop") {
+        // With the incident, the Zetron alarm carries its payload and is
+        // written to the incident history.
+        return dispatcherApi.alertFireStations([v.serviceId], v.incidentId);
+      }
+      // Reject (409) before notifying if it is already assigned to the station.
+      const departmentId = (
+        servicePoints.find((s) => s.id === v.serviceId) ??
+        (await servicePointApi.get(v.serviceId))
+      ).department_id;
+      await dispatcherApi.assertIncidentNotAssigned(
+        v.incidentId,
+        departmentId,
+        v.serviceId,
+      );
+      await dispatcherApi.pushToFireStation(v.serviceId, v.incidentId);
+      return undefined; // a push is not a Zetron alarm
+    },
   });
 
-  const assign = (incidentId: string, target: IncidentMapMarker) => {
+  const assign = (
+    incidentId: string,
+    target: IncidentMapMarker,
+    via: "drop" | "alert" = "drop",
+  ) => {
     // Only fire stations can be alerted; units have no assignment endpoint.
     if (target.kind !== "station") return;
     const inc = allIncidents.find((x) => x.id === incidentId);
@@ -248,10 +314,24 @@ export function DispatcherListPage() {
       );
     };
     pushMutation.mutate(
-      { serviceId: target.id, incidentId },
+      { serviceId: target.id, incidentId, via },
       {
-        onSuccess: apply,
+        onSuccess: (report) => {
+          // A failed Zetron alarm must not look like a successful
+          // assignment: show the failure (with the reason) and keep the
+          // incident unassigned. No report = Zetron disabled or a drop push.
+          if (showZetronAlarmResult(report, t)) apply();
+        },
         onError: (error) => {
+          if (isAxiosError(error) && error.response?.status === 409) {
+            toast.error(
+              t(
+                "dispatcher.alreadyAssignedToStation",
+                "incident is already assigned to this fire station",
+              ),
+            );
+            return;
+          }
           const message = isAxiosError(error)
             ? error.response?.data?.message
             : undefined;
@@ -379,6 +459,12 @@ export function DispatcherListPage() {
                   e.dataTransfer.setData(INCIDENT_DRAG_TYPE, i.id);
                   e.dataTransfer.setData("text/plain", i.number);
                   e.dataTransfer.effectAllowed = "move";
+                  // Replace the browser's default card-sized drag ghost with
+                  // a small yellow pin, so the hotspot is a precise tip and
+                  // the user can tell which fire station they're over.
+                  const ghost = getDragGhost();
+                  const { w, h } = pinSize(DRAG_PIN_KIND, false);
+                  e.dataTransfer.setDragImage(ghost, w / 2, h);
                 }}
                 className="cursor-grab active:cursor-grabbing"
               >
@@ -504,6 +590,9 @@ export function DispatcherListPage() {
             selectedId={id ?? null}
             onSelect={select}
             onDropIncident={assign}
+            onAlertIncident={(incidentId, target) =>
+              assign(incidentId, target, "alert")
+            }
           />
         </main>
       </div>

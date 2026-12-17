@@ -1,4 +1,5 @@
-import ExcelJS from "exceljs";
+import type { Workbook } from "exceljs";
+import { loadExcelJS } from "./loadExcelJS";
 import { saveAs } from "file-saver";
 import type { Goal } from "../types/goal";
 
@@ -54,7 +55,7 @@ export async function exportGoalsToXlsx(goals: Goal[]) {
     }
   }
 
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   addSheet(workbook, "Goals", goalRows);
   if (metricRows.length > 0) addSheet(workbook, "Metrics", metricRows);
 
@@ -66,7 +67,7 @@ export async function exportGoalsToXlsx(goals: Goal[]) {
 }
 
 function addSheet(
-  workbook: ExcelJS.Workbook,
+  workbook: Workbook,
   name: string,
   rows: Record<string, string | number>[],
 ) {

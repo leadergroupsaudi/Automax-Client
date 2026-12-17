@@ -18,9 +18,9 @@ import { cn, getLocalizedField } from "@/lib/utils";
 import { Button } from "../ui";
 import { incidentApi } from "../../api/admin";
 import type { IncidentRevisionActionType } from "../../types";
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
-import { useAppSelector } from "../../hooks/redux";
+import { useAllUsers } from "../../hooks/useAllUsers";
 import RenderWithIncidentMentions from "../common/RenderWithIncidentMentions";
 import CallablePhone from "../common/CallablePhone";
 
@@ -39,7 +39,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
   const [filterType, setFilterType] = useState<IncidentRevisionActionType | "">(
     "",
   );
-  const { users } = useAppSelector((state) => state.users);
+  const { users } = useAllUsers();
 
   const actionTypeLabels: Record<IncidentRevisionActionType, string> = {
     field_change: t("revisionHistory.actionTypes.fieldChange"),
@@ -129,7 +129,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
       Mobile: rev.performed_by_phone || rev.performed_by?.phone || "",
     }));
 
-    const workbook = new ExcelJS.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Revisions");
 
     // Same columns as the Revisions tab. ExcelJS reads the column title

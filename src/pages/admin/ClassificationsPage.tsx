@@ -51,7 +51,7 @@ import {
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 
 // Draft criticality row: max_closing_minutes stays nullable in the form so the
@@ -939,7 +939,7 @@ export const ClassificationsPage: React.FC = () => {
           .join("; ");
       };
 
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Classifications");
 
       worksheet.columns = [
@@ -1002,7 +1002,7 @@ export const ClassificationsPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Classifications");
 
     worksheet.columns = [
@@ -1077,7 +1077,7 @@ export const ClassificationsPage: React.FC = () => {
       }
 
       const arrayBuffer = await file.arrayBuffer();
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       await workbook.xlsx.load(arrayBuffer);
       const worksheet = workbook.getWorksheet(1);
       if (!worksheet) {

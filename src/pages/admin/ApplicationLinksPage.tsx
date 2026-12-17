@@ -20,34 +20,13 @@ import {
 import { toast } from "sonner";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { AVAILABLE_ICONS } from "../../constants/applicationLinkIcons";
 
 const resolveImageUrl = (url: string) => {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("/")) return url;
   return `/${url}`;
 };
-
-const AVAILABLE_ICONS = [
-  "ExternalLink",
-  "Link",
-  "Globe",
-  "Mail",
-  "Phone",
-  "Calendar",
-  "FileText",
-  "Settings",
-  "Users",
-  "Briefcase",
-  "Database",
-  "Server",
-  "Cloud",
-  "Code",
-  "BookOpen",
-  "MessageSquare",
-  "Video",
-  "Headphones",
-  "ShoppingCart",
-];
 
 const AVAILABLE_COLORS = [
   {
@@ -483,25 +462,6 @@ const ApplicationLinksPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1">
-                  {t("common.nameAr")}
-                </label>
-                <input
-                  type="text"
-                  dir="rtl"
-                  value={formData.name_ar}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name_ar: e.target.value })
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-                  placeholder={t("common.nameArPlaceholder")}
-                />
-              </div>
-            </div>
-
-            {/* Parent group selector */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1">
                   {t("applicationLinks.parentGroup", "Parent Group")}
                 </label>
                 <select
@@ -539,10 +499,7 @@ const ApplicationLinksPage: React.FC = () => {
                       )}
                 </p>
               </div>
-              <div />
-            </div>
 
-            <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1">
                   {t("applicationLinks.url")}
@@ -567,7 +524,6 @@ const ApplicationLinksPage: React.FC = () => {
                 />
                 {renderFieldError(formErrors.url)}
               </div>
-              <div />
             </div>
 
             <div className="grid grid-cols-2 gap-4">

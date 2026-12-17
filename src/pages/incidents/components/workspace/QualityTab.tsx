@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Bot, FileText, MapPin, ShieldCheck } from "lucide-react";
-import { cn, getLocalizedField } from "@/lib/utils";
+import { cn, getChangeSummary, getLocalizedField } from "@/lib/utils";
 import type { AIQualityFeedback } from "../../../../types";
 
 function formatQualityDate(dateStr?: string): string {
@@ -83,7 +83,7 @@ export function QualityTab({
         .map((w) => w[0]?.toUpperCase() + w.slice(1).toLowerCase())
         .join(" ");
   const drift = `${Number(feedback.distance_meters ?? 0).toFixed(1)} m`;
-  const changeSummary = getLocalizedField(feedback, "changed_summary");
+  const changeSummary = getChangeSummary(feedback);
 
   return (
     <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl p-5 shadow-sm space-y-4">

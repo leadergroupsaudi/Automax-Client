@@ -99,7 +99,7 @@ function AttachmentCardFooter({
           <span className="text-[hsl(var(--card-foreground)/0.8)] truncate">
             {getLocalizedName(entry.from_state)}
           </span>
-          <ChevronRight className="h-3 w-3 text-primary shrink-0 rtl:rotate-180" />
+          <ChevronRight className="h-3 w-3 text-primary shrink-0 rtl:-rotate-180" />
           <span className="text-emerald-700 dark:text-emerald-400 font-semibold truncate">
             {getLocalizedName(entry.to_state)}
           </span>
@@ -362,6 +362,7 @@ export function AttachmentsTab({
       <div className="space-y-4">
         <AttachmentUploadPanel
           audience="internal"
+          incidentId={incidentId}
           uploadFile={(file) => incidentApi.uploadAttachment(incidentId, file)}
           onUploaded={refreshAttachments}
         />

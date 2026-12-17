@@ -32,6 +32,7 @@ import { Button } from "@/components/ui";
 import { BrandingImageUpload } from "@/components/settings/BrandingImageUpload";
 import { settingsApi } from "@/api/settings";
 import { resolveLogoUrl } from "@/utils/publicUrl";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 interface ExportFilters {
   date_from?: string;
@@ -42,6 +43,7 @@ interface ExportFilters {
 
 const ReportTemplatesListPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -130,7 +132,7 @@ const ReportTemplatesListPage: React.FC = () => {
   });
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm(t("reportTemplates.deleteTemplateConfirm"))) return;
+    if (!(await confirm(t("reportTemplates.deleteTemplateConfirm")))) return;
     deleteMutation.mutate(id);
     setOpenMenuId(null);
   };

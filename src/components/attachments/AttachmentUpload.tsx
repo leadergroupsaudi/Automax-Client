@@ -261,6 +261,8 @@ interface AttachmentUploadPanelProps {
   /** Uploads one file; called for each file that passes the checks. */
   uploadFile: (file: File) => Promise<unknown>;
   onUploaded?: () => void;
+  /** Incident the files are uploaded to; links rejected files to it in the Error Log. */
+  incidentId?: string;
 }
 
 /**
@@ -272,6 +274,7 @@ export const AttachmentUploadPanel: React.FC<AttachmentUploadPanelProps> = ({
   audience,
   uploadFile,
   onUploaded,
+  incidentId,
 }) => {
   const { t } = useTranslation();
   const policy = useAttachmentPolicy(audience);
@@ -286,6 +289,7 @@ export const AttachmentUploadPanel: React.FC<AttachmentUploadPanelProps> = ({
 
   const handleFiles = async (files: File[]) => {
     const accepted = await policy.filterFiles(files);
+    policy.logRejectedAttachments(files, accepted, incidentId);
     const { valid } = await imageValidation.validate(accepted);
     setUploads((prev) => [
       ...prev,

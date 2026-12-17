@@ -187,7 +187,9 @@ export const GoalTemplatesPage: React.FC = () => {
                             title={`${m.name} • target ${m.target_value}${m.unit ? " " + m.unit : ""} • weight ${m.weight}`}
                             className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-300"
                           >
-                            <span className="truncate max-w-[120px]">{m.name}</span>
+                            <span className="truncate max-w-[120px]">
+                              {m.name}
+                            </span>
                             <span className="tabular-nums opacity-75">
                               {m.target_value}
                               {m.unit ? m.unit : ""}

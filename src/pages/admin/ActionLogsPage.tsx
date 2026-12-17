@@ -1,15 +1,12 @@
 /* eslint-disable no-unused-vars */
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import {
   Search,
-  ChevronLeft,
-  ChevronRight,
   RefreshCw,
   Filter,
-  Download,
   Activity,
   CheckCircle2,
   XCircle,
@@ -23,12 +20,16 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Button, MultiSelect } from "../../components/ui";
+import {
+  DataTable,
+  type DataTableColumn,
+  type SortingState,
+} from "../../components/ui/DataTable";
 import { actionLogApi, roleApi } from "../../api/admin";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import type { ActionLog, ActionLogFilter, Role } from "../../types";
 import { cn } from "@/lib/utils";
-import ExcelJS from "exceljs";
 
 const actionColors: Record<string, string> = {
   create: "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]",
@@ -97,110 +98,7 @@ const statusColors: Record<string, string> = {
 //   }
 // };
 
-const exportToCSV = (logs: ActionLog[], t: (key: string) => string) => {
-  const headers = [
-    t("actionLogs.time"),
-    t("users.user"),
-    // t("auth.username"),
-    t("actionLogs.action"),
-    t("actionLogs.module"),
-    t("common.description"),
-    // t("actionLogs.oldValue"),
-    // t("actionLogs.newValue"),
-    t("common.status"),
-    // t("actionLogs.ipAddress"),
-  ];
-
-  const rows = logs.map((log) => [
-    new Date(log?.created_at).toLocaleString(),
-    `${log.user?.first_name || ""} ${log?.user?.last_name || ""}`,
-    // log?.user?.username || "",
-    log?.action,
-    log?.module,
-    log?.description,
-    // log?.old_value
-    //   ? getChangedValues(log.old_value, log.new_value).oldText
-    //   : "",
-    // log?.new_value
-    //   ? getChangedValues(log.old_value, log.new_value).newText
-    //   : "",
-    log?.status,
-    // log?.ip_address,
-  ]);
-
-  const csvContent = [headers, ...rows]
-    .map((row) =>
-      row
-        .map((field) => `"${String(field ?? "").replace(/"/g, '""')}"`)
-        .join(","),
-    )
-    .join("\n");
-
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `Action_Logs_${new Date().toISOString().split("T")[0]}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  URL.revokeObjectURL(url);
-};
-
-const exportToExcel = async (logs: ActionLog[], t: (key: string) => string) => {
-  const formattedData = logs.map((log) => ({
-    [t("actionLogs.time")]: new Date(log?.created_at).toLocaleString(),
-    [t("users.user")]:
-      `${log?.user?.first_name || ""} ${log?.user?.last_name || ""}`,
-    // [t("auth.username")]: log?.user?.username,
-    [t("actionLogs.action")]: log?.action,
-    [t("actionLogs.module")]: log?.module,
-    [t("common.description")]: log?.description,
-    // [t("actionLogs.oldValue")]: log?.old_value
-    //   ? getChangedValues(log.old_value, log.new_value).oldText
-    //   : "",
-    // [t("actionLogs.newValue")]: log?.new_value
-    //   ? getChangedValues(log.old_value, log.new_value).newText
-    //   : "",
-    [t("common.status")]: log?.status,
-    // [t("actionLogs.ipAddress")]: log?.ip_address,
-  }));
-
-  const workbook = await new ExcelJS.Workbook();
-  const worksheet = workbook.addWorksheet(t("reports.dataSources.actionLogs"));
-
-  const headers = Object.keys(formattedData[0] ?? {});
-
-  worksheet.columns = headers.map((header, index) => ({
-    header,
-    key: header,
-    width: [22, 22, 18, 15, 18, 40, 40, 40, 14, 20][index] ?? 20,
-  }));
-
-  formattedData.forEach((item) => {
-    worksheet.addRow(item);
-  });
-
-  const excelBuffer = await workbook.xlsx.writeBuffer();
-
-  const blob = new Blob([excelBuffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `Action_Logs_${new Date().toISOString().split("T")[0]}.xlsx`;
-
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  URL.revokeObjectURL(url);
-};
+const formatDate = (dateStr: string) => new Date(dateStr).toLocaleString();
 
 export const ActionLogsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -212,6 +110,26 @@ export const ActionLogsPage: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [selectedLog, setSelectedLog] = useState<ActionLog | null>(null);
+
+  // While the details modal is open, freeze the page behind it. The layout's
+  // <main> is the scroll container (not <body>), so lock both.
+  useEffect(() => {
+    if (!selectedLog) return;
+    const main = document.querySelector("main");
+    const prevBody = document.body.style.overflow;
+    const prevMain = main?.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (main) main.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedLog(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevBody;
+      if (main) main.style.overflow = prevMain ?? "";
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [selectedLog]);
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["admin", "action-logs", filter],
@@ -235,8 +153,6 @@ export const ActionLogsPage: React.FC = () => {
   });
 
   const roles: Role[] = rolesData?.data || [];
-
-  const totalPages = data?.total_pages ?? 1;
 
   const clearFilters = () => {
     setFilter({ page: 1, limit: 20 });
@@ -272,8 +188,6 @@ export const ActionLogsPage: React.FC = () => {
   //   }
   // };
 
-  const [isExporting, setIsExporting] = useState(false);
-
   // Export every log matching the current filters/sort — not just the page
   // on screen. The API caps a page at 100 rows, so fetch all pages (a few
   // at a time) and keep them in order.
@@ -297,28 +211,148 @@ export const ActionLogsPage: React.FC = () => {
     return pages.flat();
   };
 
-  const handleExport = async (format: "csv" | "excel") => {
-    if (!data?.data || data.data.length === 0 || isExporting) return;
-    setIsExporting(true);
-    try {
-      const logs = await fetchAllForExport();
-      if (format === "csv") {
-        exportToCSV(logs, t);
-      } else {
-        await exportToExcel(logs, t);
-      }
-    } catch (err) {
-      console.error("Export failed:", err);
-      toast.error(t("actionLogs.exportFailed"));
-    } finally {
-      setIsExporting(false);
-    }
-  };
+  // Saved views store the filters, not the page position.
+  const savedFilters = useMemo(() => {
+    const { page: _page, limit: _limit, ...rest } = filter;
+    return Object.fromEntries(
+      Object.entries(rest).filter(
+        ([, v]) =>
+          v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
+      ),
+    ) as ActionLogFilter;
+  }, [filter]);
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleString();
-  };
+  // The API sorts by time only; map the Time column to the `sort` param.
+  const sorting = useMemo<SortingState | null>(
+    () =>
+      filter.sort ? { id: "created_at", desc: filter.sort === "desc" } : null,
+    [filter.sort],
+  );
+
+  const columns = useMemo<DataTableColumn<ActionLog>[]>(
+    () => [
+      {
+        id: "created_at",
+        header: t("actionLogs.time"),
+        accessor: (log) => log.created_at,
+        exportValue: (log) => formatDate(log.created_at),
+        sortable: true,
+        hideable: false,
+        cell: (log) => (
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+            <span
+              dir="ltr"
+              className="text-sm text-[hsl(var(--foreground))] whitespace-nowrap"
+            >
+              {formatDate(log.created_at)}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "user",
+        header: t("users.user"),
+        accessor: (log) =>
+          `${log.user?.first_name || ""} ${log.user?.last_name || ""}`,
+        cell: (log) => (
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] flex items-center justify-center">
+              <span className="text-[hsl(var(--primary-foreground))] text-xs font-semibold">
+                {log.user?.first_name?.[0] || log.user?.username?.[0] || "U"}
+              </span>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-[hsl(var(--foreground))]">
+                {log.user?.first_name} {log.user?.last_name}
+              </p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                @{log.user?.username}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "action",
+        header: t("actionLogs.action"),
+        accessor: (log) => log.action,
+        cell: (log) => (
+          <span
+            className={cn(
+              "px-2.5 py-1 text-xs font-semibold rounded-lg capitalize",
+              actionColors[log.action] ||
+                "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
+            )}
+          >
+            {t(`actionLogs.actionTypes.${log.action}`, {
+              defaultValue: log.action,
+            })}
+          </span>
+        ),
+      },
+      {
+        id: "module",
+        header: t("actionLogs.module"),
+        accessor: (log) => log.module,
+        cell: (log) => (
+          <span className="text-sm text-[hsl(var(--foreground))] capitalize">
+            {log.module}
+          </span>
+        ),
+      },
+      {
+        id: "description",
+        header: t("common.description"),
+        accessor: (log) => log.description,
+        cell: (log) => (
+          <p className="text-sm text-[hsl(var(--foreground))] max-w-xs truncate">
+            {log.description}
+          </p>
+        ),
+      },
+      {
+        id: "status",
+        header: t("common.status"),
+        accessor: (log) => log.status,
+        cell: (log) => (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full",
+              statusColors[log.status] ||
+                "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
+            )}
+          >
+            {log.status === "success" ? (
+              <CheckCircle2 className="w-3.5 h-3.5" />
+            ) : (
+              <XCircle className="w-3.5 h-3.5" />
+            )}
+            {t(`actionLogs.statuses.${log.status}`, {
+              defaultValue: log.status,
+            })}
+          </span>
+        ),
+      },
+      {
+        id: "actions",
+        header: t("actionLogs.actions"),
+        hideable: false,
+        exportable: false,
+        align: "end",
+        cell: (log) => (
+          <button
+            onClick={() => setSelectedLog(log)}
+            className="p-2 hover:bg-[hsl(var(--muted))] rounded-lg transition-colors"
+            title={t("users.viewDetails")}
+          >
+            <Eye className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+          </button>
+        ),
+      },
+    ],
+    [t],
+  );
 
   if (error) {
     return (
@@ -370,29 +404,6 @@ export const ActionLogsPage: React.FC = () => {
           >
             {showStats ? t("actionLogs.hideStats") : t("actionLogs.showStats")}
           </Button>
-          {/* {hasPermission(PERMISSIONS.ACTION_LOGS_EXPORT) && (
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Download className="w-4 h-4" />}
-              onClick={() => handleExport("csv")}
-            >
-              {t("actionLogs.exportCsv")}
-            </Button>
-          )} */}
-          {hasPermission(PERMISSIONS.ACTION_LOGS_EXPORT) && (
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Download className="w-4 h-4" />}
-              onClick={() => handleExport("excel")}
-              disabled={isExporting}
-            >
-              {isExporting
-                ? t("common.exporting")
-                : t("actionLogs.exportExcel")}
-            </Button>
-          )}
         </div>
       </div>
 
@@ -672,577 +683,393 @@ export const ActionLogsPage: React.FC = () => {
       </div>
 
       {/* Action Logs Table */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
-        {isLoading ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--primary)/0.1)] rounded-2xl mb-4">
-              <div className="w-6 h-6 border-2 border-[hsl(var(--primary))] border-t-transparent rounded-full animate-spin" />
-            </div>
-            <p className="text-[hsl(var(--muted-foreground))]">
-              {t("actionLogs.loadingActionLogs")}
-            </p>
-          </div>
-        ) : data?.data?.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-[hsl(var(--muted))] rounded-2xl mb-4">
-              <Activity className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
-            </div>
-            <p className="text-[hsl(var(--foreground))] font-medium mb-1">
-              {t("actionLogs.noActionLogsFound")}
-            </p>
-            <p className="text-[hsl(var(--muted-foreground))] text-sm">
-              {hasActiveFilters
-                ? t("actionLogs.tryAdjustingFilters")
-                : t("actionLogs.userActionsWillAppearHere")}
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-[hsl(var(--border))]">
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("actionLogs.time")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("users.user")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("actionLogs.action")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("actionLogs.module")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("common.description")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-start">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("common.status")}
-                      </span>
-                    </th>
-                    <th className="px-6 py-4 text-end">
-                      <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                        {t("actionLogs.actions")}
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[hsl(var(--border))]">
-                  {data?.data?.map((log: ActionLog) => (
-                    <tr
-                      key={log.id}
-                      className="hover:bg-[hsl(var(--muted)/0.5)] transition-colors"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                          <span
-                            dir="ltr"
-                            className="text-sm text-[hsl(var(--foreground))] whitespace-nowrap"
-                          >
-                            {formatDate(log.created_at)}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] flex items-center justify-center">
-                            <span className="text-[hsl(var(--primary-foreground))] text-xs font-semibold">
-                              {log.user?.first_name?.[0] ||
-                                log.user?.username?.[0] ||
-                                "U"}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-                              {log.user?.first_name} {log.user?.last_name}
-                            </p>
-                            <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                              @{log.user?.username}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={cn(
-                            "px-2.5 py-1 text-xs font-semibold rounded-lg capitalize",
-                            actionColors[log.action] ||
-                              "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
-                          )}
-                        >
-                          {t(`actionLogs.actionTypes.${log.action}`, {
-                            defaultValue: log.action,
-                          })}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-[hsl(var(--foreground))] capitalize">
-                          {log.module}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="text-sm text-[hsl(var(--foreground))] max-w-xs truncate">
-                          {log.description}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full",
-                            statusColors[log.status] ||
-                              "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
-                          )}
-                        >
-                          {log.status === "success" ? (
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          ) : (
-                            <XCircle className="w-3.5 h-3.5" />
-                          )}
-                          {t(`actionLogs.statuses.${log.status}`, {
-                            defaultValue: log.status,
-                          })}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <button
-                          onClick={() => setSelectedLog(log)}
-                          className="p-2 hover:bg-[hsl(var(--muted))] rounded-lg transition-colors"
-                          title={t("users.viewDetails")}
-                        >
-                          <Eye className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            <div className="px-6 py-4 border-t border-[hsl(var(--border))] flex flex-col sm:flex-row items-center justify-between gap-4 bg-[hsl(var(--muted)/0.3)]">
-              <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("common.showing")}{" "}
-                <span className="font-semibold text-[hsl(var(--foreground))]">
-                  {((filter.page || 1) - 1) * (filter.limit || 20) + 1}
-                </span>{" "}
-                {t("common.to")}{" "}
-                <span className="font-semibold text-[hsl(var(--foreground))]">
-                  {Math.min(
-                    (filter.page || 1) * (filter.limit || 20),
-                    data?.total_items || 0,
-                  )}
-                </span>{" "}
-                {t("common.of")}{" "}
-                <span className="font-semibold text-[hsl(var(--foreground))]">
-                  {data?.total_items || 0}
-                </span>{" "}
-                {t("actionLogs.logs")}
-              </p>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() =>
-                    setFilter({
-                      ...filter,
-                      page: Math.max(1, (filter.page || 1) - 1),
-                    })
-                  }
-                  disabled={(filter.page || 1) === 1}
-                  className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] rounded-lg border border-[hsl(var(--border))] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum: number;
-                    const currentPage = filter.page || 1;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => setFilter({ ...filter, page: pageNum })}
-                        className={cn(
-                          "w-10 h-10 rounded-lg text-sm font-semibold transition-all",
-                          currentPage === pageNum
-                            ? "bg-linear-to-br from-primary to-accent text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary)/0.3)]"
-                            : "text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] hover:border-[hsl(var(--border))] border border-transparent",
-                        )}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  onClick={() =>
-                    setFilter({
-                      ...filter,
-                      page: Math.min(totalPages, (filter.page || 1) + 1),
-                    })
-                  }
-                  disabled={(filter.page || 1) === totalPages}
-                  className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--card))] rounded-lg border border-[hsl(var(--border))] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+      <DataTable<ActionLog, ActionLogFilter>
+        data={data?.data}
+        columns={columns}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        caption={t("reports.dataSources.actionLogs")}
+        sorting={sorting}
+        onSortingChange={(s) =>
+          setFilter((f) => ({
+            ...f,
+            sort: s ? (s.desc ? "desc" : "asc") : undefined,
+            page: 1,
+          }))
+        }
+        manualSorting
+        pagination={{
+          page: filter.page || 1,
+          pageSize: filter.limit || 20,
+          totalItems: data?.total_items ?? 0,
+          onPageChange: (page) => setFilter((f) => ({ ...f, page })),
+          onPageSizeChange: (limit) =>
+            setFilter((f) => ({ ...f, limit, page: 1 })),
+          pageSizeOptions: [10, 20, 50, 100],
+        }}
+        savedViews={{
+          storageKey: "actionLogs.savedViews",
+          filters: savedFilters,
+          onApplyFilters: (f) =>
+            setFilter((prev) => ({ ...f, page: 1, limit: prev.limit })),
+        }}
+        export={
+          hasPermission(PERMISSIONS.ACTION_LOGS_EXPORT)
+            ? {
+                fileName: "Action_Logs",
+                formats: ["xlsx"],
+                fetchAllRows: fetchAllForExport,
+              }
+            : undefined
+        }
+        emptyState={{
+          icon: <Activity className="w-6 h-6" />,
+          title: t("actionLogs.noActionLogsFound"),
+          description: hasActiveFilters
+            ? t("actionLogs.tryAdjustingFilters")
+            : t("actionLogs.userActionsWillAppearHere"),
+        }}
+      />
 
       {/* Detail Modal */}
-      {selectedLog && (
-        <div className="fixed inset-0 bg-[hsl(var(--foreground)/0.6)] backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-[hsl(var(--card))] rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden animate-scale-in">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-                  <Activity className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">
-                    {t("actionLogs.actionLogDetails")}
-                  </h3>
-                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                    {formatDate(selectedLog.created_at)}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedLog(null)}
-                className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] rounded-xl transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="overflow-y-auto max-h-[calc(90vh-140px)] p-6 space-y-6">
-              {/* User Info - Who performed the action */}
-              <div className="flex items-center gap-4 p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl border border-[hsl(var(--border))]">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] flex items-center justify-center shadow-lg">
-                  <User className="w-6 h-6 text-white" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    {t("actionLogs.actionPerformedBy")}
-                  </p>
-                  <p className="font-semibold text-[hsl(var(--foreground))] text-lg">
-                    {selectedLog.user?.first_name && selectedLog.user?.last_name
-                      ? `${selectedLog.user.first_name} ${selectedLog.user.last_name}`
-                      : selectedLog.user?.username || t("users.unknownUser")}
-                  </p>
-                  <div className="flex items-center gap-4 mt-1">
-                    <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                      {selectedLog.user?.email || t("common.notAvailable")}
-                    </p>
-                    {selectedLog.user?.username && (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                        {/* {selectedLog.user.username} */}
-                      </p>
-                    )}
+      {selectedLog &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 bg-[hsl(var(--foreground)/0.6)] backdrop-blur-sm flex items-center justify-center z-50 p-4 overscroll-contain"
+          >
+            <div className="bg-[hsl(var(--card))] rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden animate-scale-in">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
+                    <Activity className="w-5 h-5 text-white" />
                   </div>
-                </div>
-              </div>
-
-              {/* Action Details */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    {t("actionLogs.action")}
-                  </p>
-                  <span
-                    className={cn(
-                      "px-3 py-1.5 text-sm font-semibold rounded-lg capitalize inline-block",
-                      actionColors[selectedLog.action] ||
-                        "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
-                    )}
-                  >
-                    {t(`actionLogs.actionTypes.${selectedLog.action}`, {
-                      defaultValue: selectedLog.action,
-                    })}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    {t("common.status")}
-                  </p>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-full",
-                      statusColors[selectedLog.status] ||
-                        "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
-                    )}
-                  >
-                    {selectedLog.status === "success" ? (
-                      <CheckCircle2 className="w-4 h-4" />
-                    ) : (
-                      <XCircle className="w-4 h-4" />
-                    )}
-                    {t(`actionLogs.statuses.${selectedLog.status}`, {
-                      defaultValue: selectedLog.status,
-                    })}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    {t("actionLogs.module")}
-                  </p>
-                  <p className="text-sm text-[hsl(var(--foreground))] capitalize">
-                    {selectedLog.module}
-                  </p>
-                </div>
-              </div>
-
-              {/* Description */}
-              <div>
-                <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                  {t("common.description")}
-                </p>
-                <p className="text-sm text-[hsl(var(--foreground))]">
-                  {selectedLog.description}
-                </p>
-              </div>
-
-              {/* Resource ID */}
-              {selectedLog.resource_id && (
-                <div>
-                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    {t("actionLogs.resourceId")}
-                  </p>
-                  <p className="text-sm text-[hsl(var(--foreground))] font-mono bg-[hsl(var(--muted))] px-3 py-2 rounded-lg">
-                    {selectedLog.resource_id}
-                  </p>
-                </div>
-              )}
-
-              {/* IP & User Agent */}
-              <div className="grid grid-cols-1 gap-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Globe className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">
-                      {t("actionLogs.ipAddress")}
-                    </p>
-                  </div>
-                  <p className="text-sm text-[hsl(var(--foreground))] font-mono">
-                    {selectedLog.ip_address}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    {t("users.userAgent")}
-                  </p>
-                  <p className="text-sm text-[hsl(var(--foreground))] text-wrap break-all bg-[hsl(var(--muted)/0.5)] px-3 py-2 rounded-lg">
-                    {selectedLog.user_agent}
-                  </p>
-                </div>
-              </div>
-
-              {/* Error Message */}
-              {selectedLog.error_msg && (
-                <div>
-                  <p className="text-xs font-medium text-[hsl(var(--destructive))] mb-1">
-                    {t("actionLogs.errorMessage")}
-                  </p>
-                  <p className="text-sm text-[hsl(var(--destructive))] bg-[hsl(var(--destructive)/0.1)] px-3 py-2 rounded-lg">
-                    {selectedLog.error_msg}
-                  </p>
-                </div>
-              )}
-
-              {/* Old/New Values - Diff View */}
-              {(() => {
-                const hasOldValue =
-                  selectedLog.old_value && selectedLog.old_value.trim() !== "";
-                const hasNewValue =
-                  selectedLog.new_value && selectedLog.new_value.trim() !== "";
-                const shouldShowChanges = hasOldValue || hasNewValue;
-
-                if (!shouldShowChanges) {
-                  return null;
-                }
-
-                return (
                   <div>
-                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">
-                      {t("actionLogs.changes")}
+                    <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">
+                      {t("actionLogs.actionLogDetails")}
+                    </h3>
+                    <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                      {formatDate(selectedLog.created_at)}
                     </p>
-                    <div className="bg-[hsl(var(--muted)/0.5)] rounded-xl border border-[hsl(var(--border))] overflow-hidden">
-                      <div className="grid grid-cols-3 gap-0 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted))] px-4 py-2">
-                        <div className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                          {t("actionLogs.field")}
-                        </div>
-                        <div className="text-xs font-semibold text-[hsl(var(--destructive))]">
-                          {t("goals.metricImport.detail.itemsTable.oldValue")}
-                        </div>
-                        <div className="text-xs font-semibold text-[hsl(var(--success))]">
-                          {t("goals.metricImport.detail.itemsTable.newValue")}
-                        </div>
-                      </div>
-                      <div className="divide-y divide-[hsl(var(--border))]">
-                        {(() => {
-                          try {
-                            // Parse old and new values, handling empty/null cases
-                            const oldData =
-                              selectedLog.old_value &&
-                              selectedLog.old_value.trim() !== ""
-                                ? JSON.parse(selectedLog.old_value)
-                                : {};
-                            const newData =
-                              selectedLog.new_value &&
-                              selectedLog.new_value.trim() !== ""
-                                ? JSON.parse(selectedLog.new_value)
-                                : {};
+                  </div>
+                </div>
+                <button
+                  onClick={() => setSelectedLog(null)}
+                  className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] rounded-xl transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-                            const allKeys = new Set([
-                              ...Object.keys(oldData),
-                              ...Object.keys(newData),
-                            ]);
-
-                            // Debug log for troubleshooting
-                            console.log("Action Log Debug:", {
-                              action: selectedLog.action,
-                              module: selectedLog.module,
-                              old_value_raw: selectedLog.old_value,
-                              new_value_raw: selectedLog.new_value,
-                              oldData,
-                              newData,
-                              keys: Array.from(allKeys),
-                            });
-
-                            const rows: React.ReactNode[] = [];
-
-                            // Helper to format values nicely
-                            const formatValue = (val: any) => {
-                              if (val === null || val === undefined) return "-";
-                              if (typeof val === "boolean")
-                                return val ? t("common.yes") : t("common.no");
-                              if (typeof val === "number")
-                                return val.toString();
-                              if (Array.isArray(val)) {
-                                // Handle arrays of objects (classifications, locations, roles, etc.)
-                                if (val.length === 0) return "-";
-                                const formatted = val.map((item: any) => {
-                                  if (typeof item === "string") return item;
-                                  if (typeof item === "number")
-                                    return item.toString();
-                                  // Extract name from objects
-                                  return (
-                                    item?.name ||
-                                    item?.code ||
-                                    item?.id ||
-                                    JSON.stringify(item)
-                                  );
-                                });
-                                return formatted.join(", ");
-                              }
-                              if (typeof val === "object") {
-                                // Handle single objects
-                                return (
-                                  val?.name ||
-                                  val?.code ||
-                                  val?.id ||
-                                  JSON.stringify(val)
-                                );
-                              }
-                              return String(val);
-                            };
-
-                            allKeys.forEach((key) => {
-                              const oldValue = oldData[key];
-                              const newValue = newData[key];
-
-                              console.log(`Field ${key}:`, {
-                                oldValue,
-                                newValue,
-                                oldStr: JSON.stringify(oldValue),
-                                newStr: JSON.stringify(newValue),
-                                hasChanged:
-                                  JSON.stringify(oldValue) !==
-                                  JSON.stringify(newValue),
-                              });
-
-                              const hasChanged =
-                                JSON.stringify(oldValue) !==
-                                JSON.stringify(newValue);
-
-                              if (!hasChanged) return;
-
-                              rows.push(
-                                <div
-                                  key={key}
-                                  className="grid grid-cols-3 gap-0 px-4 py-2 hover:bg-[hsl(var(--muted)/0.5)] transition-colors"
-                                >
-                                  <div className="text-sm font-medium text-[hsl(var(--foreground))] capitalize">
-                                    {key.replace(/_/g, " ")}
-                                  </div>
-                                  <div className="text-sm text-[hsl(var(--destructive))] font-mono break-words">
-                                    {formatValue(oldValue)}
-                                  </div>
-                                  <div className="text-sm text-[hsl(var(--success))] font-mono break-words">
-                                    {formatValue(newValue)}
-                                  </div>
-                                </div>,
-                              );
-                            });
-
-                            return rows.length > 0 ? (
-                              rows
-                            ) : (
-                              <div className="px-4 py-3 text-sm text-[hsl(var(--muted-foreground))] text-center">
-                                {t("actionLogs.noChangesDetected")}
-                              </div>
-                            );
-                          } catch {
-                            return (
-                              <div className="px-4 py-3 text-sm text-[hsl(var(--muted-foreground))]">
-                                {t("actionLogs.unableToParseChangeData")}
-                              </div>
-                            );
-                          }
-                        })()}
-                      </div>
+              {/* Modal Body */}
+              <div className="overflow-y-auto overscroll-contain max-h-[calc(90vh-140px)] p-6 space-y-6">
+                {/* User Info - Who performed the action */}
+                <div className="flex items-center gap-4 p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl border border-[hsl(var(--border))]">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] flex items-center justify-center shadow-lg">
+                    <User className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                      {t("actionLogs.actionPerformedBy")}
+                    </p>
+                    <p className="font-semibold text-[hsl(var(--foreground))] text-lg">
+                      {selectedLog.user?.first_name &&
+                      selectedLog.user?.last_name
+                        ? `${selectedLog.user.first_name} ${selectedLog.user.last_name}`
+                        : selectedLog.user?.username || t("users.unknownUser")}
+                    </p>
+                    <div className="flex items-center gap-4 mt-1">
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                        {selectedLog.user?.email || t("common.notAvailable")}
+                      </p>
+                      {selectedLog.user?.username && (
+                        <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                          {/* {selectedLog.user.username} */}
+                        </p>
+                      )}
                     </div>
                   </div>
-                );
-              })()}
-            </div>
+                </div>
 
-            {/* Modal Footer */}
-            <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-              <Button variant="ghost" onClick={() => setSelectedLog(null)}>
-                {t("common.close")}
-              </Button>
+                {/* Action Details */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                      {t("actionLogs.action")}
+                    </p>
+                    <span
+                      className={cn(
+                        "px-3 py-1.5 text-sm font-semibold rounded-lg capitalize inline-block",
+                        actionColors[selectedLog.action] ||
+                          "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
+                      )}
+                    >
+                      {t(`actionLogs.actionTypes.${selectedLog.action}`, {
+                        defaultValue: selectedLog.action,
+                      })}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                      {t("common.status")}
+                    </p>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-full",
+                        statusColors[selectedLog.status] ||
+                          "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
+                      )}
+                    >
+                      {selectedLog.status === "success" ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : (
+                        <XCircle className="w-4 h-4" />
+                      )}
+                      {t(`actionLogs.statuses.${selectedLog.status}`, {
+                        defaultValue: selectedLog.status,
+                      })}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                      {t("actionLogs.module")}
+                    </p>
+                    <p className="text-sm text-[hsl(var(--foreground))] capitalize">
+                      {selectedLog.module}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                    {t("common.description")}
+                  </p>
+                  <p className="text-sm text-[hsl(var(--foreground))]">
+                    {selectedLog.description}
+                  </p>
+                </div>
+
+                {/* Resource ID */}
+                {selectedLog.resource_id && (
+                  <div>
+                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                      {t("actionLogs.resourceId")}
+                    </p>
+                    <p className="text-sm text-[hsl(var(--foreground))] font-mono bg-[hsl(var(--muted))] px-3 py-2 rounded-lg">
+                      {selectedLog.resource_id}
+                    </p>
+                  </div>
+                )}
+
+                {/* IP & User Agent */}
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Globe className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+                      <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">
+                        {t("actionLogs.ipAddress")}
+                      </p>
+                    </div>
+                    <p className="text-sm text-[hsl(var(--foreground))] font-mono">
+                      {selectedLog.ip_address}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
+                      {t("users.userAgent")}
+                    </p>
+                    <p className="text-sm text-[hsl(var(--foreground))] text-wrap break-all bg-[hsl(var(--muted)/0.5)] px-3 py-2 rounded-lg">
+                      {selectedLog.user_agent}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Error Message */}
+                {selectedLog.error_msg && (
+                  <div>
+                    <p className="text-xs font-medium text-[hsl(var(--destructive))] mb-1">
+                      {t("actionLogs.errorMessage")}
+                    </p>
+                    <p className="text-sm text-[hsl(var(--destructive))] bg-[hsl(var(--destructive)/0.1)] px-3 py-2 rounded-lg">
+                      {selectedLog.error_msg}
+                    </p>
+                  </div>
+                )}
+
+                {/* Old/New Values - Diff View */}
+                {(() => {
+                  const hasOldValue =
+                    selectedLog.old_value &&
+                    selectedLog.old_value.trim() !== "";
+                  const hasNewValue =
+                    selectedLog.new_value &&
+                    selectedLog.new_value.trim() !== "";
+                  const shouldShowChanges = hasOldValue || hasNewValue;
+
+                  if (!shouldShowChanges) {
+                    return null;
+                  }
+
+                  return (
+                    <div>
+                      <p className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">
+                        {t("actionLogs.changes")}
+                      </p>
+                      <div className="bg-[hsl(var(--muted)/0.5)] rounded-xl border border-[hsl(var(--border))] overflow-hidden">
+                        <div className="grid grid-cols-3 gap-0 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted))] px-4 py-2">
+                          <div className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
+                            {t("actionLogs.field")}
+                          </div>
+                          <div className="text-xs font-semibold text-[hsl(var(--destructive))]">
+                            {t("goals.metricImport.detail.itemsTable.oldValue")}
+                          </div>
+                          <div className="text-xs font-semibold text-[hsl(var(--success))]">
+                            {t("goals.metricImport.detail.itemsTable.newValue")}
+                          </div>
+                        </div>
+                        <div className="divide-y divide-[hsl(var(--border))]">
+                          {(() => {
+                            try {
+                              // Parse old and new values, handling empty/null cases
+                              const oldData =
+                                selectedLog.old_value &&
+                                selectedLog.old_value.trim() !== ""
+                                  ? JSON.parse(selectedLog.old_value)
+                                  : {};
+                              const newData =
+                                selectedLog.new_value &&
+                                selectedLog.new_value.trim() !== ""
+                                  ? JSON.parse(selectedLog.new_value)
+                                  : {};
+
+                              const allKeys = new Set([
+                                ...Object.keys(oldData),
+                                ...Object.keys(newData),
+                              ]);
+
+                              // Debug log for troubleshooting
+                              console.log("Action Log Debug:", {
+                                action: selectedLog.action,
+                                module: selectedLog.module,
+                                old_value_raw: selectedLog.old_value,
+                                new_value_raw: selectedLog.new_value,
+                                oldData,
+                                newData,
+                                keys: Array.from(allKeys),
+                              });
+
+                              const rows: React.ReactNode[] = [];
+
+                              // Helper to format values nicely
+                              const formatValue = (val: any) => {
+                                if (val === null || val === undefined)
+                                  return "-";
+                                if (typeof val === "boolean")
+                                  return val ? t("common.yes") : t("common.no");
+                                if (typeof val === "number")
+                                  return val.toString();
+                                if (Array.isArray(val)) {
+                                  // Handle arrays of objects (classifications, locations, roles, etc.)
+                                  if (val.length === 0) return "-";
+                                  const formatted = val.map((item: any) => {
+                                    if (typeof item === "string") return item;
+                                    if (typeof item === "number")
+                                      return item.toString();
+                                    // Extract name from objects
+                                    return (
+                                      item?.name ||
+                                      item?.code ||
+                                      item?.id ||
+                                      JSON.stringify(item)
+                                    );
+                                  });
+                                  return formatted.join(", ");
+                                }
+                                if (typeof val === "object") {
+                                  // Handle single objects
+                                  return (
+                                    val?.name ||
+                                    val?.code ||
+                                    val?.id ||
+                                    JSON.stringify(val)
+                                  );
+                                }
+                                return String(val);
+                              };
+
+                              allKeys.forEach((key) => {
+                                const oldValue = oldData[key];
+                                const newValue = newData[key];
+
+                                console.log(`Field ${key}:`, {
+                                  oldValue,
+                                  newValue,
+                                  oldStr: JSON.stringify(oldValue),
+                                  newStr: JSON.stringify(newValue),
+                                  hasChanged:
+                                    JSON.stringify(oldValue) !==
+                                    JSON.stringify(newValue),
+                                });
+
+                                const hasChanged =
+                                  JSON.stringify(oldValue) !==
+                                  JSON.stringify(newValue);
+
+                                if (!hasChanged) return;
+
+                                rows.push(
+                                  <div
+                                    key={key}
+                                    className="grid grid-cols-3 gap-0 px-4 py-2 hover:bg-[hsl(var(--muted)/0.5)] transition-colors"
+                                  >
+                                    <div className="text-sm font-medium text-[hsl(var(--foreground))] capitalize">
+                                      {key.replace(/_/g, " ")}
+                                    </div>
+                                    <div className="text-sm text-[hsl(var(--destructive))] font-mono break-words">
+                                      {formatValue(oldValue)}
+                                    </div>
+                                    <div className="text-sm text-[hsl(var(--success))] font-mono break-words">
+                                      {formatValue(newValue)}
+                                    </div>
+                                  </div>,
+                                );
+                              });
+
+                              return rows.length > 0 ? (
+                                rows
+                              ) : (
+                                <div className="px-4 py-3 text-sm text-[hsl(var(--muted-foreground))] text-center">
+                                  {t("actionLogs.noChangesDetected")}
+                                </div>
+                              );
+                            } catch {
+                              return (
+                                <div className="px-4 py-3 text-sm text-[hsl(var(--muted-foreground))]">
+                                  {t("actionLogs.unableToParseChangeData")}
+                                </div>
+                              );
+                            }
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
+                <Button variant="ghost" onClick={() => setSelectedLog(null)}>
+                  {t("common.close")}
+                </Button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

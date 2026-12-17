@@ -2,6 +2,9 @@ import { useEffect, useRef } from "react";
 import { useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
 import { MarkerClusterer } from "@googlemaps/markerclusterer";
 import GoogleBaseMap from "../maps/google/GoogleBaseMap";
+import GoogleDefaultView from "../maps/google/GoogleDefaultView";
+import { useMapDefaultCenter } from "../../hooks/useMapConfig";
+import { formatDistance, formatDuration } from "../../utils/roadRoute";
 import {
   DEFAULT_PIN_COLOR,
   FOCUS_PIN_COLOR,
@@ -466,8 +469,15 @@ function FocusPin({ point }: { point?: FocusPoint | null }) {
 }
 
 /** Draws a road route and fits the map to it. */
-function RouteLine({ path }: { path?: IncidentsMapProps["routePath"] }) {
+function RouteLine({
+  path,
+  info,
+}: {
+  path?: IncidentsMapProps["routePath"];
+  info?: IncidentsMapProps["routeInfo"];
+}) {
   const map = useMap();
+  const markerLib = useMapsLibrary("marker");
   useEffect(() => {
     if (!map || !path || path.length < 2) return;
     const latLngs = path.map((p) => ({ lat: p.latitude, lng: p.longitude }));
@@ -487,14 +497,28 @@ function RouteLine({ path }: { path?: IncidentsMapProps["routePath"] }) {
       strokeWeight: 5,
       zIndex: 11,
     });
+    let label: google.maps.marker.AdvancedMarkerElement | null = null;
+    if (markerLib && info) {
+      const mid = latLngs[Math.floor(latLngs.length / 2)];
+      const el = document.createElement("div");
+      el.style.cssText = `background:${ROUTE_COLOR};color:#fff;font:600 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:9999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff;transform:translateY(130%)`;
+      el.textContent = `${formatDistance(info.distanceM)} · ${formatDuration(info.durationS)}`;
+      label = new markerLib.AdvancedMarkerElement({
+        map,
+        position: mid,
+        content: el,
+        zIndex: 12,
+      });
+    }
     const bounds = new google.maps.LatLngBounds();
     latLngs.forEach((p) => bounds.extend(p));
     map.fitBounds(bounds, 60);
     return () => {
       casing.setMap(null);
       line.setMap(null);
+      if (label) label.map = null;
     };
-  }, [map, path]);
+  }, [map, markerLib, path, info]);
   return null;
 }
 
@@ -532,18 +556,45 @@ function LinkLines({ links }: { links?: IncidentsMapProps["links"] }) {
   return null;
 }
 
+/** Right-click reports the point so the host can offer "create incident". */
+function ContextPoint({
+  onContext,
+}: {
+  onContext?: IncidentsMapProps["onContextPoint"];
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (!map || !onContext) return;
+    const l = map.addListener("rightclick", (e: google.maps.MapMouseEvent) => {
+      const dom = e.domEvent as MouseEvent | undefined;
+      if (!e.latLng || !dom) return;
+      onContext({
+        latitude: e.latLng.lat(),
+        longitude: e.latLng.lng(),
+        clientX: dom.clientX,
+        clientY: dom.clientY,
+      });
+    });
+    return () => l.remove();
+  }, [map, onContext]);
+  return null;
+}
+
 /** Native Google Maps version of the incidents map, clustered. */
 export default function IncidentsGoogleMap(props: IncidentsMapProps) {
+  const center = useMapDefaultCenter();
   return (
     <GoogleBaseMap
-      defaultCenter={{ lat: 24.7136, lng: 46.6753 }}
-      defaultZoom={10}
+      defaultCenter={{ lat: center.latitude, lng: center.longitude }}
+      defaultZoom={center.zoom}
       controls
     >
+      <GoogleDefaultView center={center} enabled={props.markers.length === 0} />
       <ClusteredMarkers {...props} />
       <FocusPin point={props.focusPoint} />
-      <RouteLine path={props.routePath} />
+      <RouteLine path={props.routePath} info={props.routeInfo} />
       <LinkLines links={props.links} />
+      <ContextPoint onContext={props.onContextPoint} />
     </GoogleBaseMap>
   );
 }

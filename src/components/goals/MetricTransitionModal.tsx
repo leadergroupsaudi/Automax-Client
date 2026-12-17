@@ -187,9 +187,7 @@ export const MetricTransitionModal: React.FC<MetricTransitionModalProps> = ({
                     htmlFor="metric-transition-comment"
                     className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {t(
-                      "goals.components.metric.transitionModal.commentLabel",
-                    )}{" "}
+                    {t("goals.components.metric.transitionModal.commentLabel")}{" "}
                     {commentRequired ? (
                       <span className="text-red-500">*</span>
                     ) : (

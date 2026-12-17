@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ArrowLeft, Copy, Save } from "lucide-react";
+import { ArrowLeft, Copy, Plus, Save } from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -35,6 +35,33 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 };
 
 const uniqueVariables = (variables: string[]) => Array.from(new Set(variables));
+
+// Matches {{name}} in a message body.
+// Same pattern as the backend (no spaces inside the braces), so the form lists what is really substituted.
+const PLACEHOLDER_REGEX = /\{\{\.?([A-Za-z0-9_]+)\}\}/g;
+
+// The backend stores default values as a JSON text, e.g. {"validity_minutes":"1"}.
+// Only text values are kept: a number or true/false is turned into text, and null or anything else is
+// dropped, so a value that was not saved as text (for example edited directly in the database) cannot break the form.
+const parseDefaults = (raw?: string): Record<string, string> => {
+  try {
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const defaults: Record<string, string> = {};
+    for (const [name, value] of Object.entries(parsed)) {
+      if (typeof value === "string") {
+        defaults[name] = value;
+      } else if (typeof value === "number" || typeof value === "boolean") {
+        defaults[name] = String(value);
+      }
+    }
+    return defaults;
+  } catch {
+    return {};
+  }
+};
 
 export default function TemplateFormPage() {
   const navigate = useNavigate();
@@ -81,8 +108,31 @@ export default function TemplateFormPage() {
     body_ar: "",
     language: "en",
     is_active: true,
+    variable_defaults: {} as Record<string, string>,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // "Add new variable" row: name and optional default value.
+  const [newVar, setNewVar] = useState({ name: "", value: "" });
+  // The box around the message editor, and the last cursor position inside the email (rich text) editor,
+  // so a new variable can be inserted where the cursor was.
+  const bodyBoxRef = useRef<HTMLDivElement>(null);
+  const lastEditorRange = useRef<Range | null>(null);
+  const cursorPlaced = useRef(false); // true once the user has clicked into the message
+  useEffect(() => {
+    const rememberCursor = () => {
+      const selection = window.getSelection();
+      if (
+        selection &&
+        selection.rangeCount > 0 &&
+        bodyBoxRef.current?.contains(selection.anchorNode)
+      ) {
+        lastEditorRange.current = selection.getRangeAt(0).cloneRange();
+      }
+    };
+    document.addEventListener("selectionchange", rememberCursor);
+    return () =>
+      document.removeEventListener("selectionchange", rememberCursor);
+  }, []);
 
   const channelOptions = CHANNEL_OPTIONS.map((option) => ({
     ...option,
@@ -155,6 +205,8 @@ export default function TemplateFormPage() {
       language: template.subject_ar || template.body_ar ? "ar" : "en",
 
       is_active: template.is_active ?? true,
+
+      variable_defaults: parseDefaults(template.variable_defaults),
     });
   }, [template]);
 
@@ -189,6 +241,113 @@ export default function TemplateFormPage() {
     return Object.keys(e).length === 0;
   };
 
+  // Default values: one box per {{variable}} found in the message (subject or body, either language).
+  const messageVariables = uniqueVariables(
+    [
+      ...`${formData.subject_en} ${formData.body_en} ${formData.subject_ar} ${formData.body_ar}`.matchAll(
+        PLACEHOLDER_REGEX,
+      ),
+    ].map((m) => m[1]),
+  );
+  // Variables the system already fills for this action type (no mapping needed).
+  const systemVariableNames = new Set(
+    actionVariables.map((v) => v.toLowerCase()),
+  );
+  // The saved value of a variable. Own properties only, so a placeholder named like an object method
+  // ({{constructor}}, {{toString}}) cannot pick up an inherited function and crash the form.
+  const defaultOf = (name: string): string =>
+    Object.prototype.hasOwnProperty.call(formData.variable_defaults, name)
+      ? formData.variable_defaults[name]
+      : "";
+  // Save only the defaults of variables that are still in the message and are not empty.
+  const usedDefaults = Object.fromEntries(
+    messageVariables
+      .filter((name) => defaultOf(name).trim())
+      .map((name) => [name, defaultOf(name).trim()]),
+  );
+  const setDefault = (name: string, value: string) =>
+    setFormData((prev) => ({
+      ...prev,
+      variable_defaults: { ...prev.variable_defaults, [name]: value },
+    }));
+
+  // Adds {{name}} to the message of the active language and remembers its default value.
+  const addVariable = () => {
+    const name = newVar.name.trim();
+    if (!/^[A-Za-z0-9_]+$/.test(name)) {
+      toast.error(
+        t(
+          "notificationTemplates.form.invalidVariableName",
+          "Use only letters, numbers and underscores in the variable name.",
+        ),
+      );
+      return;
+    }
+    // A variable can be added as many times as needed. For an SMS, a repeat also adds an extra value to the
+    // list sent to Amana, so the admin is warned (the add is not blocked): the Amana template must match.
+    if (formData.channel === "sms") {
+      const activeBody =
+        formData.language === "ar" ? formData.body_ar : formData.body_en;
+      const alreadyInMessage = [...activeBody.matchAll(PLACEHOLDER_REGEX)].some(
+        (m) => m[1].toLowerCase() === name.toLowerCase(),
+      );
+      if (alreadyInMessage) {
+        toast.warning(
+          t(
+            "notificationTemplates.form.variableRepeatedInSms",
+            "This variable is already in the SMS. It was added again; Amana receives one value for each variable in the list, so make sure the Amana template has the same variables.",
+          ),
+        );
+      }
+    }
+    insertAtCursor(`{{${name}}}`);
+    if (newVar.value.trim()) {
+      setFormData((prev) => ({
+        ...prev,
+        variable_defaults: {
+          ...prev.variable_defaults,
+          [name]: newVar.value.trim(),
+        },
+      }));
+    }
+    setNewVar({ name: "", value: "" });
+  };
+
+  // Puts the text where the cursor is in the message. If the cursor was never placed, it goes at the end.
+  const insertAtCursor = (token: string) => {
+    const bodyKey = formData.language === "ar" ? "body_ar" : "body_en";
+    const current = formData[bodyKey];
+    const box = bodyBoxRef.current;
+
+    // SMS: a plain text box. It remembers its cursor even after it loses focus.
+    const textarea = box?.querySelector("textarea");
+    if (textarea) {
+      const at = cursorPlaced.current
+        ? (textarea.selectionStart ?? current.length)
+        : current.length;
+      setField(bodyKey, current.slice(0, at) + token + current.slice(at));
+      return;
+    }
+
+    // Email: the rich text editor. Put the cursor back where it was and type the text there.
+    const editor = box?.querySelector<HTMLElement>("[contenteditable]");
+    const range = lastEditorRange.current;
+    if (editor && range && editor.contains(range.commonAncestorContainer)) {
+      editor.focus();
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      document.execCommand("insertText", false, token); // the editor picks this up like normal typing
+      return;
+    }
+
+    // No cursor yet: add at the end, with a space before it unless the message is empty or ends with one.
+    setField(
+      bodyKey,
+      `${current}${/(^|\s)$/.test(current) ? "" : " "}${token}`,
+    );
+  };
+
   const handleSubmit = () => {
     if (!validate()) {
       toast.error(t("notificationTemplates.validationFailed"));
@@ -208,6 +367,7 @@ export default function TemplateFormPage() {
     body_en: formData.body_en,
     subject_ar: formData.subject_ar,
     body_ar: formData.body_ar,
+    variable_defaults: JSON.stringify(usedDefaults),
     is_active: formData.is_active,
   });
 
@@ -460,7 +620,13 @@ export default function TemplateFormPage() {
           />
         ) : null}
 
-        <div dir={formData.language === "ar" ? "rtl" : undefined}>
+        <div
+          ref={bodyBoxRef}
+          onFocus={() => {
+            cursorPlaced.current = true;
+          }}
+          dir={formData.language === "ar" ? "rtl" : undefined}
+        >
           {formData.channel === "email" ? (
             <div className="mb-3">
               <label className="text-sm font-medium">
@@ -528,6 +694,130 @@ export default function TemplateFormPage() {
               )}
             </div>
           )}
+        </div>
+
+        <div className="mt-4 space-y-2">
+          <p className="text-sm font-medium">
+            {t(
+              "notificationTemplates.form.defaultValues",
+              "Variables in this message",
+            )}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t(
+              "notificationTemplates.form.defaultValuesHint",
+              "New variables are found automatically. Map each one to a system value or give it a fixed value. A value sent by the system always wins.",
+            )}
+          </p>
+          {/* Variables the system already fills are in "Available variables"; list only the rest here. */}
+          {messageVariables
+            .filter((name) => !systemVariableNames.has(name.toLowerCase()))
+            .map((name) => {
+              const value = defaultOf(name);
+              // "{{incident_number}}" means: take the value of that system variable.
+              const mappedTo =
+                /^\{\{\s*\.?(\w+)\s*\}\}$/.exec(value)?.[1] ?? "";
+              const status = mappedTo
+                ? t(
+                    "notificationTemplates.form.statusMapped",
+                    "Mapped to {{name}}",
+                    {
+                      name: formatVariable(mappedTo),
+                    },
+                  )
+                : value
+                  ? t("notificationTemplates.form.statusFixed", "Fixed value")
+                  : t(
+                      "notificationTemplates.form.statusMissing",
+                      "No value yet: map it to a system value or enter a fixed value",
+                    );
+              const hasValue = !!value;
+              return (
+                <div key={name} className="rounded-md border p-2 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <code>{formatVariable(name)}</code>
+                    <span
+                      className={`text-xs ${hasValue ? "text-muted-foreground" : "text-amber-600"}`}
+                    >
+                      {status}
+                    </span>
+                  </div>
+                  <div className="grid gap-2 md:grid-cols-2">
+                    <Select
+                      label={t(
+                        "notificationTemplates.form.mapToSystem",
+                        "Map to system value",
+                      )}
+                      value={mappedTo}
+                      onChange={(e) =>
+                        setDefault(
+                          name,
+                          e.target.value ? `{{${e.target.value}}}` : "",
+                        )
+                      }
+                      options={[
+                        {
+                          label: t(
+                            "notificationTemplates.form.fixedValueOption",
+                            "None (use a fixed value)",
+                          ),
+                          value: "",
+                        },
+                        // keep the current mapping selectable even if the action type changed
+                        ...uniqueVariables([
+                          ...actionVariables,
+                          ...(mappedTo ? [mappedTo] : []),
+                        ]).map((v) => ({
+                          label: formatVariable(v),
+                          value: v,
+                        })),
+                      ]}
+                    />
+                    <Input
+                      label={t(
+                        "notificationTemplates.form.fixedValue",
+                        "Fixed value",
+                      )}
+                      value={mappedTo ? "" : value}
+                      disabled={!!mappedTo}
+                      onChange={(e) => setDefault(name, e.target.value)}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+          <div className="flex items-end gap-2 pt-2">
+            <Input
+              label={t(
+                "notificationTemplates.form.newVariableName",
+                "New variable name",
+              )}
+              // placeholder="validity_minutes"
+              value={newVar.name}
+              onChange={(e) =>
+                setNewVar((prev) => ({ ...prev, name: e.target.value }))
+              }
+            />
+            <Input
+              label={t(
+                "notificationTemplates.form.newVariableValue",
+                "Default value (optional)",
+              )}
+              // placeholder="1"
+              value={newVar.value}
+              onChange={(e) =>
+                setNewVar((prev) => ({ ...prev, value: e.target.value }))
+              }
+            />
+            <Button
+              type="button"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={addVariable}
+            >
+              {t("notificationTemplates.form.addVariable", "Add")}
+            </Button>
+          </div>
         </div>
       </Card>
 

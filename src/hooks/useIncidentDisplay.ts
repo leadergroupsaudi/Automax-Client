@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import {
   classificationApi,
   departmentApi,
@@ -15,6 +16,9 @@ import { resolveSourceLabel } from "../utils/sourceLabel";
  * labels the legacy pages show (localized, exact code match).
  */
 export function useSourceLabel(source?: string | null): string {
+  // getLocalizedName reads the active language globally, so the memo must
+  // re-run on language change or the label stays in the previous language.
+  const { i18n } = useTranslation();
   const { data } = useQuery({
     queryKey: ["lookups", "categories"],
     queryFn: () => lookupApi.listCategories(),
@@ -28,7 +32,8 @@ export function useSourceLabel(source?: string | null): string {
   );
   return useMemo(
     () => resolveSourceLabel(source, category),
-    [source, category],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [source, category, i18n.language],
   );
 }
 

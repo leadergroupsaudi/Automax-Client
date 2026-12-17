@@ -28,9 +28,7 @@ test.describe("Goal Analytics", () => {
     // The stat cards use rounded-xl border pattern and contain labels like
     // "Total Goals", "Active", "Overdue", "At Risk", "Achieved", "Missed"
     // They are in a grid: grid-cols-2 md:grid-cols-3 lg:grid-cols-6
-    const statCards = page.locator(
-      '.grid > .rounded-xl'
-    );
+    const statCards = page.locator(".grid > .rounded-xl");
     const count = await statCards.count();
 
     // Also try text-based detection for stat labels
@@ -52,11 +50,9 @@ test.describe("Goal Analytics", () => {
 
     // Charts are typically rendered as SVG or canvas elements
     const charts = page.locator(
-      "svg.recharts-surface, canvas, [class*='chart'], [data-testid*='chart']"
+      "svg.recharts-surface, canvas, [class*='chart'], [data-testid*='chart']",
     );
-    const chartCount = await charts
-      .count()
-      .catch(() => 0);
+    const chartCount = await charts.count().catch(() => 0);
     // At least one chart should be visible
     expect(chartCount).toBeGreaterThan(0);
   });
@@ -68,7 +64,9 @@ test.describe("Goal Analytics", () => {
     const deptFilter = page
       .getByRole("combobox", { name: /department/i })
       .or(page.getByLabel(/department/i))
-      .or(page.locator('select[name*="department"], [data-testid*="department"]'))
+      .or(
+        page.locator('select[name*="department"], [data-testid*="department"]'),
+      )
       .first();
 
     const isVisible = await deptFilter

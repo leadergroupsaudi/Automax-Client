@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
 import { X, ExternalLink, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import * as LucideIcons from "lucide-react";
 import type { ApplicationLink } from "../../types";
+import { getApplicationLinkIcon as getIconComponent } from "../../constants/applicationLinkIcons";
 
 interface Props {
   parent: ApplicationLink | null;
@@ -14,11 +14,6 @@ const resolveImageUrl = (url: string) => {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("/")) return url;
   return `/${url}`;
-};
-
-const getIconComponent = (iconName: string): React.ElementType => {
-  const Icons = LucideIcons as unknown as Record<string, React.ElementType>;
-  return Icons[iconName] || ExternalLink;
 };
 
 const getGradientClasses = (color: string) => {
@@ -146,7 +141,7 @@ export const ApplicationLinkSubModal: React.FC<Props> = ({
                       shadow-md hover:shadow-lg hover:scale-[1.02]
                       transition-all duration-300 ease-out
                       min-h-[100px] flex flex-col justify-between
-                      text-left w-full cursor-pointer
+                      text-start w-full cursor-pointer
                     `}
                   >
                     {/* Background decoration */}
@@ -166,7 +161,7 @@ export const ApplicationLinkSubModal: React.FC<Props> = ({
                     </div>
 
                     {/* External link corner badge */}
-                    <div className="absolute top-2 right-2 p-1 bg-white/20 rounded-md">
+                    <div className="absolute top-2 end-2 p-1 bg-white/20 rounded-md">
                       <ExternalLink className="w-3 h-3 text-white" />
                     </div>
 

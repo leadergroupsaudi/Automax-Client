@@ -21,15 +21,121 @@ export interface FireStation {
   longitude: number;
 }
 
+/** One entry of an incident's dispatch audit trail (`GET /dispatch/logs`). */
+export interface DispatchLog {
+  id: string;
+  assignment_id: string;
+  incident_id: string;
+  resource_id: string;
+  unit_name?: string | null;
+  role: string;
+  action: string;
+  from_status?: string | null;
+  to_status?: string | null;
+  fire_station_id?: string | null;
+  fire_station_name?: string | null;
+  accepted_by_id?: string | null;
+  accepted_by_name?: string | null;
+  user_name?: string | null;
+  source?: string | null;
+  created_at: string;
+}
+
+/** A fire station whose siren was activated for an incident. */
+export interface FireStationAlert {
+  service_point_id: string;
+  name: string;
+  radio_id?: string | null;
+  alerted_at: string;
+}
+
 export const dispatcherApi = {
-  /** Alert the selected fire stations (service points). */
-  alertFireStations: async (servicePointIds: string[]): Promise<void> => {
-    await apiClient.post("/dispatch/fire-station-alerts", {
-      service_point_ids: servicePointIds,
-      all: false,
+  /** Activated siren details: stations alerted for an incident. */
+  listFireStationAlerts: async (
+    incidentId: string,
+  ): Promise<FireStationAlert[]> => {
+    const { data } = await apiClient.get<
+      { data: FireStationAlert[] } | FireStationAlert[]
+    >(`/dispatch/incidents/${incidentId}/fire-station-alerts`);
+    return Array.isArray(data) ? data : (data.data ?? []);
+  },
+
+  /** Dispatch logs of an incident, as returned by the API (list envelope). */
+  listLogs: async (incidentId: string): Promise<DispatchLog[]> => {
+    const { data } = await apiClient.get<
+      { data: DispatchLog[] } | DispatchLog[]
+    >("/dispatch/logs", { params: { incident_id: incidentId } });
+    return Array.isArray(data) ? data : (data.data ?? []);
+  },
+
+  /**
+   * Checks the incident can still be assigned to the station. Resolves on 200;
+   * rejects with an HTTP 409 when it is already assigned to that station.
+   */
+  assertIncidentNotAssigned: async (
+    incidentId: string,
+    departmentId: string,
+    servicePointId: string,
+  ): Promise<void> => {
+    await apiClient.post(
+      `/dispatch/incidents/${incidentId}/fire-station-alerts`,
+      {
+        department_id: departmentId,
+        service_point_ids: [servicePointId],
+        all: false,
+      },
+    );
+  },
+
+  /** Push-notify a fire station about an incident (incident dropped on it). */
+  pushToFireStation: async (
+    serviceId: string,
+    incidentId: string,
+  ): Promise<void> => {
+    await apiClient.post("/dispatch/fcm/push", {
+      service_id: serviceId,
+      incident_id: incidentId,
     });
   },
+
+  /**
+   * Alert the selected fire stations (service points). With `incidentId`
+   * the Zetron alarm carries the incident and is written to its history.
+   * Returns the Zetron report when the backend has the Zetron alarm enabled.
+   */
+  alertFireStations: async (
+    servicePointIds: string[],
+    incidentId?: string,
+  ): Promise<ZetronAlarmReport | undefined> => {
+    const { data } = await apiClient.post<{ zetron?: ZetronAlarmReport }>(
+      "/dispatch/fire-station-alerts",
+      {
+        service_point_ids: servicePointIds,
+        all: false,
+        ...(incidentId ? { incident_id: incidentId } : {}),
+      },
+    );
+    return data?.zetron;
+  },
 };
+
+/** Zetron result for one fire station. */
+export interface ZetronStationResult {
+  station_id: string;
+  station_name?: string;
+  channel_id?: string;
+  status: "sent" | "failed";
+  error?: string;
+  sent_at?: string;
+}
+
+/** Zetron part of the fire-station-alerts response. */
+export interface ZetronAlarmReport {
+  all_sent: boolean;
+  sent: number;
+  failed: number;
+  results: ZetronStationResult[];
+}
 
 // ───────────────────────────── shared ─────────────────────────────
 

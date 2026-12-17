@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -75,10 +82,12 @@ import type {
   WorkflowTransition,
 } from "../../../types";
 import { priorityTone, stateTone } from "@/utils/incidentTone";
+import { isGisEnabled } from "@/api/mapConfig";
 import { useSourceLabel } from "../../../hooks/useIncidentDisplay";
 import {
   useClassificationTree,
   useDepartmentTree,
+  useLocationTree,
   useNodePath,
 } from "../../../hooks/useIncidentDisplay";
 import {
@@ -249,14 +258,15 @@ export function IncidentDetailsWorkspace({
         setDisableApproveTransition(false);
       }
     };
-    if (!incident) {
+    if (!incident || !isGisEnabled()) {
       setDisableApproveTransition(false);
       pendingIncidentRef.current = null;
       return;
     }
     setDisableApproveTransition(false);
     void checkLocation();
-  }, [incident]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incident?.id, incident?.latitude, incident?.longitude]);
 
   /* Request Info — same mutation as IncidentDetailPage. */
   const canRequestInfo =
@@ -558,6 +568,11 @@ export function IncidentDetailsWorkspace({
   const departmentPath = useNodePath(
     useDepartmentTree(),
     incident?.department?.id,
+    i18n.language,
+  );
+  const locationPath = useNodePath(
+    useLocationTree(),
+    incident?.location?.id,
     i18n.language,
   );
 
@@ -1092,7 +1107,20 @@ export function IncidentDetailsWorkspace({
                 {locName === "—" ? incident.city || "—" : locName}
               </div>
               <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5 truncate">
-                {incident.city || "—"}
+                {locationPath.length > 1 ? (
+                  <span className="flex items-center gap-1 min-w-0">
+                    {locationPath.slice(0, -1).map((part, idx) => (
+                      <Fragment key={idx}>
+                        {idx > 0 && (
+                          <ChevronRight className="h-2.5 w-2.5 shrink-0 rtl:-rotate-180" />
+                        )}
+                        <span className="truncate">{part}</span>
+                      </Fragment>
+                    ))}
+                  </span>
+                ) : (
+                  incident.city || "—"
+                )}
               </div>
             </div>
           </div>
@@ -1115,7 +1143,7 @@ export function IncidentDetailsWorkspace({
                         <span className="text-[hsl(var(--muted-foreground))] text-[11px] truncate max-w-[120px]">
                           {part}
                         </span>
-                        <ChevronRight className="h-2.5 w-2.5 text-[hsl(var(--muted-foreground))] shrink-0 rtl:rotate-180" />
+                        <ChevronRight className="h-2.5 w-2.5 text-[hsl(var(--muted-foreground))] shrink-0 rtl:-rotate-180" />
                       </span>
                     ))}
                     <span className="font-medium truncate">

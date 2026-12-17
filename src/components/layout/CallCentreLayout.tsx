@@ -92,21 +92,21 @@ export const CallCentreLayout: React.FC = () => {
     <div className="flex flex-col h-full">
       {/* Logo Section */}
       <div
-        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
+        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-sidebar-foreground/10`}
       >
         <div className="flex items-center gap-3">
           <div className="relative">
             <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30">
-              <HelpCircle className="w-5 h-5 text-white" />
+              <HelpCircle className="w-5 h-5 text-primary-foreground" />
             </div>
-            <div className="absolute -top-1 -end-1 w-3 h-3 bg-primary rounded-full border-2 border-slate-900" />
+            <div className="absolute -top-1 -end-1 w-3 h-3 bg-primary rounded-full border-2 border-sidebar" />
           </div>
           {!collapsed && (
             <div>
-              <h1 className="text-lg font-bold text-white tracking-tight">
+              <h1 className="text-lg font-bold text-sidebar-foreground tracking-tight">
                 {t("sidebar.callCentre")}
               </h1>
-              <p className="text-[10px] text-slate-400 uppercase tracking-widest">
+              <p className="text-[10px] text-sidebar-foreground/90 uppercase tracking-widest">
                 {t("sidebar.management")}
               </p>
             </div>
@@ -117,7 +117,7 @@ export const CallCentreLayout: React.FC = () => {
       {/* Collapse Button - Desktop */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-slate-800 border border-slate-700 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all shadow-lg`}
+        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-sidebar border border-sidebar-foreground/20 rounded-full items-center justify-center text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all shadow-lg`}
       >
         <ChevronLeft
           className={`w-3.5 h-3.5 transition-transform ${collapsed ? "ltr:rotate-180 rtl:rotate-0" : "ltr:rotate-0 rtl:rotate-180"}`}
@@ -136,15 +136,15 @@ export const CallCentreLayout: React.FC = () => {
             className={({ isActive }) =>
               `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? "bg-gradient-to-r from-primary/90 to-accent/90 text-white shadow-lg shadow-violet-500/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                  : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
               }`
             }
           >
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                 )}
                 <List size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -163,15 +163,15 @@ export const CallCentreLayout: React.FC = () => {
             className={({ isActive }) =>
               `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? "bg-gradient-to-r from-primary/90 to-accent/90 text-white shadow-lg shadow-violet-500/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                  : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
               }`
             }
           >
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                 )}
                 <Phone size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -192,15 +192,15 @@ export const CallCentreLayout: React.FC = () => {
               className={({ isActive }) =>
                 `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-gradient-to-r from-primary/90 to-accent/90 text-white shadow-lg shadow-violet-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                    : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                   )}
                   <ShieldCheck size={20} className="flex-shrink-0" />
                   {!collapsed && (
@@ -210,7 +210,9 @@ export const CallCentreLayout: React.FC = () => {
                       </span>
                       <span
                         className={`ms-auto ps-2 text-[10px] font-bold uppercase tracking-wide ${
-                          isActive ? "text-white" : "text-emerald-400"
+                          isActive
+                            ? "text-sidebar-foreground"
+                            : "text-emerald-400"
                         }`}
                       ></span>
                     </>
@@ -228,15 +230,15 @@ export const CallCentreLayout: React.FC = () => {
               className={({ isActive }) =>
                 `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-gradient-to-r from-primary/90 to-accent/90 text-white shadow-lg shadow-violet-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                    : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                   )}
                   <Inbox size={20} className="flex-shrink-0" />
                   {!collapsed && (
@@ -255,15 +257,15 @@ export const CallCentreLayout: React.FC = () => {
             className={({ isActive }) =>
               `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? "bg-gradient-to-r from-primary/90 to-accent/90 text-white shadow-lg shadow-violet-500/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                  : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
               }`
             }
           >
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                 )}
                 <Mail size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -282,15 +284,15 @@ export const CallCentreLayout: React.FC = () => {
             className={({ isActive }) =>
               `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? "bg-gradient-to-r from-primary/90 to-accent/90 text-white shadow-lg shadow-violet-500/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+                  : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
               }`
             }
           >
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white ltr:rounded-r-full rtl:rounded-l-full" />
+                  <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground ltr:rounded-r-full rtl:rounded-l-full" />
                 )}
                 <MessageSquare size={20} className="flex-shrink-0" />
                 {!collapsed && (
@@ -306,7 +308,7 @@ export const CallCentreLayout: React.FC = () => {
         <NavLink
           to="/dashboard"
           onClick={() => setMobileMenuOpen(false)}
-          className={`group flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/5 transition-colors`}
+          className={`group flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 text-sidebar-foreground/90 hover:text-sidebar-foreground rounded-xl hover:bg-sidebar-foreground/10 transition-colors`}
         >
           <Home size={20} />
           {!collapsed && (
@@ -318,16 +320,16 @@ export const CallCentreLayout: React.FC = () => {
       </nav>
 
       {/* User Section */}
-      <div className="p-3 border-t border-white/5">
+      <div className="p-3 border-t border-sidebar-foreground/10">
         {collapsed ? (
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center w-full p-2.5 text-slate-400 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition-colors"
+            className="flex items-center justify-center w-full p-2.5 text-sidebar-foreground/90 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition-colors"
           >
             <LogOut size={20} />
           </button>
         ) : (
-          <div className="p-3 bg-gradient-to-br from-slate-800/80 to-slate-800/40 rounded-xl border border-white/5">
+          <div className="p-3 bg-gradient-to-br from-sidebar-foreground/10 to-sidebar-foreground/5 rounded-xl border border-sidebar-foreground/10">
             <div className="flex items-center gap-3">
               {user?.avatar ? (
                 <img
@@ -337,21 +339,23 @@ export const CallCentreLayout: React.FC = () => {
                 />
               ) : (
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-accent flex items-center justify-center ring-2 ring-violet-500/30">
-                  <span className="text-white text-sm font-bold">
+                  <span className="text-primary-foreground text-sm font-bold">
                     {user?.first_name?.[0] || user?.username?.[0] || "U"}
                   </span>
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white truncate">
+                <p className="text-sm font-semibold text-sidebar-foreground truncate">
                   {user?.first_name || user?.username}
                 </p>
-                <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+                <p className="text-xs text-sidebar-foreground/90 truncate">
+                  {user?.email}
+                </p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-rose-400 bg-slate-900/50 hover:bg-rose-500/10 rounded-lg transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-sidebar-foreground/90 hover:text-rose-400 bg-sidebar-foreground/10 hover:bg-rose-500/10 rounded-lg transition-colors"
             >
               <LogOut size={16} />
               {t("sidebar.signOut")}
@@ -383,7 +387,7 @@ export const CallCentreLayout: React.FC = () => {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 w-[264px] bg-slate-900 z-50 transform transition-transform duration-300 lg:hidden ${
+        className={`fixed inset-y-0 start-0 w-[264px] bg-sidebar z-50 transform transition-transform duration-300 lg:hidden ${
           mobileMenuOpen
             ? "translate-x-0"
             : "ltr:-translate-x-full rtl:translate-x-full"
@@ -391,7 +395,7 @@ export const CallCentreLayout: React.FC = () => {
       >
         <button
           onClick={() => setMobileMenuOpen(false)}
-          className="absolute top-4 end-4 p-2 text-slate-400 hover:text-white"
+          className="absolute top-4 end-4 p-2 text-sidebar-foreground/90 hover:text-sidebar-foreground"
         >
           <X size={20} />
         </button>

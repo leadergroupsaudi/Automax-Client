@@ -1,5 +1,8 @@
 // src/services/sipService.ts
-import JsSIP from "jssip";
+// jssip is loaded on demand in init() so it stays out of the initial bundle.
+import type { UA } from "jssip";
+
+type JsSIPModule = typeof import("jssip");
 
 /* -------------------- Types -------------------- */
 
@@ -29,7 +32,10 @@ type SipEventName =
 
 /* -------------------- State -------------------- */
 
-let ua: JsSIP.UA | null = null;
+let ua: UA | null = null;
+let jssipLoading = false;
+// Bumped by stop() so an init() whose jssip load is still in flight is dropped.
+let initAttempt = 0;
 let session: any = null;
 let localStream: MediaStream | null = null;
 let remoteStreamDispatched = false;
@@ -52,6 +58,27 @@ const dispatch = <T = unknown>(name: SipEventName, detail?: T): void => {
 
 const sipService = {
   init(config: SipConfig): void {
+    if (ua || jssipLoading) return;
+
+    jssipLoading = true;
+    const attempt = ++initAttempt;
+
+    import("jssip")
+      .then((mod) => {
+        jssipLoading = false;
+        if (attempt !== initAttempt || ua) return;
+        const JsSIP = ((mod as { default?: JsSIPModule }).default ??
+          mod) as JsSIPModule;
+        sipService.startUA(JsSIP, config);
+      })
+      .catch(() => {
+        jssipLoading = false;
+        if (attempt !== initAttempt) return;
+        dispatch("sip-registration-failed", "Failed to load SIP library");
+      });
+  },
+
+  startUA(JsSIP: JsSIPModule, config: SipConfig): void {
     if (ua) return;
 
     const socket = new JsSIP.WebSocketInterface(config.socketUrl);
@@ -247,6 +274,8 @@ const sipService = {
   },
 
   stop(): void {
+    initAttempt++;
+    jssipLoading = false;
     if (ua) {
       ua.stop();
       ua = null;

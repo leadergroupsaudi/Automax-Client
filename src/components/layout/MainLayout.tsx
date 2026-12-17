@@ -1,7 +1,7 @@
-import React from 'react';
-import { Outlet } from 'react-router-dom';
-import { Navbar } from './Navbar';
-import { LicenseGraceBanner } from '../common/LicenseGraceBanner';
+import React from "react";
+import { Outlet } from "react-router-dom";
+import { Navbar } from "./Navbar";
+import { LicenseGraceBanner } from "../common/LicenseGraceBanner";
 
 export const MainLayout: React.FC = () => {
   return (

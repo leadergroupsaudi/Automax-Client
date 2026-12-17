@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { format, startOfToday } from "date-fns";
 import {
   ArrowLeft,
   Building2,
@@ -132,6 +132,14 @@ const FireStationFormInner: React.FC<{
     queryKey: ["dispatcher", "units", "all"],
     queryFn: resourceApi.all,
   });
+  // Units already assigned to a fire station are not offered; on edit, this
+  // station's own units (and any just selected) stay in the list.
+  const assignableUnits = units.filter(
+    (u) =>
+      !u.service_point_id ||
+      u.service_point_id === existing?.id ||
+      form.unit_ids.includes(u.id),
+  );
   const { data: locationsData } = useQuery({
     queryKey: ["admin", "locations", "tree"],
     queryFn: () => locationApi.getTree(),
@@ -226,6 +234,11 @@ const FireStationFormInner: React.FC<{
     resource_ids: form.unit_ids,
   });
 
+  const { data: servicePoints = [] } = useQuery({
+    queryKey: ["dispatcher", "service-points", "all"],
+    queryFn: servicePointApi.all,
+  });
+
   const saveMutation = useMutation({
     mutationFn: () =>
       isEdit
@@ -239,15 +252,45 @@ const FireStationFormInner: React.FC<{
     onError: (e) => {
       const { status, message, fields } = parseApiError(e);
       if (status === 409) {
-        setServerErrors({
-          radio_id: [
-            message ||
-              t(
-                "unitManagement.radioIdExists",
-                "This radio ID already exists in the department",
-              ),
-          ],
-        });
+        // Duplicate: report it as a toast, name first, then radio ID. The
+        // loaded stations tell which field clashes; the API message is the
+        // fallback when the list isn't available.
+        const norm = (v?: string | null) => (v ?? "").trim().toLowerCase();
+        const others = servicePoints.filter(
+          (s) => s.id !== id && s.department_id === form.department_id,
+        );
+        const msg = norm(message);
+        const nameDup =
+          others.some((s) => norm(s.name) === norm(form.name)) ||
+          (!others.length && msg.includes("name"));
+        const radioDup =
+          others.some(
+            (s) =>
+              !!form.radio_id.trim() &&
+              norm(s.radio_id) === norm(form.radio_id),
+          ) ||
+          (!others.length && msg.includes("radio"));
+        const nameMsg = t(
+          "unitManagement.fireStationNameExists",
+          "A fire station with this name already exists",
+        );
+        const radioMsg = t(
+          "unitManagement.radioIdExists",
+          "This radio ID already exists in the department",
+        );
+        // Duplicates are reported by the toast only (no inline field error).
+        setServerErrors({});
+        toast.error(
+          nameDup
+            ? nameMsg
+            : radioDup
+              ? radioMsg
+              : message ||
+                t(
+                  "unitManagement.fireStationDuplicate",
+                  "A fire station with these details already exists",
+                ),
+        );
       } else {
         setServerErrors(fields);
         toast.error(
@@ -361,22 +404,23 @@ const FireStationFormInner: React.FC<{
             value={form.active_till_date}
             onChange={(d) => setForm((f) => ({ ...f, active_till_date: d }))}
             disabled={!form.is_active}
+            disabledDate={{ before: startOfToday() }}
             placeholder={t("unitManagement.activeTillDate", "Active Till Date")}
           />
         </div>
         <div className="md:col-span-2 xl:col-span-3">
           <MultiSelect
             label={t("unitManagement.assignUnits", "Assign Units")}
-            options={units.map((u) => ({
+            options={assignableUnits.map((u) => ({
               value: u.id,
               label: u.unique_id ? `${u.name} (${u.unique_id})` : u.name,
             }))}
             value={form.unit_ids}
             onChange={(v) => setForm((f) => ({ ...f, unit_ids: v }))}
             placeholder={t("unitManagement.selectUnits", "Select units")}
-            helperText={t(
-              "unitManagement.assignUnitsHint",
-              "A unit assigned to another fire station is moved to this one.",
+            emptyMessage={t(
+              "unitManagement.noUnitsToAssign",
+              "All units are already assigned to fire stations",
             )}
             searchable
             showSelectAll

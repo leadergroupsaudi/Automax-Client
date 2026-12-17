@@ -29,6 +29,7 @@ import {
   ModalFooter,
 } from "../../../components/ui/Modal";
 import type { KpiBenchmark, KpiBenchmarkRequest } from "../../../types/kpi";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const MUNICIPALITY_KEYS = [
   "municipality1",
@@ -75,6 +76,7 @@ const DEFAULT_FORM: KpiBenchmarkRequest = {
 
 export const KpiBenchmarkPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
@@ -323,7 +325,7 @@ export const KpiBenchmarkPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm(t("kpi.benchmarks.deleteConfirm"))) {
+    if (await confirm(t("kpi.benchmarks.deleteConfirm"))) {
       await deleteBenchmark.mutateAsync(id);
     }
   };

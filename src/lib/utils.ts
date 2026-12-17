@@ -76,6 +76,19 @@ export function getLocalizedField(obj: any, field: string): string {
     : (obj?.[field] ?? "");
 }
 
+export function getChangeSummary(feedback: any): string {
+  if (!feedback) return "";
+  if (i18n?.language === "ar") {
+    return (
+      feedback.change_summary_ar ||
+      feedback.changed_summary_ar ||
+      feedback.changed_summary ||
+      ""
+    );
+  }
+  return feedback.changed_summary ?? "";
+}
+
 export const getAvatarName = (name?: string): string => {
   if (!name) return "?";
 

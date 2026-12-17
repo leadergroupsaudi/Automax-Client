@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { aiQualityApi } from "../../api/admin";
-import { cn, getLocalizedField } from "@/lib/utils";
+import { cn, getChangeSummary, getLocalizedField } from "@/lib/utils";
 import { useAuthStore } from "../../stores/authStore";
 import type { AIQualityFeedback } from "../../types";
 import i18n from "@/i18n";
@@ -93,6 +93,7 @@ export default function QualityAuditPage() {
         r.incident?.title?.toLowerCase().includes(term) ||
         r.changed_summary?.toLowerCase().includes(term) ||
         r.changed_summary_ar?.toLowerCase().includes(term) ||
+        r.change_summary_ar?.toLowerCase().includes(term) ||
         r.resolution_status?.toLowerCase().includes(term) ||
         r.resolution_status_ar?.toLowerCase().includes(term);
 
@@ -317,7 +318,7 @@ export default function QualityAuditPage() {
                     {/* Change Summary */}
                     <td className="px-4 py-3 max-w-[260px]">
                       <p className="text-xs text-[hsl(var(--foreground))] line-clamp-2 leading-relaxed">
-                        {getLocalizedField(record, "changed_summary") || "—"}
+                        {getChangeSummary(record) || "—"}
                       </p>
                     </td>
 
