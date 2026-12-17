@@ -1537,7 +1537,6 @@ function NazahaIncidentForm({
       department_id: incident.department?.id || "",
       due_date: incident.due_date ? toLocalInput(incident.due_date) : "",
     }));
-    setDebouncedCaller(incident.caller_number || "");
     // Don't re-match the location from the loaded point.
     if (incident.latitude != null && incident.longitude != null) {
       lastGeoKeyRef.current = `${incident.latitude},${incident.longitude}`;
@@ -1660,7 +1659,6 @@ function NazahaIncidentForm({
       department_id: data.department_id || "",
       due_date: draftDueDateToInput(data.due_date),
     }));
-    setDebouncedCaller(data.caller_number || "");
     // Keep the saved previous reports while the caller's list loads.
     initialPreviousRef.current = data.previous_report_ids || [];
     // Don't re-match the location from the saved point.
