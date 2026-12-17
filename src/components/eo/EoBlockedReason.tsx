@@ -54,6 +54,19 @@ export const EoBlockedReason: React.FC<EoBlockedReasonProps> = ({
   const { t } = useTranslation();
   const reason = eoBlockReason(block);
 
+  const waiting = [
+    block.references.length > 0 &&
+      t("eo.transition.notReadyRefs", {
+        references: eoBlockReferenceText(block.references),
+        defaultValue: "Not completed yet: {{references}}.",
+      }),
+    block.hiddenCount > 0 &&
+      t("eo.transition.notReadyHidden", {
+        number: block.hiddenCount,
+        defaultValue: "Records you do not have access to: {{number}}.",
+      }),
+  ].filter(Boolean);
+
   let sentence: string;
   switch (reason.kind) {
     case "references":
@@ -116,7 +129,7 @@ export const EoBlockedReason: React.FC<EoBlockedReasonProps> = ({
             {t("eo.transition.refusedHeading", "The record did not move")}
           </span>
         )}
-        {sentence}
+        {block.note ? [block.note, ...waiting].join(" ") : sentence}
       </p>
     </div>
   );

@@ -6411,7 +6411,7 @@
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",
       "noMoves": "No step is available from this state.",
-      "ownerOnly": "Only the task owner can start, edit or report on this task.",
+      "ownerOnly": "Only the owner can work on this record.",
       "archivedTitle": "This record is closed and archived",
       "archivedHint": "It is kept as a reference. It and the records under it can no longer be changed.",
       "receipt": "Receipt",
@@ -6552,6 +6552,8 @@
       "blockedByHidden_other": "Waiting on {{count}} records you do not have access to. A colleague who can see them has to close them first.",
       "blockedByBoth_one": "Waiting on {{references}}, and on one further record you do not have access to. This step can run once all of them are closed — a colleague who can see that record has to close it.",
       "blockedByBoth_other": "Waiting on {{references}}, and on {{count}} further records you do not have access to. This step can run once all of them are closed — a colleague who can see those records has to close them.",
+      "notReadyRefs": "Not completed yet: {{references}}.",
+      "notReadyHidden": "Records you do not have access to: {{number}}.",
       "blockedUnknown": "This step is blocked right now.",
       "refusedHeading": "The record did not move"
     },

@@ -43,6 +43,7 @@ export interface EoBlock {
   references: string[];
   /** Blockers this caller may NOT open. Counted, never named. */
   hiddenCount: number;
+  note?: string;
 }
 
 /**
@@ -87,7 +88,8 @@ export function eoTransitionBlock(tr: EoAvailableTransition): EoBlock | null {
   if (tr.blocked !== true && references.length === 0 && hiddenCount === 0) {
     return null;
   }
-  return { references, hiddenCount };
+  const note = tr.blocked_reason?.trim();
+  return note ? { references, hiddenCount, note } : { references, hiddenCount };
 }
 
 /** Convenience for filtering a list of offered transitions. */

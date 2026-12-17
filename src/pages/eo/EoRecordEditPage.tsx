@@ -126,7 +126,7 @@ export const EoRecordEditPage: React.FC = () => {
                 {record.edit_blocked
                   ? t(
                       "eo.detail.ownerOnly",
-                      "Only the task owner can start, edit or report on this task.",
+                      "Only the owner can work on this record.",
                     )
                   : t(
                       "eo.edit.forbidden",

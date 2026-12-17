@@ -176,18 +176,23 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
    * the page adds no further reads. Reconciling the three is the shared-query
    * -key options mismatch, which is a separate piece of work.
    */
-  const needsUser = !!record.assigned_user_id;
+  const typeKey = typeById.get(record.record_type_id)?.key ?? "";
+  const ownerId = record.values?.supporting_user;
+  const assigneeId =
+    typeKey === "eo_assignment" && typeof ownerId === "string" && ownerId
+      ? ownerId
+      : record.assigned_user_id;
+  const needsUser = !!assigneeId;
   const usersQuery = useEoUserDirectory(needsUser);
   const assignee = useMemo(() => {
     const u = ((usersQuery.data?.data ?? []) as UserT[]).find(
-      (x) => x.id === record.assigned_user_id,
+      (x) => x.id === assigneeId,
     );
     if (!u) return "";
     return `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username;
-  }, [usersQuery.data, record.assigned_user_id]);
+  }, [usersQuery.data, assigneeId]);
 
   const localize = useLocalizedField();
-  const typeKey = typeById.get(record.record_type_id)?.key ?? "";
   const showsBody =
     typeKey === "eo_execution_plan" || typeKey === "eo_execution_plan_stage";
   const bodyId = showsBody
@@ -275,7 +280,7 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
                 {t("eo.header.noBody", "No owning body")}
               </span>
             )
-          ) : record.assigned_user_id ? (
+          ) : assigneeId ? (
             assignee ? (
               <bdi>{assignee}</bdi>
             ) : usersQuery.isLoading ? (
