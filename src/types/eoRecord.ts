@@ -166,6 +166,7 @@ export interface EoRecord {
   late?: boolean;
   archived?: boolean;
   edit_blocked?: boolean;
+  create_blocked?: string[];
   created_at: string;
   updated_at: string;
 }

@@ -32,6 +32,7 @@ import {
 } from "../../lib/eoPlanStages";
 import { flattenRecordValues } from "../../lib/eoFields";
 import { EO_OBSTACLE_TYPE_KEY, eoTakesObstacle } from "../../lib/eoObstacle";
+import { eoCreateBlocked } from "../../lib/eoAssignment";
 import type { EoValues } from "../../types/eoRecord";
 
 const EO_PLAN_TYPE_KEY = "eo_execution_plan";
@@ -116,12 +117,14 @@ export const EoRecordCreatePage: React.FC = () => {
     1,
     assignmentTypeId,
   );
-  const planAssignments = (planAssignmentsQuery.data?.data ?? []).filter(
-    (a) =>
-      !obstacleFromDecision ||
-      eoTakesObstacle(
-        assignmentStates?.find((st) => st.id === a.state_id)?.code,
-      ),
+  const planAssignments = (planAssignmentsQuery.data?.data ?? []).filter((a) =>
+    obstacleFromDecision
+      ? !eoCreateBlocked(a, recordType?.key) &&
+        eoTakesObstacle(
+          assignmentStates?.find((st) => st.id === a.state_id)?.code,
+        )
+      : !eoCreateBlocked(parentRecord, recordType?.key) ||
+        !eoCreateBlocked(a, recordType?.key),
   );
   const [chosenAssignment, setChosenAssignment] = useState("");
   const assignmentId =
@@ -344,6 +347,41 @@ export const EoRecordCreatePage: React.FC = () => {
                 {t("eo.noTypeAccessHint")}
               </p>
             </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (
+    hasParent &&
+    !picksAssignment &&
+    eoCreateBlocked(parentRecord, recordType.key)
+  ) {
+    return (
+      <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+        <div className="flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <div>
+            <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+              {recordType.key === "eo_task"
+                ? t(
+                    "eo.detail.addTaskOwnerOnly",
+                    "Only the assignment owner can add tasks.",
+                  )
+                : t(
+                    "eo.detail.addOwnerOnly",
+                    "Only the owner or their department can add this.",
+                  )}
+            </p>
+            {parentTypeKey && (
+              <Link
+                to={`/eo/${parentTypeKey}/${parentId}`}
+                className="mt-1 inline-block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                {parentRecord?.reference}
+              </Link>
+            )}
           </div>
         </div>
       </div>

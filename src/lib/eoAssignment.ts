@@ -96,3 +96,9 @@ export const eoMilestoneNames = (value: unknown): string[] =>
         .map((line) => line.split("|")[0].trim())
         .filter((name) => name !== "")
     : [];
+
+export const eoCreateBlocked = (
+  record: { create_blocked?: string[] } | undefined | null,
+  childTypeKey: string | undefined,
+): boolean =>
+  !!childTypeKey && !!record?.create_blocked?.includes(childTypeKey);

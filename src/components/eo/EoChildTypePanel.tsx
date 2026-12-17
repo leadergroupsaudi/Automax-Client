@@ -3,6 +3,7 @@ import { EoProgressMeter } from "./EoProgressSummary";
 import { EoTaskProgressCards } from "./EoTaskProgressCards";
 import { EoObstacleLog } from "./EoObstacleLog";
 import { EO_OBSTACLE_TYPE_KEY } from "../../lib/eoObstacle";
+import { eoCreateBlocked } from "../../lib/eoAssignment";
 import { eoPercentOf, eoProgressOf } from "../../lib/eoProgress";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -40,6 +41,7 @@ interface EoChildTypePanelProps {
   linkType: EoLinkType;
   canCreate: boolean;
   createBlockedReason?: string;
+  createOwnerBlocked?: boolean;
   canTransition?: boolean;
   typeById: Map<string, EoRecordType>;
   stateMap: Map<string, EoWorkflowState>;
@@ -56,7 +58,8 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   childType,
   linkType,
   canCreate,
-  createBlockedReason,
+  createBlockedReason: statusBlockedReason,
+  createOwnerBlocked = false,
   canTransition = false,
   typeById,
   stateMap,
@@ -85,6 +88,23 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   );
   const bodyField = childFields.find((f) => f.key === "assigned_body");
   const receiptField = childFields.find((f) => f.key === "receipt_date");
+  const ownerBlocked =
+    createOwnerBlocked &&
+    !(
+      isTasks &&
+      across.assignments.some((a) => !eoCreateBlocked(a, childType.key))
+    );
+  const createBlockedReason = ownerBlocked
+    ? isTasks
+      ? t(
+          "eo.detail.addTaskOwnerOnly",
+          "Only the assignment owner can add tasks.",
+        )
+      : t(
+          "eo.detail.addOwnerOnly",
+          "Only the owner or their department can add this.",
+        )
+    : statusBlockedReason;
   const typeName =
     localize(childType as unknown as Record<string, unknown>, "name") ||
     childType.name;

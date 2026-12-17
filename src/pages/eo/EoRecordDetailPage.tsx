@@ -60,6 +60,7 @@ import {
 import {
   EO_DIRECTIVE_PEOPLE_KEYS,
   eoAssignmentPeople,
+  eoCreateBlocked,
   eoPlanCreateBlock,
   type EoPlanCreateBlock,
 } from "../../lib/eoAssignment";
@@ -412,13 +413,17 @@ export const EoRecordDetailPage: React.FC = () => {
   ).data?.total_items;
   const obstacleCount =
     obstaclesAcross.tasks.length + (isDirective ? (directObstacles ?? 0) : 0);
+  const openAssignments = obstaclesAcross.assignments.filter((a) =>
+    eoTakesObstacle(a.state_id ? stateMap.get(a.state_id)?.code : undefined),
+  );
   const obstacleBlocked = isDirective
-    ? !obstaclesAcross.assignments.some((a) =>
-        eoTakesObstacle(
-          a.state_id ? stateMap.get(a.state_id)?.code : undefined,
-        ),
-      )
+    ? openAssignments.length === 0
     : !eoTakesObstacle(recordStateCode);
+  const createOwnerBlocked = (childTypeKey: string) =>
+    isDirective && childTypeKey === EO_OBSTACLE_TYPE_KEY
+      ? openAssignments.length > 0 &&
+        openAssignments.every((a) => eoCreateBlocked(a, childTypeKey))
+      : eoCreateBlocked(record, childTypeKey);
   const canUpdate =
     canEoRecordType(recordType?.key, "update") &&
     !archived &&
@@ -585,11 +590,7 @@ export const EoRecordDetailPage: React.FC = () => {
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors"
                 >
-                  {localize(
-                    obstacleAction as unknown as Record<string, unknown>,
-                    "name",
-                  ) ||
-                    t("eo.obstacle.recordAction", "Record Corrective Action")}
+                  {t("eo.obstacle.recordAction", "Action")}
                 </button>
               )}
               {canTransition &&
@@ -1006,6 +1007,7 @@ export const EoRecordDetailPage: React.FC = () => {
             canCreate={
               canEoRecordType(activeChild.childType.key, "create") && !archived
             }
+            createOwnerBlocked={createOwnerBlocked(activeChild.childType.key)}
             createBlockedReason={
               activeChild.childType.key === EO_OBSTACLE_TYPE_KEY
                 ? obstacleBlocked
@@ -1062,7 +1064,7 @@ export const EoRecordDetailPage: React.FC = () => {
           title={
             presetTransition
               ? isObstacle
-                ? t("eo.obstacle.recordAction", "Record Corrective Action")
+                ? t("eo.obstacle.recordAction", "Action")
                 : t("eo.detail.resubmitPlan", "Resubmit")
               : undefined
           }
