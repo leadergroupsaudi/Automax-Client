@@ -21,6 +21,7 @@ import {
 import {
   useEoChildren,
   useEoDepartmentDirectory,
+  useEoDirectiveWindow,
   useEoEffectiveFields,
   useEoRecordTypes,
   useEoWorkflowStates,
@@ -30,6 +31,7 @@ import {
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
+  EO_DIRECTIVE_WINDOW_KEYS,
   EO_NOT_FUTURE_DATE_KEYS,
   EO_NOT_PAST_DATE_KEYS,
   buildValuesPayload,
@@ -500,6 +502,34 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const asBodyId = (v: unknown): string | null =>
     typeof v === "string" && v ? v : null;
 
+  const windowParentId = record?.parent_record_id ?? parentRecord?.id ?? "";
+  const directiveWindow = useEoDirectiveWindow(
+    windowParentId,
+    parentRecord?.id === windowParentId ? parentRecord : undefined,
+  );
+  const windowKeys = EO_DIRECTIVE_WINDOW_KEYS[recordType.key] ?? [];
+  const windowOf = (key: string) =>
+    windowKeys.includes(key) ? directiveWindow : undefined;
+  const windowError = (key: string, value: unknown): string | undefined => {
+    const bounds = windowOf(key);
+    const day = typeof value === "string" ? value.slice(0, 10) : "";
+    if (!bounds || !day) return undefined;
+    const stored = persisted[key];
+    if (record && typeof stored === "string" && stored.slice(0, 10) === day)
+      return undefined;
+    if (bounds.start && day < bounds.start)
+      return t("eo.errors.beforeDirectiveStart", {
+        date: bounds.start,
+        defaultValue: `This date can't be earlier than the decision or directive date (${bounds.start}).`,
+      });
+    if (bounds.end && day > bounds.end)
+      return t("eo.errors.afterDirectiveDue", {
+        date: bounds.end,
+        defaultValue: `This date can't be later than the decision or directive due date (${bounds.end}).`,
+      });
+    return undefined;
+  };
+
   const handleChange = (key: string, value: unknown) => {
     const headKey = fillsBodyHead ? headKeyOf[key] : undefined;
     const head = headKey ? bodyHead(value) : undefined;
@@ -523,7 +553,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       ...(headKey ? { [headKey]: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
     }));
-    setErrors((prev) => ({ ...prev, [key]: undefined, submit: undefined }));
+    setErrors((prev) => ({
+      ...prev,
+      [key]: windowError(key, value),
+      submit: undefined,
+    }));
   };
 
   /**
@@ -572,6 +606,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           "This date can't be in the past.",
         );
       }
+      const outside = next[field.key] ? undefined : windowError(field.key, v);
+      if (outside) next[field.key] = outside;
     }
 
     // Cross-field: due_date must be strictly after origin_date. Only fires on
@@ -833,6 +869,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           locked={locked}
           recordId={record?.id}
           persistedValue={persisted[field.key]}
+          minDate={windowOf(field.key)?.start}
+          maxDate={windowOf(field.key)?.end}
           staged={record ? undefined : staged[field.key]}
           onStage={
             record

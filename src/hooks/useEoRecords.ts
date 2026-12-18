@@ -313,6 +313,41 @@ export function useEoRecord(id: string, options: EoRecordQueryOptions = {}) {
   });
 }
 
+export interface EoDirectiveWindow {
+  start?: string;
+  end?: string;
+}
+
+const eoIsDirective = (r?: EoRecord): boolean =>
+  !!r && Object.hasOwn(r.values ?? {}, "origin_date");
+
+const eoDay = (v: unknown): string | undefined =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)
+    ? v.slice(0, 10)
+    : undefined;
+
+export function useEoDirectiveWindow(
+  parentId: string,
+  parent?: EoRecord,
+): EoDirectiveWindow {
+  const first = useEoRecord(parent ? "" : parentId, { retry: false });
+  const r1 = parent ?? first.data?.data;
+  const second = useEoRecord(
+    r1 && !eoIsDirective(r1) ? (r1.parent_record_id ?? "") : "",
+    { retry: false },
+  );
+  const r2 = second.data?.data;
+  const third = useEoRecord(
+    r2 && !eoIsDirective(r2) ? (r2.parent_record_id ?? "") : "",
+    { retry: false },
+  );
+  const directive = [r1, r2, third.data?.data].find(eoIsDirective);
+  return {
+    start: eoDay(directive?.values?.origin_date),
+    end: eoDay(directive?.due_date),
+  };
+}
+
 export function useEoTransitions(id: string) {
   return useQuery({
     queryKey: eoKeys.transitions(id),

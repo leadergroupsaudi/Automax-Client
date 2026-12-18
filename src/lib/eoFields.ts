@@ -248,6 +248,15 @@ export const EO_NOT_PAST_DATE_KEYS = new Set([
   "needed_by",
 ]);
 
+export const EO_DIRECTIVE_WINDOW_KEYS: Record<string, string[]> = {
+  eo_assignment: ["start_date", "due_date"],
+  eo_execution_plan: ["plan_start", "plan_submission_date"],
+  eo_execution_plan_stage: ["due_date"],
+  eo_task: ["start_date", "due_date"],
+  eo_obstacle: ["due_date"],
+  eo_support_request: ["due_date", "needed_by"],
+};
+
 export const EO_HIJRI_DATE_KEYS = new Set([
   "origin_date",
   "due_date",

@@ -56,6 +56,8 @@ interface EoFieldInputProps {
    */
   persistedValue?: unknown;
   usersOfBody?: string | null;
+  minDate?: string;
+  maxDate?: string;
   staged?: File[];
   // eslint-disable-next-line no-unused-vars
   onStage?: (files: File[]) => void;
@@ -217,6 +219,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   recordId,
   persistedValue,
   usersOfBody,
+  minDate,
+  maxDate,
   staged,
   onStage,
 }) => {
@@ -447,12 +451,23 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
           type="date"
           disabled={disabled}
           value={toDateInput(value)}
-          max={EO_NOT_FUTURE_DATE_KEYS.has(field.key) ? eoToday() : undefined}
-          min={
+          max={
+            [
+              EO_NOT_FUTURE_DATE_KEYS.has(field.key) ? eoToday() : undefined,
+              maxDate,
+            ]
+              .filter((d): d is string => !!d)
+              .sort()[0]
+          }
+          min={[
             !recordId && EO_NOT_PAST_DATE_KEYS.has(field.key)
               ? eoToday()
-              : undefined
-          }
+              : undefined,
+            minDate,
+          ]
+            .filter((d): d is string => !!d)
+            .sort()
+            .at(-1)}
           // The API stores RFC3339; send midnight UTC the way GoalCreatePage does.
           onChange={(e) =>
             set(e.target.value ? `${e.target.value}T00:00:00Z` : "")

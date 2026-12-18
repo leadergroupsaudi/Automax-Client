@@ -6673,6 +6673,8 @@
       "locked": "This field can't be changed at this stage.",
       "noFuture": "This date can't be in the future.",
       "noPast": "This date can't be in the past.",
+      "beforeDirectiveStart": "This date can't be earlier than the decision or directive date ({{date}}).",
+      "afterDirectiveDue": "This date can't be later than the decision or directive due date ({{date}}).",
       "date": "Please choose a valid date.",
       "number": "Please enter a number.",
       "option": "Please choose one of the options in the list.",
