@@ -22,6 +22,7 @@ import { Button } from "../../components/ui";
 import { incidentApi } from "../../api/admin";
 import type { Incident } from "../../types";
 import { cn } from "@/lib/utils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface MyRequestsPageProps {
   type: "assigned" | "created";
@@ -30,6 +31,7 @@ interface MyRequestsPageProps {
 export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
@@ -96,11 +98,14 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   if (error) {
@@ -392,7 +397,7 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
                           )}
                         </td>
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                             <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                             {formatDate(request.created_at)}
                           </div>

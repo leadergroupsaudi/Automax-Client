@@ -29,6 +29,7 @@ import type {
 } from "../../types/goal";
 import { useAuthStore } from "../../stores/authStore";
 import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -371,6 +372,7 @@ const ItemsTable: React.FC<{ items: MetricImportItem[] }> = ({ items }) => {
 const TransitionTimeline: React.FC<{
   history: MetricImportBatchTransitionHistory[];
 }> = ({ history }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
@@ -422,7 +424,11 @@ const TransitionTimeline: React.FC<{
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
                   <span className="tabular-nums">
-                    {formatDateTime(entry.transitioned_at)}
+                    {showDate(
+                      formatDateTime(entry.transitioned_at),
+                      entry.transitioned_at,
+                      true,
+                    )}
                   </span>
                 </span>
               </div>
@@ -443,6 +449,7 @@ const TransitionTimeline: React.FC<{
 // ── Main Component ─────────────────────────────────────
 
 export const MetricImportBatchDetailPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -578,7 +585,7 @@ export const MetricImportBatchDetailPage: React.FC = () => {
             <InfoPill
               icon={<Clock className="w-3.5 h-3.5" />}
               label={t("goals.metricImport.detail.labelCreated")}
-              value={formatDate(batch.created_at)}
+              value={showDate(formatDate(batch.created_at), batch.created_at)}
             />
             <InfoPill
               icon={<Send className="w-3.5 h-3.5" />}

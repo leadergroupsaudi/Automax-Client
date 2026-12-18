@@ -44,6 +44,7 @@ import { cn, getLocalizedName } from "@/lib/utils";
 import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";
 import { useAuthStore } from "../../stores/authStore";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface CreateQueryModalProps {
   isOpen: boolean;
@@ -1452,7 +1453,7 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
                       </span>
                     )}
                   </label>
-                  <input
+                  <CalendarDateInput
                     id="query-due-date"
                     name="due_date"
                     type="datetime-local"

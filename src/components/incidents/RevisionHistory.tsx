@@ -17,12 +17,17 @@ import {
 import { cn, getLocalizedField } from "@/lib/utils";
 import { Button } from "../ui";
 import { incidentApi } from "../../api/admin";
-import type { IncidentRevisionActionType } from "../../types";
+import type {
+  IncidentFieldChange,
+  IncidentRevision,
+  IncidentRevisionActionType,
+} from "../../types";
 import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import { useAllUsers } from "../../hooks/useAllUsers";
 import RenderWithIncidentMentions from "../common/RenderWithIncidentMentions";
 import CallablePhone from "../common/CallablePhone";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface RevisionHistoryProps {
   incidentId: string;
@@ -32,6 +37,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
   incidentId,
 }) => {
   const { t } = useTranslation();
+  const { showDate, showDatesIn } = useCalendarDate();
   const [page, setPage] = useState(1);
   const [expandedRevisions, setExpandedRevisions] = useState<Set<string>>(
     new Set(),
@@ -67,6 +73,19 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
   const revisions = data?.data || [];
   const totalPages = data?.total_pages || 1;
   const totalItems = data?.total_items || 0;
+
+  // A due date change has its dates inside the text.
+  const changeText = (change: IncidentFieldChange, value: string) =>
+    change.field_name === "due_date" ? showDatesIn(value) : value;
+
+  const revisionText = (revision: IncidentRevision) => {
+    const text =
+      getLocalizedField(revision, "action_description") ||
+      revision.action_description;
+    return revision.changes?.some((c) => c.field_name === "due_date")
+      ? showDatesIn(text)
+      : text;
+  };
 
   const toggleExpand = (revisionId: string) => {
     const newExpanded = new Set(expandedRevisions);
@@ -290,8 +309,11 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
                       <div className="flex items-center gap-2 text-sm text-[hsl(var(--foreground))]">
                         <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))] flex-shrink-0 mt-0.5" />
                         <div className="flex flex-col">
-                          <span className="whitespace-nowrap">
-                            {formatDate(revision.created_at)}
+                          <span className="whitespace-pre">
+                            {showDate(
+                              formatDate(revision.created_at),
+                              revision.created_at,
+                            )}
                           </span>
                           <span className="whitespace-nowrap text-xs text-[hsl(var(--muted-foreground))]">
                             {formatTime(revision.created_at)}
@@ -302,10 +324,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
                     <td className="px-4 py-3 flex flex-col gap-2">
                       <span className="text-sm text-[hsl(var(--foreground))]">
                         <RenderWithIncidentMentions
-                          text={
-                            getLocalizedField(revision, "action_description") ||
-                            revision.action_description
-                          }
+                          text={revisionText(revision)}
                         />
                       </span>
                       {revision.transition?.name && (
@@ -441,7 +460,10 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
                                 {change.old_value && (
                                   <span className="text-[hsl(var(--muted-foreground))] line-through">
                                     <RenderWithIncidentMentions
-                                      text={change.old_value}
+                                      text={changeText(
+                                        change,
+                                        change.old_value,
+                                      )}
                                     />
                                   </span>
                                 )}
@@ -451,7 +473,10 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
                                 {change.new_value && (
                                   <span className="text-[hsl(var(--foreground))] font-medium">
                                     <RenderWithIncidentMentions
-                                      text={change.new_value}
+                                      text={changeText(
+                                        change,
+                                        change.new_value,
+                                      )}
                                     />
                                   </span>
                                 )}

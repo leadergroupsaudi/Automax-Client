@@ -24,6 +24,7 @@ import {
   statusColorMap,
   usePagedSearch,
 } from "../../utils/taxonomyRelated";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // Shared building blocks for every taxonomy entity's "Related Details" page
 // (Award Criteria / Award Sub-Criteria / Operational Objective detail pages)
@@ -106,6 +107,7 @@ export const StatTiles: React.FC<{
   totalEvidence: number;
   lastUpdated?: string;
 }> = ({ totalKpis, totalCollaborators, totalEvidence, lastUpdated }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -163,8 +165,8 @@ export const StatTiles: React.FC<{
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {t("kpi.masterData.lastUpdated")}
             </p>
-            <p className="text-base font-bold text-slate-900 dark:text-white truncate">
-              {formatDateTime(lastUpdated)}
+            <p className="text-base font-bold text-slate-900 dark:text-white whitespace-pre-line">
+              {showDate(formatDateTime(lastUpdated), lastUpdated, true)}
             </p>
           </div>
         </div>
@@ -427,6 +429,7 @@ export const RelatedEvidenceTable: React.FC<{
   onDownload,
   downloadPending,
 }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const paged = usePagedSearch(evidence, (e, q) =>
     [e.file_name, e.title, e.evidence_type]
@@ -497,8 +500,13 @@ export const RelatedEvidenceTable: React.FC<{
                           {e.file_name ?? e.title}
                         </p>
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                        {new Date(e.created_at).toLocaleDateString()}
+                      <td className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300 whitespace-pre">
+                        {showDate(
+                          new Date(e.created_at).toLocaleDateString(undefined, {
+                            calendar: "gregory",
+                          }),
+                          e.created_at,
+                        )}
                       </td>
                       <td className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300">
                         {addedBy}

@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { LookupCategory, ValidationRules } from "../../types";
 import { useTranslation } from "react-i18next";
 import { getLocalizedName } from "@/lib/utils";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface MultiValueFieldProps {
   inputType: "text" | "number";
@@ -231,7 +232,7 @@ export const DynamicLookupField: React.FC<DynamicLookupFieldProps> = ({
           <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
             {fieldLabel} {required && <span className="text-red-500">*</span>}
           </label>
-          <input
+          <CalendarDateInput
             type="datetime-local"
             value={value || ""}
             onChange={(e) => handleChange(e.target.value)}

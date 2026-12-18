@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Bot, FileText, MapPin, ShieldCheck } from "lucide-react";
 import { cn, getChangeSummary, getLocalizedField } from "@/lib/utils";
 import type { AIQualityFeedback } from "../../../../types";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 function formatQualityDate(dateStr?: string): string {
   if (!dateStr) return "—";
@@ -33,6 +34,7 @@ export function QualityTab({
   loading: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
 
   if (loading) {
     return (
@@ -107,7 +109,11 @@ export function QualityTab({
           </h3>
           <p className={cn("text-xs mt-0.5", sub)}>
             {t("incidents.processedOn")}{" "}
-            {formatQualityDate(feedback.created_at)}
+            {showDate(
+              formatQualityDate(feedback.created_at),
+              feedback.created_at,
+              true,
+            )}
           </p>
         </div>
       </div>

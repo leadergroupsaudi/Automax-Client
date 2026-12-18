@@ -39,6 +39,7 @@ import { useEoRecordTypes } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EO_TYPE_ICONS } from "../../lib/eoTypeIcons";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
 const COLLAPSED_KEY = "eo_sidebar_collapsed";
@@ -453,6 +454,8 @@ export const EoLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <CalendarToggle />
+
             {/* Language */}
             <div className="relative" ref={langRef}>
               <button

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEoRecordTree } from "../../hooks/useEoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { EoStateBadge } from "./EoStateBadge";
 import { EoProgressMeter } from "./EoProgressSummary";
 import type { EoWorkflowState } from "../../types/eoRecord";
@@ -43,6 +44,7 @@ const TreeRow: React.FC<{
 }> = ({ node, stateMap }) => {
   const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
   const [expanded, setExpanded] = useState(true);
 
   const fields = node as unknown as Record<string, unknown>;
@@ -115,8 +117,11 @@ const TreeRow: React.FC<{
               body.name
             : "—"}
         </td>
-        <td className={`${bodyCell} whitespace-nowrap`}>
-          {formatDate(node.due_date, i18n.language)}
+        <td className={`${bodyCell} whitespace-pre`}>
+          {showDate(
+            formatDate(node.due_date, i18n.language),
+            node.due_date?.slice(0, 10),
+          )}
         </td>
         <td className="px-4 py-2.5 whitespace-nowrap">
           {state ? (

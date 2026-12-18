@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { integrationApi } from "../../api/integration";
 import type { IntegrationVariableCreateRequest } from "../../api/integration";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const emptyForm = (): IntegrationVariableCreateRequest => ({
   name: "",
@@ -24,6 +25,7 @@ const emptyForm = (): IntegrationVariableCreateRequest => ({
 });
 
 export const IntegrationVariablesPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] =
@@ -352,12 +354,15 @@ export const IntegrationVariablesPage: React.FC = () => {
                     )}
                   </td>
                   <td className="px-5 py-3.5">
-                    <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                      {new Date(v.created_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                    <span className="text-sm text-[hsl(var(--muted-foreground))] whitespace-pre-line">
+                      {showDate(
+                        new Date(v.created_at).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        }),
+                        v.created_at,
+                      )}
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right">

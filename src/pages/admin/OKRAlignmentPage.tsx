@@ -4,6 +4,7 @@ import { GitBranch, Target, Filter } from "lucide-react";
 import { useOKRTree } from "../../hooks/useGoalAnalytics";
 import { DepartmentNode } from "../../components/goals/OKRTreeNode";
 import type { OKRTreeFilter } from "../../types/goalAnalytics";
+import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
 
 export function OKRAlignmentPage() {
   const { t } = useTranslation();
@@ -92,7 +93,7 @@ export function OKRAlignmentPage() {
             <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
               {t("goals.okr.periodStart")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={periodStart}
               onChange={(e) => setPeriodStart(e.target.value)}
@@ -103,7 +104,7 @@ export function OKRAlignmentPage() {
             <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
               {t("goals.okr.periodEnd")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={periodEnd}
               onChange={(e) => setPeriodEnd(e.target.value)}

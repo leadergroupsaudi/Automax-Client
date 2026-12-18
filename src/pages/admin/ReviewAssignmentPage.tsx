@@ -22,6 +22,7 @@ import type {
   GoalScoreUpdateRequest,
   ReviewAssignmentStatus,
 } from "../../types/review";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -75,6 +76,7 @@ const RatingInput: React.FC<{
 // ── Main Page ────────────────────────────────────────
 
 export const ReviewAssignmentPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { data, isLoading } = useReviewAssignment(id!);
@@ -210,8 +212,15 @@ export const ReviewAssignmentPage: React.FC = () => {
                 <div className="flex items-center gap-1 mt-1 text-sm text-slate-500 dark:text-slate-400">
                   <Calendar size={13} />
                   <span className="tabular-nums">
-                    {formatDate(assignment.cycle.period_start)} –{" "}
-                    {formatDate(assignment.cycle.period_end)}
+                    {showDate(
+                      formatDate(assignment.cycle.period_start),
+                      assignment.cycle.period_start,
+                    )}{" "}
+                    –{" "}
+                    {showDate(
+                      formatDate(assignment.cycle.period_end),
+                      assignment.cycle.period_end,
+                    )}
                   </span>
                 </div>
               )}
@@ -421,7 +430,10 @@ export const ReviewAssignmentPage: React.FC = () => {
         {isCompleted && assignment.completed_at && (
           <p className="text-sm text-green-600 dark:text-green-400 mt-3">
             {t("goals.reviews.assignment.completedOn", {
-              date: formatDate(assignment.completed_at),
+              date: showDate(
+                formatDate(assignment.completed_at),
+                assignment.completed_at,
+              ),
             })}
           </p>
         )}

@@ -24,6 +24,7 @@ import type {
   IntegrationScriptRequest,
   IntegrationExecutionLog,
 } from "../../api/integration";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const HTTP_PLACEHOLDER = JSON.stringify(
   {
@@ -130,6 +131,7 @@ const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
 
 export const IntegrationScriptsPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -1026,7 +1028,14 @@ export const IntegrationScriptsPage: React.FC = () => {
                                   ·
                                 </span>
                                 <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                                  {new Date(log.executed_at).toLocaleString()}
+                                  {showDate(
+                                    new Date(log.executed_at).toLocaleString(
+                                      undefined,
+                                      { calendar: "gregory" },
+                                    ),
+                                    log.executed_at,
+                                    true,
+                                  )}
                                 </span>
                               </div>
                               {log.error_message && (

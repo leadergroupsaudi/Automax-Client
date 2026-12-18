@@ -47,6 +47,7 @@ import {
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { ModuleNavLink } from "../common/ModuleLink";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
 import { NotificationBell } from "../common/NotificationBell";
@@ -724,6 +725,8 @@ export const GoalLayout: React.FC = () => {
                 {t("workflows.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

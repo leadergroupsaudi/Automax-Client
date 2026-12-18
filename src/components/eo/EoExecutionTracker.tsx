@@ -7,6 +7,7 @@ import type {
   EoTrackerStatus,
 } from "../../types/eoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { EO_TRACKER_STATUS_I18N } from "../../lib/eoTrackerFilters";
 
 const STATUS_STYLES: Record<EoTrackerStatus, string> = {
@@ -21,6 +22,7 @@ const STATUS_STYLES: Record<EoTrackerStatus, string> = {
 const formatDate = (iso?: string | null) =>
   iso
     ? new Date(iso).toLocaleDateString(undefined, {
+        calendar: "gregory",
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -57,6 +59,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
 
   if (isLoading) {
     return (
@@ -190,8 +193,8 @@ export const EoExecutionTracker: React.FC<Props> = ({
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {row.responsible?.name || "—"}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                    {formatDate(row.due_date)}
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-pre">
+                    {showDate(formatDate(row.due_date), row.due_date)}
                   </td>
                   <td className="px-4 py-2.5">
                     <span

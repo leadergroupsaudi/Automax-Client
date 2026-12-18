@@ -66,6 +66,7 @@ import {
   getAttachmentPreviewUrl,
   getAttachmentUrl,
 } from "./workspaceUtils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 function PersonRow({
   label,
@@ -144,6 +145,7 @@ function VisitNumberChipGroup({
   visitInfo: Record<string, { date: string; status: string }>;
 }) {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [expanded, setExpanded] = useState(false);
 
   const sorted = useMemo(
@@ -162,7 +164,7 @@ function VisitNumberChipGroup({
   const chipTooltip = (value: LookupValue) => {
     const info = visitInfo[`lookup:${value.category?.code}:${value.name}`];
     if (!info) return undefined;
-    return `${formatVisitDateTime(info.date)} · ${info.status}`;
+    return `${showDate(formatVisitDateTime(info.date), info.date, true)} · ${info.status}`;
   };
 
   if (!latest) return null;
@@ -240,6 +242,7 @@ export function DetailsTab({
   hideNearbyIncidents?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const [locationMapModalOpen, setLocationMapModalOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -428,7 +431,14 @@ export function DetailsTab({
             </p>
             <p className="text-xs text-amber-800/70 dark:text-amber-800 dark:text-amber-200/70 mt-0.5">
               {t("incidents.thisIncidentWillAutomaticallyRevertIfNot")}{" "}
-              <strong>{rtcExpiry.at}</strong>.
+              <strong>
+                {showDate(
+                  rtcExpiry.at,
+                  incident.ready_to_close_expires_at,
+                  true,
+                )}
+              </strong>
+              .
               {incident.ready_to_close_duration &&
                 ` Duration selected: ${incident.ready_to_close_duration}.`}
             </p>
@@ -448,7 +458,14 @@ export function DetailsTab({
             </p>
             <p className="text-xs text-orange-800/70 dark:text-orange-800 dark:text-orange-200/70 mt-0.5">
               {t("incidents.thisIncidentWillAutomaticallyRevertIfNot")}{" "}
-              <strong>{partialExpiry.at}</strong>.
+              <strong>
+                {showDate(
+                  partialExpiry.at,
+                  incident.partial_close_expires_at,
+                  true,
+                )}
+              </strong>
+              .
               {incident.partial_close_duration &&
                 ` Duration selected: ${incident.partial_close_duration}.`}
             </p>
@@ -1156,7 +1173,11 @@ export function DetailsTab({
                         {item.status}
                       </span>
                       <time className="text-[11px] text-[hsl(var(--muted-foreground))] font-mono">
-                        {formatActivityDateTime(item.created_at)}
+                        {showDate(
+                          formatActivityDateTime(item.created_at),
+                          item.created_at,
+                          true,
+                        )}
                       </time>
                     </div>
                   </Link>

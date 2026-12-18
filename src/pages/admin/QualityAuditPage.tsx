@@ -19,6 +19,7 @@ import { cn, getChangeSummary, getLocalizedField } from "@/lib/utils";
 import { useAuthStore } from "../../stores/authStore";
 import type { AIQualityFeedback } from "../../types";
 import i18n from "@/i18n";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -72,6 +73,7 @@ const FILTER_OPTIONS = [
 
 export default function QualityAuditPage() {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const [search, setSearch] = useState("");
@@ -345,12 +347,20 @@ export default function QualityAuditPage() {
                     </td>
 
                     {/* Processed At */}
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-4 py-3 whitespace-pre">
                       <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                        {new Date(record.created_at).toLocaleString(undefined, {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
+                        {showDate(
+                          new Date(record.created_at).toLocaleString(
+                            undefined,
+                            {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                              calendar: "gregory",
+                            },
+                          ),
+                          record.created_at,
+                          true,
+                        )}
                       </span>
                     </td>
 

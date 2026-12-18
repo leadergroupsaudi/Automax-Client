@@ -24,6 +24,7 @@ import {
 import ThemeToggle from "../common/ThemeToggle";
 import usePermissions from "@/hooks/usePermissions";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
 export const Navbar: React.FC = () => {
@@ -138,6 +139,8 @@ export const Navbar: React.FC = () => {
                   </kbd>
                 </button>
                 */}
+
+                <CalendarToggle />
 
                 {/* Language Switcher */}
                 <div className="relative" ref={langRef}>

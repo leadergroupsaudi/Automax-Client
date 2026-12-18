@@ -21,6 +21,7 @@ import { useAuthStore } from "@/stores/authStore";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // The native softphone panel (Softphone.tsx) renders its own SentimentStats
 // and never mounts in cintrix mode, so this is the only place caller
@@ -32,6 +33,7 @@ const isCintrixCti =
 
 export default function IncidentLister() {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { hasPermission } = usePermissions();
@@ -388,7 +390,13 @@ export default function IncidentLister() {
                       </div>
                       <span className="text-[10px] font-medium text-gray-400 flex items-center gap-1">
                         <Calendar className="w-2.5 h-2.5" />
-                        {new Date(incident.created_at).toLocaleDateString()}
+                        {showDate(
+                          new Date(incident.created_at).toLocaleDateString(
+                            undefined,
+                            { calendar: "gregory" },
+                          ),
+                          incident.created_at,
+                        )}
                       </span>
                     </div>
 

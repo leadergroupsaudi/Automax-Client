@@ -31,6 +31,7 @@ import {
   getAttachmentPreviewUrl,
   getAttachmentUrl,
 } from "./workspaceUtils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 /* Attachments tab — same list/upload/delete/edit/compare flows as
    IncidentDetailPage: upload + compare header, image cards with hover
@@ -45,6 +46,7 @@ function AttachmentCardFooter({
   transitionHistory: TransitionHistory[];
 }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const entry = transitionHistory.find(
     (h) => h.id === attachment.transition_history_id,
   );
@@ -69,7 +71,11 @@ function AttachmentCardFooter({
           {attachment.file_name}
         </span>
         <span className="text-[10px] text-[hsl(var(--card-foreground)/0.72)] font-mono shrink-0">
-          {formatActivityDateTime(attachment.created_at)}
+          {showDate(
+            formatActivityDateTime(attachment.created_at),
+            attachment.created_at,
+            true,
+          )}
         </span>
       </div>
       <div className="mt-0.5 flex items-center justify-between gap-2 min-w-0 text-[11px] text-[hsl(var(--card-foreground)/0.72)]">

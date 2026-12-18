@@ -18,6 +18,7 @@ import { Button } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import CallablePhone from "../../components/common/CallablePhone";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const linkifyText = (text: string) => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -41,6 +42,7 @@ const linkifyText = (text: string) => {
 
 export const SMSPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { user } = useAuthStore();
   const queryClient = useQueryClient();
   const [currentFolder, setCurrentFolder] = useState<
@@ -323,9 +325,14 @@ export const SMSPage: React.FC = () => {
                       </h3>
                     </div>
                     <span
-                      className={`text-xs whitespace-nowrap ${!sms.is_read ? "text-primary font-medium" : "text-slate-400"}`}
+                      className={`text-xs whitespace-pre ${!sms.is_read ? "text-primary font-medium" : "text-slate-400"}`}
                     >
-                      {new Date(sms.created_at).toLocaleDateString()}
+                      {showDate(
+                        new Date(sms.created_at).toLocaleDateString(undefined, {
+                          calendar: "gregory",
+                        }),
+                        sms.created_at,
+                      )}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 truncate">{sms.body}</p>
@@ -379,7 +386,14 @@ export const SMSPage: React.FC = () => {
                           </div>
                         )}
                       <div className="text-xs text-slate-400">
-                        {new Date(selectedSMS.created_at).toLocaleString()}
+                        {showDate(
+                          new Date(selectedSMS.created_at).toLocaleString(
+                            undefined,
+                            { calendar: "gregory" },
+                          ),
+                          selectedSMS.created_at,
+                          true,
+                        )}
                       </div>
                     </div>
                   </div>

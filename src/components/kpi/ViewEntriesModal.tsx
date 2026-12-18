@@ -41,6 +41,7 @@ import {
   periodCodeLabel,
   periodWithYear,
 } from "../../types/kpi";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface ViewEntriesModalProps {
   kpiType: string;
@@ -109,6 +110,7 @@ const EntryRow: React.FC<EntryRowProps> = ({
   onCorrect,
   onTransition,
 }) => {
+  const { showDate } = useCalendarDate();
   const { hasPermission } = usePermissions();
   const { data: transResp } = useKpiAvailableEntryTransitions(entry.id);
   const transitions = (transResp?.data ?? []).filter((tr) =>
@@ -164,11 +166,19 @@ const EntryRow: React.FC<EntryRowProps> = ({
           </span>
         )}
         {entry.entry_date ? (
-          <span title={`Created ${formatDate(entry.created_at)}`}>
-            Entry date {formatEntryDate(entry.entry_date)}
+          <span
+            title={`Created ${showDate(formatDate(entry.created_at), entry.created_at)}`}
+          >
+            Entry date{" "}
+            {showDate(
+              formatEntryDate(entry.entry_date),
+              entry.entry_date?.slice(0, 10),
+            )}
           </span>
         ) : (
-          <span>Created {formatDate(entry.created_at)}</span>
+          <span>
+            Created {showDate(formatDate(entry.created_at), entry.created_at)}
+          </span>
         )}
       </div>
 

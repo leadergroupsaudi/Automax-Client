@@ -257,28 +257,6 @@ export const EO_DIRECTIVE_WINDOW_KEYS: Record<string, string[]> = {
   eo_support_request: ["due_date", "needed_by"],
 };
 
-export const EO_HIJRI_DATE_KEYS = new Set([
-  "origin_date",
-  "due_date",
-  "approval_date",
-  "plan_start",
-  "plan_submission_date",
-]);
-
-export function eoHijriDate(value: unknown, language: string): string {
-  if (typeof value !== "string" || !value) return "";
-  const day = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
-  if (Number.isNaN(day.getTime())) return "";
-  try {
-    return new Intl.DateTimeFormat(
-      `${language.startsWith("ar") ? "ar-SA" : "en"}-u-ca-islamic-umalqura`,
-      { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
-    ).format(day);
-  } catch {
-    return "";
-  }
-}
-
 export function eoToday(): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Trash2, TrendingUp, User, Clock } from "lucide-react";
 import { CheckInStatusBadge } from "./CheckInStatusBadge";
 import type { GoalCheckIn } from "../../types/goal";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface CheckInCardProps {
   checkIn: GoalCheckIn;
@@ -15,20 +16,22 @@ export const CheckInCard: React.FC<CheckInCardProps> = ({
   onDelete,
   canEdit,
 }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const authorName = checkIn.author
     ? `${checkIn.author.first_name} ${checkIn.author.last_name}`.trim()
     : t("goals.components.checkIn.unknownAuthor");
 
-  const formattedDate = new Date(checkIn.created_at).toLocaleDateString(
-    "en-US",
-    {
+  const formattedDate = showDate(
+    new Date(checkIn.created_at).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-    },
+    }),
+    checkIn.created_at,
+    true,
   );
 
   let metricChanges: { metric_id: string; value: number; comment?: string }[] =

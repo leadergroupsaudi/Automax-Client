@@ -47,6 +47,7 @@ import {
   supportedLanguages,
 } from "../../i18n";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
 import { PERMISSIONS } from "@/constants/permissions";
@@ -538,6 +539,8 @@ export const AdminLayout: React.FC = () => {
                 {t("sidebar.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

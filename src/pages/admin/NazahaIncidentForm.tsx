@@ -106,6 +106,7 @@ import {
   NATIONALITY_CATEGORY,
   NAZAHA_LOOKUP_CATEGORIES,
 } from "@/utils/nazaha";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 type TreeNode = { id: string; children?: TreeNode[] };
 
@@ -277,6 +278,7 @@ function NazahaIncidentForm({
 }) {
   const isEdit = Boolean(incidentId);
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const routerLocation = useLocation();
@@ -1308,12 +1310,18 @@ function NazahaIncidentForm({
       };
     }),
   ];
+  const reportedAt = incident ? new Date(incident.created_at) : reportTime;
   const previousReportOptions = [
     ...previousReports.map((r) => ({
       value: r.id,
       label: [
         r.incident_number,
-        new Date(r.created_at).toLocaleDateString(),
+        showDate(
+          new Date(r.created_at).toLocaleDateString(undefined, {
+            calendar: "gregory",
+          }),
+          r.created_at,
+        ),
         (isArabic && r.classification_name_ar) || r.classification_name,
         (isArabic && r.status_name_ar) || r.status_name,
       ]
@@ -1815,10 +1823,13 @@ function NazahaIncidentForm({
                 )}
                 <Input
                   label={t("nazaha.reportDateTime")}
-                  value={(incident
-                    ? new Date(incident.created_at)
-                    : reportTime
-                  ).toLocaleString()}
+                  value={showDate(
+                    reportedAt.toLocaleString(undefined, {
+                      calendar: "gregory",
+                    }),
+                    reportedAt,
+                    true,
+                  ).replace("\n", " ")}
                   readOnly
                   className={READ_ONLY_INPUT_CLASS}
                   hint={t("nazaha.autoOnSave")}

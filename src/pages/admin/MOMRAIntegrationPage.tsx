@@ -38,6 +38,7 @@ import { workflowApi } from "../../api/admin";
 import type { IntegrationExecutionLog } from "../../api/integration";
 import type { ApiResponse } from "../../types";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // Docs: docs/MOMRA_Outbound_Integration_Spec_v1.0.md
 // Admin page covering:
@@ -134,6 +135,7 @@ const EMPTY_FORM = (workflowId: string): MappingFormState => ({
 
 export const MOMRAIntegrationPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [selectedWorkflowId, setSelectedWorkflowId] = useState("");
@@ -557,8 +559,14 @@ export const MOMRAIntegrationPage: React.FC = () => {
                       <td className="px-4 py-2.5 text-sm font-mono text-[hsl(var(--foreground))]">
                         {log.incident_number}
                       </td>
-                      <td className="px-4 py-2.5 text-xs text-[hsl(var(--muted-foreground))]">
-                        {new Date(log.executed_at).toLocaleString()}
+                      <td className="px-4 py-2.5 text-xs text-[hsl(var(--muted-foreground))] whitespace-pre-line">
+                        {showDate(
+                          new Date(log.executed_at).toLocaleString(undefined, {
+                            calendar: "gregory",
+                          }),
+                          log.executed_at,
+                          true,
+                        )}
                       </td>
                       <td className="px-4 py-2.5 text-xs text-[hsl(var(--muted-foreground))]">
                         {log.duration_ms > 0 ? `${log.duration_ms}ms` : "—"}

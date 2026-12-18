@@ -2,6 +2,7 @@ import * as React from "react";
 import { forwardRef, useState, useId } from "react";
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CalendarDateInput } from "./CalendarDateInput";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -32,6 +33,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputType = isPassword && showPassword ? "text" : type;
     const generatedId = useId();
     const inputId = props.id || props.name || generatedId;
+    const inputClass = cn(
+      "w-full px-4 py-3 bg-[hsl(var(--background))] border-2 rounded-xl text-[hsl(var(--foreground))] caret-[hsl(var(--foreground))] text-sm placeholder:text-[hsl(var(--muted-foreground))] transition-all duration-200 focus:outline-none disabled:bg-[hsl(var(--muted))] disabled:text-[hsl(var(--muted-foreground))] disabled:cursor-not-allowed",
+      leftIcon && "pl-12",
+      (rightIcon || isPassword || error || success) && "pr-12",
+      error
+        ? "border-[hsl(var(--destructive)/0.5)] focus:border-[hsl(var(--destructive))] focus:ring-4 focus:ring-[hsl(var(--destructive)/0.1)]"
+        : success
+          ? "border-[hsl(var(--success)/0.5)] focus:border-[hsl(var(--success))] focus:ring-4 focus:ring-[hsl(var(--success)/0.1)]"
+          : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] focus:border-[hsl(var(--primary))] focus:ring-4 focus:ring-[hsl(var(--primary)/0.1)]",
+      className,
+    );
 
     return (
       <div className="w-full">
@@ -54,23 +66,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               </span>
             </div>
           )}
-          <input
-            ref={ref}
-            id={inputId}
-            type={inputType}
-            className={cn(
-              "w-full px-4 py-3 bg-[hsl(var(--background))] border-2 rounded-xl text-[hsl(var(--foreground))] caret-[hsl(var(--foreground))] text-sm placeholder:text-[hsl(var(--muted-foreground))] transition-all duration-200 focus:outline-none disabled:bg-[hsl(var(--muted))] disabled:text-[hsl(var(--muted-foreground))] disabled:cursor-not-allowed",
-              leftIcon && "pl-12",
-              (rightIcon || isPassword || error || success) && "pr-12",
-              error
-                ? "border-[hsl(var(--destructive)/0.5)] focus:border-[hsl(var(--destructive))] focus:ring-4 focus:ring-[hsl(var(--destructive)/0.1)]"
-                : success
-                  ? "border-[hsl(var(--success)/0.5)] focus:border-[hsl(var(--success))] focus:ring-4 focus:ring-[hsl(var(--success)/0.1)]"
-                  : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] focus:border-[hsl(var(--primary))] focus:ring-4 focus:ring-[hsl(var(--primary)/0.1)]",
-              className,
-            )}
-            {...props}
-          />
+          {/* Date boxes follow the calendar picked in the top bar. */}
+          {type === "date" || type === "datetime-local" ? (
+            <CalendarDateInput
+              id={inputId}
+              type={type}
+              className={inputClass}
+              {...props}
+              value={String(props.value ?? "")}
+            />
+          ) : (
+            <input
+              ref={ref}
+              id={inputId}
+              type={inputType}
+              className={inputClass}
+              {...props}
+            />
+          )}
           {(rightIcon || isPassword || error || success) && (
             <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
               {isPassword ? (

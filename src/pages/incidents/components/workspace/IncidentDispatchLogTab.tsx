@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { dispatcherApi, type DispatchLog } from "@/api/dispatcher";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const driverActions = new Set(["accepted", "completed", "rejected"]);
 
@@ -26,7 +27,9 @@ function logStatus(log: DispatchLog): string {
 function logWhen(iso?: string | null): string {
   if (!iso) return "—";
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleString(undefined, { calendar: "gregory" });
 }
 
 function groupKey(log: DispatchLog): string {
@@ -42,6 +45,7 @@ function groupHeader(log: DispatchLog): string {
 /** Incident Dispatch Log: one block per unit, then each action on that unit. */
 export function IncidentDispatchLogTab({ incidentId }: { incidentId: string }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const {
     data: logs = [],
     isLoading,
@@ -132,8 +136,8 @@ export function IncidentDispatchLogTab({ incidentId }: { incidentId: string }) {
                     className="border-b border-[hsl(var(--border))] last:border-0"
                   >
                     <td className="px-3 py-2">{logStatus(log)}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      {logWhen(log.created_at)}
+                    <td className="px-3 py-2 whitespace-pre">
+                      {showDate(logWhen(log.created_at), log.created_at, true)}
                     </td>
                     <td className="px-3 py-2">{logUser(log)}</td>
                     <td className="px-3 py-2">{logSource(log)}</td>

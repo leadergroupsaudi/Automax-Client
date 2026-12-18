@@ -15,6 +15,7 @@ import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import type { Incident } from "../../../types";
 import { priorityTone, stateTone } from "@/utils/incidentTone";
 import { useSourceLabel } from "../../../hooks/useIncidentDisplay";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface IncidentListCardProps {
   incident: Incident;
@@ -61,6 +62,7 @@ export function IncidentListCard({
   onToggle,
 }: IncidentListCardProps) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   // Same title as the old list: always the generated
   // "classification - location - city" title, never the raw title field.
   const title =
@@ -211,7 +213,7 @@ export function IncidentListCard({
           {isExpiringSoon && rtcHours !== null ? (
             <span
               className="flex items-center gap-1 text-amber-700 dark:text-amber-400 font-mono"
-              title={`Ready to Close expires at ${new Date(incident.ready_to_close_expires_at!).toLocaleString()}`}
+              title={`Ready to Close expires at ${showDate(new Date(incident.ready_to_close_expires_at!).toLocaleString(undefined, { calendar: "gregory" }), incident.ready_to_close_expires_at, true)}`}
             >
               <Clock className="h-2.5 w-2.5" />
               RTC: {Math.floor(rtcHours)}h {Math.round((rtcHours % 1) * 60)}m

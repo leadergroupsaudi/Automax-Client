@@ -30,6 +30,7 @@ import {
   findNodeById,
   type TreeSelectNode,
 } from "@/utils/treeUtils";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 /* ------------------------------------------------------------------ */
 /* helpers (shared tree + tone utils from the project)               */
@@ -1007,7 +1008,7 @@ export function FilterDrawer({
             <label className="block text-[11px] font-medium text-[hsl(var(--muted-foreground))] mb-1">
               {t("incidents.fromDate")}
             </label>
-            <input
+            <CalendarDateInput
               value={draft.startDate || ""}
               onChange={(e) =>
                 patch({ startDate: e.target.value || undefined })
@@ -1021,7 +1022,7 @@ export function FilterDrawer({
             <label className="block text-[11px] font-medium text-[hsl(var(--muted-foreground))] mb-1">
               {t("incidents.toDate")}
             </label>
-            <input
+            <CalendarDateInput
               value={draft.endDate || ""}
               min={draft.startDate || undefined}
               onChange={(e) => patch({ endDate: e.target.value || undefined })}

@@ -21,6 +21,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import usePermissions from "@/hooks/usePermissions";
 import { cn } from "@/lib/utils";
 import type { EscalationLogFilter } from "@/types";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 const PAGE_LIMIT = 10;
 
@@ -51,6 +53,7 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
   compact = false,
 }) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { hasPermission } = usePermissions();
   const [isExporting, setIsExporting] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -165,11 +168,15 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
     if (!d) return "-";
     const date = new Date(d);
     if (Number.isNaN(date.getTime())) return "-";
-    return date.toLocaleDateString(i18n.language === "ar" ? "ar-SA" : "en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      date.toLocaleDateString(i18n.language === "ar" ? "ar-SA" : "en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        calendar: "gregory",
+      }),
+      d,
+    );
   };
 
   const formatTime = (d?: string) => {
@@ -374,7 +381,7 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("escalation.breachLog.dateFrom")}
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={draftFilters.date_from || ""}
                   onChange={(e) => setField("date_from", e.target.value)}
@@ -385,7 +392,7 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("escalation.breachLog.dateTo")}
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={draftFilters.date_to || ""}
                   onChange={(e) => setField("date_to", e.target.value)}

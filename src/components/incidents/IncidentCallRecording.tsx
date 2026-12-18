@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AlertCircle, Loader2, Mic } from "lucide-react";
 import { AudioPlayer } from "@/components/common/AudioPlayer";
 import { callLogApi, callRecordingApi } from "@/api/admin";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface IncidentCallRecordingProps {
   callUuid?: string;
@@ -62,6 +63,7 @@ export function IncidentCallRecording({
   callDuration,
 }: IncidentCallRecordingProps) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   // Cintrix's call duration until played, then the recording's real length.
   const [playedDuration, setPlayedDuration] = useState<number>();
   const [waitExpired, setWaitExpired] = useState(false);
@@ -128,7 +130,11 @@ export function IncidentCallRecording({
               {t("incidents.callRecording.callDate")}
             </dt>
             <dd className="whitespace-nowrap text-[hsl(var(--foreground))]">
-              {formatDateTime(callLog?.start_at || callLog?.created_at)}
+              {showDate(
+                formatDateTime(callLog?.start_at || callLog?.created_at),
+                callLog?.start_at || callLog?.created_at,
+                true,
+              )}
             </dd>
           </div>
           <div className="shrink-0">

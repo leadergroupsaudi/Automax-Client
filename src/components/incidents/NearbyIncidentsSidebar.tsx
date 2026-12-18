@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { NearbyIncident } from "../../api/admin";
 import { getIncidentDistance } from "../../utils/geoDistance";
 import { localizeNearbyIncident } from "../../utils/nearbyIncidentLocale";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface NearbyIncidentsSidebarProps {
   incidentId: string;
@@ -38,6 +39,7 @@ export default function NearbyIncidentsSidebar({
   onViewIncident,
 }: NearbyIncidentsSidebarProps) {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const isArabic = i18n.language.startsWith("ar");
 
   return (
@@ -164,7 +166,12 @@ export default function NearbyIncidentsSidebar({
 
                 <div className="mt-2 flex items-center justify-between pt-1 border-t border-[hsl(var(--border)/0.5)] text-[11px]">
                   <span className="text-[hsl(var(--muted-foreground))]">
-                    {new Date(item.created_at).toLocaleDateString()}
+                    {showDate(
+                      new Date(item.created_at).toLocaleDateString(undefined, {
+                        calendar: "gregory",
+                      }),
+                      item.created_at,
+                    )}
                   </span>
                   <button
                     type="button"

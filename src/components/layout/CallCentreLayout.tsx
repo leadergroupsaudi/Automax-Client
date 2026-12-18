@@ -25,6 +25,7 @@ import {
   supportedLanguages,
 } from "../../i18n";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 import { useSoftphoneStore } from "@/stores/softphoneStore";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
@@ -454,6 +455,8 @@ export const CallCentreLayout: React.FC = () => {
                 />
               </div>
             </div> */}
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

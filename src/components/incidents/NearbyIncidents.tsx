@@ -16,6 +16,7 @@ import NearbyIncidentsMapModal from "./NearbyIncidentsMapModal";
 import { getIncidentDistance } from "../../utils/geoDistance";
 import { localizeNearbyIncident } from "../../utils/nearbyIncidentLocale";
 import { cn } from "../../lib/utils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const PAGE_SIZE = 5;
 
@@ -48,6 +49,7 @@ const NearbyIncidents = ({
   fullWidthButton = false,
 }: Props) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const isArabic = i18n.language.startsWith("ar");
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -195,7 +197,13 @@ const NearbyIncidents = ({
                           </span>
                         </div>
                         <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                          {new Date(n.created_at).toLocaleString()}
+                          {showDate(
+                            new Date(n.created_at).toLocaleString(undefined, {
+                              calendar: "gregory",
+                            }),
+                            n.created_at,
+                            true,
+                          )}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-1">

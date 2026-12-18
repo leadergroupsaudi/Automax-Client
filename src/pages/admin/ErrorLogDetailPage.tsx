@@ -15,6 +15,7 @@ import {
   StatusColors,
   STATUSES,
 } from "../../constants/errorLog";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const RelatedLink = (
   type?: string,
@@ -37,6 +38,7 @@ const RelatedLink = (
 
 export const ErrorLogDetailPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -116,7 +118,9 @@ export const ErrorLogDetailPage: React.FC = () => {
       <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
         {Field(
           t("errorLogs.dateTime", "Date/Time"),
-          <span dir="ltr">{FormatDateTime(log.occurred_at)}</span>,
+          <span dir="ltr">
+            {showDate(FormatDateTime(log.occurred_at), log.occurred_at, true)}
+          </span>,
         )}
         {Field(
           t("errorLogs.module", "Module"),
@@ -224,7 +228,9 @@ export const ErrorLogDetailPage: React.FC = () => {
                 )}
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   {h.changed_by} ·{" "}
-                  <span dir="ltr">{FormatDateTime(h.changed_at)}</span>
+                  <span dir="ltr">
+                    {showDate(FormatDateTime(h.changed_at), h.changed_at, true)}
+                  </span>
                 </p>
               </li>
             ))}

@@ -21,6 +21,7 @@ import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
 import Select from "../../components/ui/SelectInput";
+import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
 
 // Flatten the category tree into a sorted flat list for select rendering.
 const flattenCategories = (
@@ -451,7 +452,7 @@ export const GoalCreatePage: React.FC = () => {
                 {t("goals.create.fields.startDate")}{" "}
                 <span className="text-red-500">*</span>
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={form.start_date ?? ""}
                 onChange={(e) => handleChange("start_date", e.target.value)}
@@ -471,7 +472,7 @@ export const GoalCreatePage: React.FC = () => {
                 {t("goals.create.fields.targetDate")}{" "}
                 <span className="text-red-500">*</span>
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={form.target_date ?? ""}
                 onChange={(e) => handleChange("target_date", e.target.value)}
@@ -490,7 +491,7 @@ export const GoalCreatePage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.create.fields.reviewDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={form.review_date ?? ""}
                 onChange={(e) => handleChange("review_date", e.target.value)}

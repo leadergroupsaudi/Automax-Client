@@ -37,6 +37,7 @@ import type {
   KpiCollaboratorAssignment,
   KpiCollaboratorAssignmentRequest,
 } from "../../types/kpi";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useTranslation } from "react-i18next";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
@@ -76,6 +77,7 @@ export const CollaboratorsTab: React.FC<Props> = ({
   canAssign,
   departmentFilterIds,
 }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { data: assignments = [], isLoading } = useKpiCollaboratorAssignments(
@@ -572,9 +574,9 @@ export const CollaboratorsTab: React.FC<Props> = ({
                   <span>Period: {a.period_scope}</span>
                   <span>
                     <Calendar className="w-3 h-3 inline me-0.5" />
-                    {formatDate(a.effective_from)}
+                    {showDate(formatDate(a.effective_from), a.effective_from)}
                     {a.effective_to
-                      ? ` — ${formatDate(a.effective_to)}`
+                      ? ` — ${showDate(formatDate(a.effective_to), a.effective_to)}`
                       : " — Open"}
                   </span>
                   {a.delegate_for_user && (

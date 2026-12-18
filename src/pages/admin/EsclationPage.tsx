@@ -29,6 +29,7 @@ import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
 import type { EscalationPolicy } from "@/types";
 import EscalationLogView from "@/components/escalation/EscalationLogView";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // ─── Sub-types ───────────────────────────────────────────────────────────────
 
@@ -130,6 +131,7 @@ const DeleteModal: React.FC<{
 
 const PoliciesTab: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { isSuperAdmin, hasPermission } = usePermissions();
 
   const [showModal, setShowModal] = useState(false);
@@ -175,9 +177,17 @@ const PoliciesTab: React.FC = () => {
 
   const formatDate = (d?: string) => {
     if (!d) return "-";
-    return new Date(d).toLocaleDateString(
-      i18n.language === "ar" ? "ar-SA" : "en-US",
-      { month: "short", day: "numeric", year: "numeric" },
+    return showDate(
+      new Date(d).toLocaleDateString(
+        i18n.language === "ar" ? "ar-SA" : "en-US",
+        {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          calendar: "gregory",
+        },
+      ),
+      d,
     );
   };
 
@@ -354,7 +364,7 @@ const PoliciesTab: React.FC = () => {
                         <StatusBadge active={policy.is_active} />
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                        <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre">
                           <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))] shrink-0" />
                           {formatDate(policy.updated_at)}
                         </div>
@@ -401,6 +411,7 @@ const PoliciesTab: React.FC = () => {
 
 const GroupsTab: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { hasPermission, isSuperAdmin } = usePermissions();
 
   const [page, setPage] = useState(1);
@@ -455,9 +466,17 @@ const GroupsTab: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString(
-      i18n.language === "ar" ? "ar-SA" : "en-US",
-      { month: "short", day: "numeric", year: "numeric" },
+    return showDate(
+      new Date(dateStr).toLocaleDateString(
+        i18n.language === "ar" ? "ar-SA" : "en-US",
+        {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          calendar: "gregory",
+        },
+      ),
+      dateStr,
     );
   };
 
@@ -709,7 +728,7 @@ const GroupsTab: React.FC = () => {
                           <StatusBadge active={cfg.is_active} />
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre">
                             <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))] shrink-0" />
                             {formatDate(cfg.updated_at)}
                           </div>

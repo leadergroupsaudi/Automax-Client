@@ -39,6 +39,7 @@ import { cn } from "@/lib/utils";
 import CallablePhone from "@/components/common/CallablePhone";
 import { useDebounce } from "@/hooks/useDebounce";
 import { isSamePhoneNumber } from "@/utils/validations";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface ContactsListProps {
   variant?: "default" | "call-centre";
@@ -95,6 +96,7 @@ export const ContactsList: React.FC<ContactsListProps> = ({
   variant = "default",
 }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -833,7 +835,13 @@ export const ContactsList: React.FC<ContactsListProps> = ({
                         </span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
-                          {new Date(incident.created_at).toLocaleDateString()}
+                          {showDate(
+                            new Date(incident.created_at).toLocaleDateString(
+                              undefined,
+                              { calendar: "gregory" },
+                            ),
+                            incident.created_at,
+                          )}
                         </span>
                       </div>
                     </div>

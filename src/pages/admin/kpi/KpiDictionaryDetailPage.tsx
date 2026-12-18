@@ -100,6 +100,7 @@ import type {
 } from "../../../types/kpi";
 import { formatBaselinePeriod } from "../../../types/kpi";
 import type { KpiAction } from "../../../types/kpi";
+import { useCalendarDate } from "../../../hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const statusColorMap: Record<string, string> = {
@@ -419,6 +420,7 @@ const DUPLICATE_METRIC_NAME_MSG =
   "Metric name already exists under this KPI. Please use a unique metric name.";
 
 export const KpiDictionaryDetailPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t, i18n } = useTranslation();
   const confirm = useConfirm();
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -701,11 +703,14 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "--";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   const formatFileSize = (bytes: number) => {
@@ -716,13 +721,17 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
   const formatDateTime = (dateStr?: string) => {
     if (!dateStr) return "--";
-    return new Date(dateStr).toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+      dateStr,
+      true,
+    );
   };
 
   const resetMetricAttachment = () => {

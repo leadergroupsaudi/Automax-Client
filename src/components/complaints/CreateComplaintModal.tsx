@@ -45,6 +45,7 @@ import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";
 import { useAuthStore } from "../../stores/authStore";
 import { useDebounce } from "@/hooks/useDebounce";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface CreateComplaintModalProps {
   isOpen: boolean;
@@ -1502,7 +1503,7 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
                       </span>
                     )}
                   </label>
-                  <input
+                  <CalendarDateInput
                     id="complaint-due-date"
                     name="due_date"
                     type="datetime-local"

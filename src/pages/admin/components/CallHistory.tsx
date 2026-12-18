@@ -22,6 +22,7 @@ import CallablePhone from "../../../components/common/CallablePhone";
 import Select from "@/components/ui/SelectInput";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface CallHistoryProps {
   userId?: any;
@@ -68,6 +69,7 @@ const getStatusLabel = (call: any, t: any): string => {
 
 export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [page, setPage] = useState(1);
   const [selectedUser, setSelectedUser] = useState<string>("all");
   const { hasPermission } = usePermissions();
@@ -208,12 +210,16 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
       return `${t("common.yesterday", "Yesterday")}, ${time}`;
     }
 
-    return date.toLocaleDateString(i18n.language, {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return showDate(
+      date.toLocaleDateString(i18n.language, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      date,
+      true,
+    );
   };
 
   return (

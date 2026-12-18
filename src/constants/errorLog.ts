@@ -25,4 +25,4 @@ export const StatusColors: Record<string, string> = {
 };
 
 export const FormatDateTime = (value: string): string =>
-  new Date(value).toLocaleString();
+  new Date(value).toLocaleString(undefined, { calendar: "gregory" });

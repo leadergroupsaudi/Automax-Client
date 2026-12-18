@@ -49,6 +49,8 @@ import { departmentApi } from "../../api/admin";
 import { useAuthStore } from "../../stores/authStore";
 import { GoalPriorityBadge } from "../../components/goals/GoalPriorityBadge";
 import { GoalProgressBar } from "../../components/goals/GoalProgressBar";
+import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // ──────────────────────────────────────────────────
 // Print styles (retained as fallback for ctrl+P)
@@ -170,6 +172,7 @@ function formatMonthLabel(v: string): string {
 // ──────────────────────────────────────────────────
 
 export function GoalAnalyticsPage() {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const { user } = useAuthStore();
   const isAdmin = user?.is_super_admin || user?.permissions?.includes("*");
@@ -449,7 +452,7 @@ export function GoalAnalyticsPage() {
               <Calendar className="w-3.5 h-3.5" />
               {t("goals.analytics.filters.from")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={periodStart}
               onChange={(e) => setPeriodStart(e.target.value)}
@@ -464,7 +467,7 @@ export function GoalAnalyticsPage() {
               <Calendar className="w-3.5 h-3.5" />
               {t("goals.analytics.filters.to")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={periodEnd}
               onChange={(e) => setPeriodEnd(e.target.value)}
@@ -801,7 +804,13 @@ export function GoalAnalyticsPage() {
                       </td>
                       <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300 tabular-nums">
                         {goal.target_date
-                          ? new Date(goal.target_date).toLocaleDateString()
+                          ? showDate(
+                              new Date(goal.target_date).toLocaleDateString(
+                                undefined,
+                                { calendar: "gregory" },
+                              ),
+                              goal.target_date,
+                            )
                           : "\u2014"}
                       </td>
                       <td className="px-4 py-3">

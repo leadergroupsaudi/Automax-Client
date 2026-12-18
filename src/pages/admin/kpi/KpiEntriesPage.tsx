@@ -48,6 +48,7 @@ import {
   periodCodeLabel,
   periodWithYear,
 } from "../../../types/kpi";
+import { useCalendarDate } from "../../../hooks/useCalendarDate";
 
 const entryStatusColor: Record<string, string> = {
   draft: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
@@ -139,6 +140,7 @@ function DetailRow({
 }
 
 function EntryTransitionHistory({ entryId }: { entryId: string }) {
+  const { showDate } = useCalendarDate();
   const { data: res, isLoading } = useKpiEntryHistory(entryId);
   const actions: KpiWorkflowAction[] = res?.data ?? [];
 
@@ -194,7 +196,15 @@ function EntryTransitionHistory({ entryId }: { entryId: string }) {
                   action.performed_by_id.slice(0, 8)}
               </span>
               <span>·</span>
-              <span>{new Date(action.performed_at).toLocaleString()}</span>
+              <span>
+                {showDate(
+                  new Date(action.performed_at).toLocaleString(undefined, {
+                    calendar: "gregory",
+                  }),
+                  action.performed_at,
+                  true,
+                )}
+              </span>
             </div>
           </div>
         </div>
@@ -220,6 +230,7 @@ function EntryDetailModal({
   onCorrect: (entry: KpiEntry) => void;
   onTransition: (entry: KpiEntry, transition: WorkflowTransitionBrief) => void;
 }) {
+  const { showDate } = useCalendarDate();
   const { hasPermission } = usePermissions();
   const { data: transResp } = useKpiAvailableEntryTransitions(entry?.id ?? "");
   const transitions = entry
@@ -292,13 +303,22 @@ function EntryDetailModal({
             />
             <DetailRow
               label="Entry Date"
-              value={formatEntryDate(entry.entry_date)}
+              value={showDate(
+                formatEntryDate(entry.entry_date),
+                entry.entry_date?.slice(0, 10),
+              )}
             />
             <DetailRow
               label="Period Start"
               value={
                 entry.period_start
-                  ? new Date(entry.period_start).toLocaleDateString()
+                  ? showDate(
+                      new Date(entry.period_start).toLocaleDateString(
+                        undefined,
+                        { calendar: "gregory" },
+                      ),
+                      entry.period_start,
+                    )
                   : "-"
               }
             />
@@ -306,7 +326,12 @@ function EntryDetailModal({
               label="Period End"
               value={
                 entry.period_end
-                  ? new Date(entry.period_end).toLocaleDateString()
+                  ? showDate(
+                      new Date(entry.period_end).toLocaleDateString(undefined, {
+                        calendar: "gregory",
+                      }),
+                      entry.period_end,
+                    )
                   : "-"
               }
             />
@@ -431,7 +456,13 @@ function EntryDetailModal({
                 label="Data Cutoff"
                 value={
                   entry.data_cutoff_date
-                    ? new Date(entry.data_cutoff_date).toLocaleDateString()
+                    ? showDate(
+                        new Date(entry.data_cutoff_date).toLocaleDateString(
+                          undefined,
+                          { calendar: "gregory" },
+                        ),
+                        entry.data_cutoff_date,
+                      )
                     : "-"
                 }
               />
@@ -468,7 +499,13 @@ function EntryDetailModal({
                 label="Created"
                 value={
                   entry.created_at
-                    ? new Date(entry.created_at).toLocaleString()
+                    ? showDate(
+                        new Date(entry.created_at).toLocaleString(undefined, {
+                          calendar: "gregory",
+                        }),
+                        entry.created_at,
+                        true,
+                      )
                     : "-"
                 }
               />
@@ -476,7 +513,13 @@ function EntryDetailModal({
                 label="Updated"
                 value={
                   entry.updated_at
-                    ? new Date(entry.updated_at).toLocaleString()
+                    ? showDate(
+                        new Date(entry.updated_at).toLocaleString(undefined, {
+                          calendar: "gregory",
+                        }),
+                        entry.updated_at,
+                        true,
+                      )
                     : "-"
                 }
               />
@@ -557,6 +600,7 @@ function EntryDetailModal({
 }
 
 export const KpiEntriesPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [kpiCodeFilter, setKpiCodeFilter] = useState("");
@@ -787,7 +831,10 @@ export const KpiEntriesPage: React.FC = () => {
                         {periodCodeLabel(entry.period_code)}
                       </td>
                       <td className="px-6 py-4 text-sm tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                        {formatEntryDate(entry.entry_date)}
+                        {showDate(
+                          formatEntryDate(entry.entry_date),
+                          entry.entry_date?.slice(0, 10),
+                        )}
                       </td>
                       <td className="px-6 py-4 text-sm tabular-nums text-slate-700 dark:text-slate-300">
                         {entry.actual_value}

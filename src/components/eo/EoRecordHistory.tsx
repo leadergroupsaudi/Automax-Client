@@ -25,6 +25,7 @@ import type {
   EoHistoryChange,
   EoRecordHistoryResponse,
 } from "../../types/eoRecord";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { EoFieldValue } from "./EoFieldValue";
 
 interface EoRecordHistoryProps {
@@ -103,6 +104,7 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
   fields = [],
 }) => {
   const { t, i18n } = useTranslation();
+  const { showDate, showDatesIn } = useCalendarDate();
   const fieldFor = (c: EoHistoryChange): EoFieldDefinition =>
     fields.find((f) => f.key === c.key) ??
     ({
@@ -173,12 +175,15 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
     const diff = Math.round((startOf(today) - startOf(at)) / 86400000);
     if (diff === 0) return t("eo.detail.history.today", "Today");
     if (diff === 1) return t("eo.detail.history.yesterday", "Yesterday");
-    return at.toLocaleDateString(locale, {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    return showDate(
+      at.toLocaleDateString(locale, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      iso,
+    );
   };
   const relative = (iso: string) => {
     const at = new Date(iso).getTime();
@@ -320,12 +325,15 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
               const actor = eoHistoryActor(row);
               const step = eoHistoryStep(row, lang);
               const when = eoHistoryTime(row.created_at, lang);
+              const whenText = showDate(when.readable, row.created_at, true);
               const day = dayLabel(row.created_at);
               const showDay =
                 index === 0 || dayLabel(entries[index - 1].created_at) !== day;
               const isLast = index === entries.length - 1;
               const changes = row.changes ?? [];
               const isFolder = folderNote(row.comment);
+              const isSystemNote =
+                row.is_system_action || actor.kind === "system";
               const actorName =
                 actor.kind === "person"
                   ? actor.name
@@ -356,7 +364,7 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
                       ? Pencil
                       : ArrowRightLeft;
               const commentTag =
-                isFolder || row.is_system_action || actor.kind === "system"
+                isFolder || isSystemNote
                   ? {
                       label: t("eo.detail.history.tagSystem", "System note"),
                       cls: "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
@@ -447,10 +455,10 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
                         {when.machine ? (
                           <time
                             dateTime={when.machine}
-                            title={when.readable}
-                            className="whitespace-nowrap text-xs tabular-nums text-slate-500 dark:text-slate-400"
+                            title={whenText}
+                            className="text-xs tabular-nums text-slate-500 dark:text-slate-400"
                           >
-                            {relative(row.created_at) || when.readable}
+                            {relative(row.created_at) || whenText}
                           </time>
                         ) : (
                           <span className="whitespace-nowrap text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -570,7 +578,9 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
                                           "eo.detail.history.folderNote",
                                           "The folder for this record's attachments could not be created when the record was saved. It will be created automatically the first time someone attaches a file. If attaching a file still fails, contact the system administrator.",
                                         )
-                                      : row.comment}
+                                      : isSystemNote
+                                        ? showDatesIn(row.comment)
+                                        : row.comment}
                                   </bdi>
                                 </p>
                               </div>

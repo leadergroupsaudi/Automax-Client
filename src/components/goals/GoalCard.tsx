@@ -6,23 +6,28 @@ import type { Goal } from "../../types/goal";
 import { GoalStatusBadge } from "./GoalStatusBadge";
 import { GoalPriorityBadge } from "./GoalPriorityBadge";
 import { GoalProgressBar } from "./GoalProgressBar";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface GoalCardProps {
   goal: Goal;
 }
 
 export const GoalCard: React.FC<GoalCardProps> = ({ goal }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const ownerName = goal.owner
     ? `${goal.owner.first_name} ${goal.owner.last_name}`.trim()
     : t("goals.components.goalCard.unassigned");
 
   const formattedTargetDate = goal.target_date
-    ? new Date(goal.target_date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? showDate(
+        new Date(goal.target_date).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+        goal.target_date,
+      )
     : null;
 
   const metricCount = goal.metrics?.length ?? 0;

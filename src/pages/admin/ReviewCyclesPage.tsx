@@ -26,6 +26,8 @@ import type {
   ReviewCycleCreateRequest,
 } from "../../types/review";
 import { Button } from "@/components/ui";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
 // ── Helpers ────────────────────────────────────────────
@@ -115,7 +117,7 @@ const CreateCycleModal: React.FC<{
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.reviews.createModal.periodStart")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 required
                 value={form.period_start}
@@ -129,7 +131,7 @@ const CreateCycleModal: React.FC<{
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.reviews.createModal.periodEnd")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 required
                 value={form.period_end}
@@ -176,6 +178,7 @@ const CreateCycleModal: React.FC<{
 // ── Main Page ────────────────────────────────────────
 
 export const ReviewCyclesPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const confirm = useConfirm();
   const [page, setPage] = useState(1);
@@ -317,8 +320,15 @@ export const ReviewCyclesPage: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <Calendar size={14} className="text-slate-400" />
                       <span className="tabular-nums">
-                        {formatDate(cycle.period_start)} –{" "}
-                        {formatDate(cycle.period_end)}
+                        {showDate(
+                          formatDate(cycle.period_start),
+                          cycle.period_start,
+                        )}{" "}
+                        –{" "}
+                        {showDate(
+                          formatDate(cycle.period_end),
+                          cycle.period_end,
+                        )}
                       </span>
                     </div>
                   </td>

@@ -21,6 +21,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { formatBaselinePeriod } from "../../types/kpi";
 import { BaselinePeriodPicker } from "./BaselinePeriodPicker";
 import type { KpiBaselineRevision, KpiMetric } from "../../types/kpi";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const statusBadgeClass: Record<KpiBaselineRevision["status"], string> = {
   pending:
@@ -49,6 +50,7 @@ interface Props {
 // locked for the cycle, so changing it means requesting a revision that
 // another user with kpi:approve approves (the backend enforces both rules).
 export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
+  const { showDate } = useCalendarDate();
   const permissions = usePermissions();
   const kpiAccess = useKpiAccess();
   // Role permission and the collaborator role on this KPI must both allow it.
@@ -189,14 +191,24 @@ export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   Requested by {personName(r.requested_by)} on{" "}
-                  {new Date(r.created_at).toLocaleDateString()}
+                  {showDate(
+                    new Date(r.created_at).toLocaleDateString(undefined, {
+                      calendar: "gregory",
+                    }),
+                    r.created_at,
+                  )}
                   {r.reviewed_at && (
                     <>
                       {" · "}
                       {r.status === "approved"
                         ? "Approved"
                         : "Rejected"} by {personName(r.reviewed_by)} on{" "}
-                      {new Date(r.reviewed_at).toLocaleDateString()}
+                      {showDate(
+                        new Date(r.reviewed_at).toLocaleDateString(undefined, {
+                          calendar: "gregory",
+                        }),
+                        r.reviewed_at,
+                      )}
                     </>
                   )}
                 </p>

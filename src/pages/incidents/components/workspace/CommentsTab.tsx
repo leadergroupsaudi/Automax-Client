@@ -6,6 +6,7 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { incidentApi } from "../../../../api/admin";
 import type { IncidentComment } from "../../../../types";
 import { formatActivityDateTime } from "./workspaceUtils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 /* Comments tab — same combined comments + feedbacks data as
    IncidentDetailPage (newest first): composer box with internal flag,
@@ -22,6 +23,7 @@ export function CommentsTab({
   onChanged: () => void;
 }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [commentText, setCommentText] = useState("");
   const [isInternalComment, setIsInternalComment] = useState(false);
 
@@ -129,7 +131,11 @@ export function CommentsTab({
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
                       <span className="text-[11px] text-[hsl(var(--muted-foreground))] font-mono whitespace-nowrap">
-                        {formatActivityDateTime(comment.created_at)}
+                        {showDate(
+                          formatActivityDateTime(comment.created_at),
+                          comment.created_at,
+                          true,
+                        )}
                       </span>
                       {comment.type !== "feedback" ? (
                         <button

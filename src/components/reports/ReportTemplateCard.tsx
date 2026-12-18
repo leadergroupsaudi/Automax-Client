@@ -43,6 +43,8 @@ import { toast } from "sonner";
 import i18n from "@/i18n";
 import { getValidFilters } from "@/utils/reportUtils";
 import { useAuthStore } from "@/stores/authStore";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface ReportTemplateCardProps {
   template: ReportTemplate;
@@ -176,6 +178,7 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
   stateFields = [],
 }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [activeMenu, setActiveMenu] = useState(false);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -558,7 +561,7 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
               {t("reports.filterBuilder.from")}
             </label>
             <div className="relative group/input">
-              <input
+              <CalendarDateInput
                 id={`from-${template.id}`}
                 type="datetime-local"
                 value={fromDate}
@@ -575,7 +578,7 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
               {t("reports.filterBuilder.to")}
             </label>
             <div className="relative group/input">
-              <input
+              <CalendarDateInput
                 id={`to-${template.id}`}
                 type="datetime-local"
                 value={toDate}
@@ -733,7 +736,12 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
           </div>
           <span className="text-[11px] text-[hsl(var(--muted-foreground))] flex items-center gap-1.5 font-mono">
             <Calendar className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
-            {new Date(template.created_at).toLocaleDateString()}
+            {showDate(
+              new Date(template.created_at).toLocaleDateString(undefined, {
+                calendar: "gregory",
+              }),
+              template.created_at,
+            )}
           </span>
         </div>
 

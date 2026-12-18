@@ -78,6 +78,7 @@ import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
 import { useDocumentSearch } from "../../hooks/useDocuments";
 import type { DmsFile } from "../../types/document";
 import { ModuleLink } from "../../components/common/ModuleLink";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
 type TabType =
@@ -99,6 +100,7 @@ const TRANSITION_BUTTON_STYLES: Record<string, string> = {
 };
 
 export const GoalDetailPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
@@ -251,11 +253,14 @@ export const GoalDetailPage: React.FC = () => {
   // ── Helpers ────────────────────────────────────────
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "--";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   const ownerName = goal?.owner
@@ -1466,15 +1471,16 @@ export const GoalDetailPage: React.FC = () => {
                     const userName = entry.user
                       ? `${entry.user.first_name} ${entry.user.last_name}`.trim()
                       : t("goals.detail.activity.system");
-                    const timestamp = new Date(entry.created_at).toLocaleString(
-                      "en-US",
-                      {
+                    const timestamp = showDate(
+                      new Date(entry.created_at).toLocaleString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
                         hour: "numeric",
                         minute: "2-digit",
-                      },
+                      }),
+                      entry.created_at,
+                      true,
                     );
 
                     return (

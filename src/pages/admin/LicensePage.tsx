@@ -25,6 +25,7 @@ import {
 } from "../../hooks/useLicense";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const LICENSE_TYPE_COLORS: Record<string, string> = {
   trial: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
@@ -63,6 +64,7 @@ const STATUS_COLORS: Record<
 
 export const LicensePage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.LICENSE_MANAGE);
 
@@ -426,13 +428,17 @@ export const LicensePage: React.FC = () => {
                     {formatExpirySummary()}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {new Date(license.expires_at).toLocaleDateString(
-                      i18n.language === "ar" ? "ar-SA" : "en-US",
-                      {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      },
+                    {showDate(
+                      new Date(license.expires_at).toLocaleDateString(
+                        i18n.language === "ar" ? "ar-SA" : "en-US",
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                          calendar: "gregory",
+                        },
+                      ),
+                      license.expires_at,
                     )}
                   </p>
                 </>
@@ -536,8 +542,13 @@ export const LicensePage: React.FC = () => {
                 </span>
                 <span className="text-slate-700 dark:text-slate-300">
                   {license.activated_at
-                    ? new Date(license.activated_at).toLocaleString(
-                        i18n.language === "ar" ? "ar-SA" : "en-US",
+                    ? showDate(
+                        new Date(license.activated_at).toLocaleString(
+                          i18n.language === "ar" ? "ar-SA" : "en-US",
+                          { calendar: "gregory" },
+                        ),
+                        license.activated_at,
+                        true,
                       )
                     : "—"}
                 </span>

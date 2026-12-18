@@ -45,6 +45,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // Column configuration
 interface ColumnConfig {
@@ -87,6 +88,7 @@ const loadColumnsFromStorage = (): ColumnConfig[] => {
 
 export const RequestsPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const { user } = useAuthStore();
@@ -326,11 +328,14 @@ export const RequestsPage: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   if (error) {
@@ -996,7 +1001,7 @@ export const RequestsPage: React.FC = () => {
                         )}
                         {isColumnVisible("due_date") && (
                           <td className="px-6 py-4">
-                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                               <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                               {formatDate(request.due_date)}
                             </div>
@@ -1004,7 +1009,7 @@ export const RequestsPage: React.FC = () => {
                         )}
                         {isColumnVisible("created_at") && (
                           <td className="px-6 py-4">
-                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                               <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                               {formatDate(request.created_at)}
                             </div>

@@ -30,6 +30,8 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import type { ActionLog, ActionLogFilter, Role } from "../../types";
 import { cn } from "@/lib/utils";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const actionColors: Record<string, string> = {
   create: "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]",
@@ -98,10 +100,12 @@ const statusColors: Record<string, string> = {
 //   }
 // };
 
-const formatDate = (dateStr: string) => new Date(dateStr).toLocaleString();
+const formatDate = (dateStr: string) =>
+  new Date(dateStr).toLocaleString(undefined, { calendar: "gregory" });
 
 export const ActionLogsPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { hasPermission } = usePermissions();
   const [filter, setFilter] = useState<ActionLogFilter>({
     page: 1,
@@ -243,9 +247,9 @@ export const ActionLogsPage: React.FC = () => {
             <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
             <span
               dir="ltr"
-              className="text-sm text-[hsl(var(--foreground))] whitespace-nowrap"
+              className="text-sm text-[hsl(var(--foreground))] whitespace-pre"
             >
-              {formatDate(log.created_at)}
+              {showDate(formatDate(log.created_at), log.created_at, true)}
             </span>
           </div>
         ),
@@ -351,7 +355,7 @@ export const ActionLogsPage: React.FC = () => {
         ),
       },
     ],
-    [t],
+    [t, showDate],
   );
 
   if (error) {
@@ -624,7 +628,7 @@ export const ActionLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("goals.create.fields.startDate")}
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={filter.start_date || ""}
                   onChange={(e) =>
@@ -644,7 +648,7 @@ export const ActionLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("actionLogs.endDate")}
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={filter.end_date || ""}
                   onChange={(e) =>
@@ -751,7 +755,11 @@ export const ActionLogsPage: React.FC = () => {
                       {t("actionLogs.actionLogDetails")}
                     </h3>
                     <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                      {formatDate(selectedLog.created_at)}
+                      {showDate(
+                        formatDate(selectedLog.created_at),
+                        selectedLog.created_at,
+                        true,
+                      )}
                     </p>
                   </div>
                 </div>

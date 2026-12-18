@@ -54,6 +54,7 @@ import {
   ShareIncidentsReportModal,
 } from "../../components/incidents";
 import LocationMap from "@/components/maps/LocationMap";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface MyIncidentsPageProps {
   type: "assigned" | "created";
@@ -62,6 +63,7 @@ interface MyIncidentsPageProps {
 export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { user } = useAuthStore();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const [page, setPage] = useState(1);
@@ -279,11 +281,14 @@ export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   const toggleSelectAll = (checked: boolean, incidents: any[]) => {
@@ -874,7 +879,7 @@ export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
                           )}
                         </td>
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                             <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                             {formatDate(incident.due_date)}
                           </div>

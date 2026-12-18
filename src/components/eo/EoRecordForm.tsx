@@ -56,6 +56,7 @@ import type {
   EoValues,
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const EO_LEAD_FIELD: Record<string, string> = {
   eo_directive: "record_kind",
@@ -194,6 +195,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   initialValues,
 }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const localize = useLocalizedField();
   const { hasPermission } = usePermissions();
@@ -517,16 +519,20 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     const stored = persisted[key];
     if (record && typeof stored === "string" && stored.slice(0, 10) === day)
       return undefined;
-    if (bounds.start && day < bounds.start)
+    if (bounds.start && day < bounds.start) {
+      const date = showDate(bounds.start, bounds.start);
       return t("eo.errors.beforeDirectiveStart", {
-        date: bounds.start,
-        defaultValue: `This date can't be earlier than the decision or directive date (${bounds.start}).`,
+        date,
+        defaultValue: `This date can't be earlier than the decision or directive date (${date}).`,
       });
-    if (bounds.end && day > bounds.end)
+    }
+    if (bounds.end && day > bounds.end) {
+      const date = showDate(bounds.end, bounds.end);
       return t("eo.errors.afterDirectiveDue", {
-        date: bounds.end,
-        defaultValue: `This date can't be later than the decision or directive due date (${bounds.end}).`,
+        date,
+        defaultValue: `This date can't be later than the decision or directive due date (${date}).`,
       });
+    }
     return undefined;
   };
 

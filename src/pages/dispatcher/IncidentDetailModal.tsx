@@ -30,6 +30,7 @@ import { AttachmentsTab } from "../incidents/components/workspace/AttachmentsTab
 import { CommentsTab } from "../incidents/components/workspace/CommentsTab";
 import { getAttachmentPreviewUrl } from "../incidents/components/workspace/workspaceUtils";
 import { STATUS_COLORS, type DummyIncident } from "./dummyIncidents";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const tile =
   "rounded-lg p-2 min-w-0 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))]";
@@ -56,7 +57,7 @@ type TabKey =
   | "sirenDetails";
 
 const fmt = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString() : "—";
+  iso ? new Date(iso).toLocaleString(undefined, { calendar: "gregory" }) : "—";
 
 const humanize = (s?: string | null) =>
   s ? s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "—";
@@ -83,6 +84,8 @@ export function IncidentDetailModal({
   onAssociate: (stationIds: string[]) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
+  const when = (iso?: string | null) => showDate(fmt(iso), iso, true);
   const [tab, setTab] = useState<TabKey>("details");
   const [associateOpen, setAssociateOpen] = useState(false);
   const { stations } = useFireStations();
@@ -352,11 +355,11 @@ export function IncidentDetailModal({
               {t("incidents.created", "Created")}
             </div>
             <div className="text-xs font-semibold">
-              {fmt(incident.reportedAt)}
+              {when(incident.reportedAt)}
             </div>
             {full?.updated_at ? (
               <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5">
-                {t("incidents.updated", "Updated")}: {fmt(full.updated_at)}
+                {t("incidents.updated", "Updated")}: {when(full.updated_at)}
               </div>
             ) : null}
           </div>
@@ -371,7 +374,7 @@ export function IncidentDetailModal({
               SLA Deadline
             </div>
             <div className="text-xs font-semibold">
-              {fmt(incident.slaDeadline)}
+              {when(incident.slaDeadline)}
             </div>
             <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5">
               {!incident.slaDeadline
@@ -563,19 +566,19 @@ export function IncidentDetailModal({
                 {full?.due_date
                   ? field(
                       t("incidents.dueDate", "Due date"),
-                      fmt(full.due_date),
+                      when(full.due_date),
                     )
                   : null}
                 {full?.resolved_at
                   ? field(
                       t("incidents.resolvedAt", "Resolved at"),
-                      fmt(full.resolved_at),
+                      when(full.resolved_at),
                     )
                   : null}
                 {full?.closed_at
                   ? field(
                       t("incidents.closedAt", "Closed at"),
-                      fmt(full.closed_at),
+                      when(full.closed_at),
                     )
                   : null}
               </div>
@@ -714,7 +717,7 @@ export function IncidentDetailModal({
                       </span>
                     ) : null}
                     <span className="ms-auto text-[10px] text-[hsl(var(--muted-foreground))]">
-                      {fmt(log.created_at)}
+                      {when(log.created_at)}
                     </span>
                   </div>
                   <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -779,7 +782,7 @@ export function IncidentDetailModal({
                     {field(t("dispatcher.radioId", "Radio ID"), a.radio_id)}
                     {field(
                       t("dispatcher.alertedAt", "Activated at"),
-                      fmt(a.alerted_at),
+                      when(a.alerted_at),
                     )}
                   </li>
                 ))}

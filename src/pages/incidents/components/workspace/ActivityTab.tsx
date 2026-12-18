@@ -12,6 +12,7 @@ import { cn, getLocalizedName } from "@/lib/utils";
 import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMentions";
 import type { TransitionHistory } from "../../../../types";
 import { actorName, actorRole, formatActivityDateTime } from "./workspaceUtils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 function stateChipStyle(color?: string): CSSProperties | undefined {
   if (!color) return undefined;
@@ -31,6 +32,7 @@ export function ActivityTab({
   transitionHistory: TransitionHistory[];
 }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const ordered = useMemo(
     () => [...transitionHistory].reverse(),
     [transitionHistory],
@@ -103,7 +105,13 @@ export function ActivityTab({
                   </div>
                   <div className="shrink-0 flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))] font-mono">
                     <Clock className="h-2.5 w-2.5 text-[hsl(var(--muted-foreground))]" />
-                    <span>{formatActivityDateTime(h.transitioned_at)}</span>
+                    <span>
+                      {showDate(
+                        formatActivityDateTime(h.transitioned_at),
+                        h.transitioned_at,
+                        true,
+                      )}
+                    </span>
                   </div>
                 </div>
                 {h.from_state && h.to_state ? (

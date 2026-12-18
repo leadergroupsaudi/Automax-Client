@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
 import type { GoalFilter, GoalStatus } from "../../types/goal";
 import { GOAL_STATUS_LABELS, GOAL_PRIORITY_OPTIONS } from "../../types/goal";
+import { CalendarDateInput } from "../ui/CalendarDateInput";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface GoalFiltersProps {
   filters: GoalFilter;
@@ -15,6 +17,7 @@ export const GoalFilters: React.FC<GoalFiltersProps> = ({
   filters,
   onChange,
 }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
 
   const updateFilter = (key: keyof GoalFilter, value: string | undefined) => {
@@ -79,14 +82,14 @@ export const GoalFilters: React.FC<GoalFiltersProps> = ({
     activeChips.push({
       key: "start_from",
       label: t("goals.components.filters.startFrom"),
-      value: filters.start_from,
+      value: showDate(filters.start_from, filters.start_from),
     });
   }
   if (filters.target_to) {
     activeChips.push({
       key: "target_to",
       label: t("goals.components.filters.targetTo"),
-      value: filters.target_to,
+      value: showDate(filters.target_to, filters.target_to),
     });
   }
   if (filters.root_only) {
@@ -197,7 +200,7 @@ export const GoalFilters: React.FC<GoalFiltersProps> = ({
           >
             {t("goals.components.filters.startFrom")}
           </label>
-          <input
+          <CalendarDateInput
             id="goal-filter-start-from"
             type="date"
             value={filters.start_from ?? ""}
@@ -214,7 +217,7 @@ export const GoalFilters: React.FC<GoalFiltersProps> = ({
           >
             {t("goals.components.filters.targetTo")}
           </label>
-          <input
+          <CalendarDateInput
             id="goal-filter-target-to"
             type="date"
             value={filters.target_to ?? ""}

@@ -13,6 +13,7 @@ import { useMetricImportBatches } from "../../hooks/useGoals";
 import { MetricImportModal } from "../../components/goals/MetricImportModal";
 import type { MetricImportBatchFilter } from "../../types/goal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // ── Status badge color map ────────────────────────────
 const statusBadgeClasses: Record<string, string> = {
@@ -44,6 +45,7 @@ const formatDate = (dateStr: string) =>
 
 // ── Main Component ────────────────────────────────────
 export const MetricImportBatchesPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { t } = useTranslation();
   useGoalListWebSocket();
@@ -233,7 +235,10 @@ export const MetricImportBatchesPage: React.FC = () => {
                     </td>
                     <td className="px-4 py-3">
                       <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-                        {formatDate(batch.created_at)}
+                        {showDate(
+                          formatDate(batch.created_at),
+                          batch.created_at,
+                        )}
                       </span>
                     </td>
                   </tr>

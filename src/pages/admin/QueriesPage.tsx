@@ -43,6 +43,7 @@ import { CreateQueryModal } from "@/components/queries/CreateQueryModal";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // Column configuration
 
@@ -72,6 +73,7 @@ interface QueriesPageProps {
 
 export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -383,11 +385,14 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   if (error) {
@@ -1009,7 +1014,7 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
                       )}
                       {isColumnVisible("created_at") && (
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre">
                             <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))] " />
                             {formatDate(query.created_at)}
                           </div>

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Link, Loader2 } from "lucide-react";
 import type { ReportFieldDefinition } from "../../types";
 import i18n from "@/i18n";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface ReportPreviewProps {
   data: Record<string, unknown>[];
@@ -72,6 +73,18 @@ const Badge: React.FC<{ label: string; bg: string; text: string }> = ({
     {label}
   </span>
 );
+
+function DateCell({ date, withTime }: { date: Date; withTime: boolean }) {
+  const { showDate } = useCalendarDate();
+  const text = withTime
+    ? date.toLocaleString(undefined, { calendar: "gregory" })
+    : date.toLocaleDateString(undefined, { calendar: "gregory" });
+  return (
+    <span className="whitespace-pre-line">
+      {showDate(text, date, withTime)}
+    </span>
+  );
+}
 
 export const renderStyledCell = (
   value: unknown,
@@ -161,11 +174,7 @@ export const renderStyledCell = (
   if (field.type === "date" || field.type === "datetime") {
     try {
       const d = new Date(value as string);
-      return (
-        <span>
-          {field.type === "date" ? d.toLocaleDateString() : d.toLocaleString()}
-        </span>
-      );
+      return <DateCell date={d} withTime={field.type !== "date"} />;
     } catch {
       return <span>{String(value)}</span>;
     }

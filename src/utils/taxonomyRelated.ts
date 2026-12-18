@@ -24,6 +24,7 @@ export const formatDateTime = (value?: string) => {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    calendar: "gregory",
   });
 };
 

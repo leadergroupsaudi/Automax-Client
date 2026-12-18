@@ -60,9 +60,11 @@ import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
 import "leaflet/dist/leaflet.css";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 export const QueryDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -729,13 +731,17 @@ export const QueryDetailPage: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      dateStr,
+      true,
+    );
   };
 
   // Helper to check if attachment is an image
