@@ -34,6 +34,7 @@ import {
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { getOtpSendErrorMessage, otpApi } from "../api/otp";
+import { useCalendarDate } from "../hooks/useCalendarDate";
 
 const profileSchema = z.object({
   username: z.string().min(3, "auth.usernameTooShort").max(50),
@@ -47,6 +48,7 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 
 export const ProfilePage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { user, setUser } = useAuthStore();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -469,9 +471,12 @@ export const ProfilePage: React.FC = () => {
                     </span>
                     <p className="text-muted-foreground font-medium">
                       {user?.created_at
-                        ? new Date(user.created_at).toLocaleDateString(
-                            "en-US",
-                            { month: "short", year: "numeric" },
+                        ? showDate(
+                            new Date(user.created_at).toLocaleDateString(
+                              "en-US",
+                              { month: "short", year: "numeric" },
+                            ),
+                            user.created_at,
                           )
                         : "N/A"}
                     </p>

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { userApi } from "@/api/admin";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/hooks/usePermissions";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 export interface WorkflowFilterProps {
   filter: WorkflowFilter;
@@ -179,7 +180,7 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.createdFrom", "Created From")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
               value={filter.created_from ?? ""}
@@ -192,7 +193,7 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.createdTo", "Created To")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={filter.created_to ?? ""}
               onChange={(e) => onFilterChange("created_to", e.target.value)}
@@ -205,7 +206,7 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.modifiedFrom", "Last Modified From")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
               value={filter.modified_from ?? ""}
@@ -218,7 +219,7 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.modifiedTo", "Last Modified To")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={filter.modified_to ?? ""}
               onChange={(e) => onFilterChange("modified_to", e.target.value)}

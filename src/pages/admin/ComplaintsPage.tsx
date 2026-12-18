@@ -43,6 +43,7 @@ import { CreateComplaintModal } from "@/components/complaints/CreateComplaintMod
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // Column configuration
 interface ColumnConfig {
@@ -89,6 +90,7 @@ interface ComplaintsPageProps {
 
 export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -334,11 +336,14 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   if (error) {
@@ -959,7 +964,7 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
                       )}
                       {isColumnVisible("created_at") && (
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                          <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                             <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                             {formatDate(complaint.created_at)}
                           </div>

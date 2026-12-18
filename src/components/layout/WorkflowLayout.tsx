@@ -29,6 +29,7 @@ import type { Workflow } from "../../types";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
 
@@ -424,6 +425,8 @@ export const WorkflowLayout: React.FC = () => {
                 {t("workflows.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

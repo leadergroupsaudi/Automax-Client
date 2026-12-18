@@ -25,6 +25,7 @@ import {
 } from "../../hooks/useReviews";
 import { userApi } from "../../api/admin";
 import type { ReviewAssignmentStatus } from "../../types/review";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
 // ── Helpers ────────────────────────────────────────────
@@ -173,6 +174,7 @@ const AddAssignmentModal: React.FC<{
 // ── Main Page ────────────────────────────────────────
 
 export const ReviewCycleDetailPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
@@ -275,7 +277,8 @@ export const ReviewCycleDetailPage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <Calendar size={14} className="text-slate-400" />
             <span className="tabular-nums">
-              {formatDate(cycle.period_start)} – {formatDate(cycle.period_end)}
+              {showDate(formatDate(cycle.period_start), cycle.period_start)} –{" "}
+              {showDate(formatDate(cycle.period_end), cycle.period_end)}
             </span>
           </div>
           {cycle.department && (

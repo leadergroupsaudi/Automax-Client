@@ -6546,7 +6546,6 @@
       "carriedOver": "Carried over from the directive — read only",
       "selectBodyFirst": "Select the organizational unit first",
       "noUsersInBody": "No users belong to the selected organizational unit.",
-      "hijriDate": "Hijri date",
       "systemManaged": "Set automatically by the system",
       "selectPlaceholder": "Select…",
       "options": {
@@ -7310,5 +7309,19 @@
       "conditional": "Conditional",
       "at_state": "At states"
     }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "gregorian": "Gregorian",
+    "hijri": "Hijri",
+    "both": "Both",
+    "hijriPlaceholder": "Hijri date",
+    "pickHijri": "Pick a Hijri date",
+    "today": "Today",
+    "clear": "Clear",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year"
   }
 }

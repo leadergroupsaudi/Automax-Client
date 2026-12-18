@@ -4,6 +4,7 @@ import { EoLoadNotice } from "./EoLoadNotice";
 import { Search, X } from "lucide-react";
 import { MultiSelect } from "../ui/MultiSelect";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
+import { CalendarDateInput } from "../ui/CalendarDateInput";
 import type { TreeNode } from "../ui/HierarchicalTreeSelect";
 import {
   useEoDepartmentDirectory,
@@ -11,6 +12,7 @@ import {
   useEoUserDirectory,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import {
   eoDepartmentTreeNodes,
   eoUserDisplayName,
@@ -59,6 +61,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
 }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
 
   const typesQuery = useEoRecordTypes();
   const usersQuery = useEoUserDirectory();
@@ -184,7 +187,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
     chips.push({
       id: "due_from",
       label: t("eo.tracker.filters.dueFrom", "Due from"),
-      value: filters.due_from,
+      value: showDate(filters.due_from, filters.due_from),
       remove: () => update({ due_from: undefined }),
     });
   }
@@ -192,7 +195,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
     chips.push({
       id: "due_to",
       label: t("eo.tracker.filters.dueTo", "Due to"),
-      value: filters.due_to,
+      value: showDate(filters.due_to, filters.due_to),
       remove: () => update({ due_to: undefined }),
     });
   }
@@ -287,7 +290,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
           <label htmlFor="eo-tracker-due-from" className={labelClass}>
             {t("eo.tracker.filters.dueFrom", "Due from")}
           </label>
-          <input
+          <CalendarDateInput
             id="eo-tracker-due-from"
             type="date"
             value={filters.due_from ?? ""}
@@ -300,7 +303,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
           <label htmlFor="eo-tracker-due-to" className={labelClass}>
             {t("eo.tracker.filters.dueTo", "Due to")}
           </label>
-          <input
+          <CalendarDateInput
             id="eo-tracker-due-to"
             type="date"
             value={filters.due_to ?? ""}

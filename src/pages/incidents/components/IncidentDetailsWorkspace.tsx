@@ -108,6 +108,7 @@ import { RejectionHistoryTab } from "./workspace/RejectionHistoryTab";
 import { LinkedSystemsTab } from "./workspace/LinkedSystemsTab";
 import { NasaqTab } from "./workspace/NasaqTab";
 import { useIncidentWebSocket } from "@/lib/services/incidentWebSocket";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface Props {
   /** Hide the "Copy incident URL" action (e.g. inside the dispatcher). */
@@ -218,6 +219,7 @@ export function IncidentDetailsWorkspace({
 }: Props) {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { hasPermission, isSuperAdmin, canViewAllIncidents } = usePermissions();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
@@ -996,7 +998,7 @@ export function IncidentDetailsWorkspace({
                 {t("incidents.created")}
               </div>
               <div className="text-xs font-semibold text-[hsl(var(--foreground))]">
-                {formatDay(incident.created_at)}
+                {showDate(formatDay(incident.created_at), incident.created_at)}
               </div>
               <div className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5 truncate">
                 {formatAgo(incident.created_at)}
@@ -1036,7 +1038,10 @@ export function IncidentDetailsWorkspace({
                     : "font-semibold text-[hsl(var(--foreground))]",
                 )}
               >
-                {formatDay(incident.sla_deadline)}
+                {showDate(
+                  formatDay(incident.sla_deadline),
+                  incident.sla_deadline,
+                )}
               </div>
               <div
                 className={cn(
@@ -1261,7 +1266,7 @@ export function IncidentDetailsWorkspace({
                     {t("incidents.dueDate")}:
                   </span>
                   <span className="font-mono">
-                    {formatDay(incident.due_date)}
+                    {showDate(formatDay(incident.due_date), incident.due_date)}
                   </span>
                 </span>
               ) : null}

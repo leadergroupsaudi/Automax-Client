@@ -37,6 +37,7 @@ import { EvidenceTransitionModal } from "./EvidenceTransitionModal";
 import EvidenceReplaceModal from "./EvidenceReplaceModal";
 import EvidenceVersionUploadModal from "./EvidenceVersionUploadModal";
 import { ModuleLink } from "../common/ModuleLink";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface EvidenceCardProps {
   evidence: Evidence;
@@ -63,6 +64,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   onDelete,
   canEdit,
 }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const [transitionModalOpen, setTransitionModalOpen] = useState(false);
   const [replaceModalOpen, setReplaceModalOpen] = useState(false);
@@ -93,9 +95,13 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
     ? `${evidence.assigned_to.first_name} ${evidence.assigned_to.last_name}`.trim()
     : null;
 
-  const formattedDate = new Date(evidence.created_at).toLocaleDateString(
-    "en-US",
-    { month: "short", day: "numeric", year: "numeric" },
+  const formattedDate = showDate(
+    new Date(evidence.created_at).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+    evidence.created_at,
   );
 
   const stateName =
@@ -300,14 +306,16 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                 const performerName = h.performed_by
                   ? `${h.performed_by.first_name} ${h.performed_by.last_name}`.trim()
                   : t("goals.components.evidence.systemActor");
-                const transDate = new Date(
+                const transDate = showDate(
+                  new Date(h.transitioned_at).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
                   h.transitioned_at,
-                ).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                });
+                  true,
+                );
                 return (
                   <div
                     key={h.id}
@@ -420,7 +428,13 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
                               : `${(v.size / (1024 * 1024)).toFixed(1)} MB`}
                         </span>
                         <span className="text-slate-400">
-                          {new Date(v.created_at).toLocaleDateString()}
+                          {showDate(
+                            new Date(v.created_at).toLocaleDateString(
+                              undefined,
+                              { calendar: "gregory" },
+                            ),
+                            v.created_at,
+                          )}
                         </span>
                       </div>
                       <button

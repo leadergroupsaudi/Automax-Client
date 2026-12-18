@@ -5,9 +5,11 @@ import { Bell, CheckCheck } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { emailApi, incidentApi } from "../../api/admin";
 import { useTranslation } from "react-i18next";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 export const NotificationBell: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate, showDatesIn } = useCalendarDate();
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { user } = useAuthStore();
@@ -172,13 +174,19 @@ export const NotificationBell: React.FC = () => {
                             : "font-medium text-slate-700"
                         }`}
                       >
-                        {notif.subject}
+                        {showDatesIn(notif.subject)}
                       </p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        {notif.body}
+                        {showDatesIn(notif.body)}
                       </p>
                       <p className="text-xs text-slate-400 mt-1">
-                        {new Date(notif.created_at).toLocaleString()}
+                        {showDate(
+                          new Date(notif.created_at).toLocaleString(undefined, {
+                            calendar: "gregory",
+                          }),
+                          notif.created_at,
+                          true,
+                        )}
                       </p>
                     </div>
                     {!notif.is_read && (

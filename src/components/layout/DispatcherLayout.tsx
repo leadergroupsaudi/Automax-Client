@@ -35,6 +35,7 @@ import {
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { incidentApi } from "../../api/admin";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
 
@@ -504,6 +505,8 @@ export const DispatcherLayout: React.FC = () => {
                 {t("sidebar.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

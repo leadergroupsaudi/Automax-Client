@@ -12,6 +12,7 @@ import { MultiSelect } from "../../components/ui/MultiSelect";
 import { MultiTreeSelect } from "../../components/ui/MultiTreeSelect";
 import type { TreeNode } from "../../components/ui/HierarchicalTreeSelect";
 import i18n from "@/i18n";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface FilterBuilderProps {
   fields: ReportFieldDefinition[];
@@ -204,35 +205,43 @@ const FilterRow: React.FC<FilterRowProps> = ({
             : fieldType === "datetime"
               ? "datetime-local"
               : "text";
+      const Box =
+        fieldType === "date" || fieldType === "datetime"
+          ? CalendarDateInput
+          : "input";
       return (
         <div className="flex-1 flex items-center gap-2">
-          <input
-            type={inputType}
-            value={rangeValue?.from || ""}
-            onChange={(e) =>
-              handleValueChange({
-                from: e.target.value,
-                to: rangeValue?.to || "",
-              })
-            }
-            placeholder={t("reports.filterBuilder.from")}
-            className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-          />
+          <div className="flex-1">
+            <Box
+              type={inputType}
+              value={rangeValue?.from || ""}
+              onChange={(e) =>
+                handleValueChange({
+                  from: e.target.value,
+                  to: rangeValue?.to || "",
+                })
+              }
+              placeholder={t("reports.filterBuilder.from")}
+              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
+            />
+          </div>
           <span className="text-sm text-[hsl(var(--muted-foreground))]">
             {t("reports.filterBuilder.to")}
           </span>
-          <input
-            type={inputType}
-            value={rangeValue?.to || ""}
-            onChange={(e) =>
-              handleValueChange({
-                from: rangeValue?.from || "",
-                to: e.target.value,
-              })
-            }
-            placeholder={t("reports.filterBuilder.to")}
-            className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-          />
+          <div className="flex-1">
+            <Box
+              type={inputType}
+              value={rangeValue?.to || ""}
+              onChange={(e) =>
+                handleValueChange({
+                  from: rangeValue?.from || "",
+                  to: e.target.value,
+                })
+              }
+              placeholder={t("reports.filterBuilder.to")}
+              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
+            />
+          </div>
         </div>
       );
     }
@@ -241,12 +250,14 @@ const FilterRow: React.FC<FilterRowProps> = ({
     if (fieldType === "date" || fieldType === "datetime") {
       const inputType = fieldType === "date" ? "date" : "datetime-local";
       return (
-        <input
-          type={inputType}
-          value={String(filter.value ?? "")}
-          onChange={(e) => handleValueChange(e.target.value)}
-          className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-        />
+        <div className="flex-1">
+          <CalendarDateInput
+            type={inputType}
+            value={String(filter.value ?? "")}
+            onChange={(e) => handleValueChange(e.target.value)}
+            className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
+          />
+        </div>
       );
     }
 

@@ -144,6 +144,7 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { localizeDurationLabel } from "@/utils/localizedDurationOptions";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const ImageEditor = lazy(() => import("@/components/common/ImageEditor"));
 
@@ -179,6 +180,7 @@ const VisitNumberChipGroup: React.FC<{
   visitInfo: Record<string, { date: string; status: string }>;
 }> = ({ categoryLabel, values, visitInfo }) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [expanded, setExpanded] = useState(false);
 
   const sorted = useMemo(
@@ -198,7 +200,7 @@ const VisitNumberChipGroup: React.FC<{
   const chipTooltip = (value: LookupValue) => {
     const info = visitInfo[`lookup:${value.category?.code}:${value.name}`];
     if (!info) return undefined;
-    return `${formatVisitDateTime(info.date)} · ${info.status}`;
+    return `${showDate(formatVisitDateTime(info.date), info.date, true)} · ${info.status}`;
   };
 
   return (
@@ -264,6 +266,7 @@ const VisitNumberChipGroup: React.FC<{
 
 export const IncidentDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { id } = useParams<{ id: string }>();
   const configuredNearbyRadiusMeters =
     window.APP_CONFIG?.NEARBY_INCIDENT_RADIUS_METERS ||
@@ -1161,22 +1164,29 @@ export const IncidentDetailPage: React.FC = () => {
 
   const formatDateTime = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+      dateStr,
+      true,
+    );
   };
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   // Helper to check if attachment is an image
@@ -2143,7 +2153,7 @@ export const IncidentDetailPage: React.FC = () => {
                     <Clock className="w-3 h-3" />
                     {urgent
                       ? `RTC expires in ${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`
-                      : `${t("incidents.expiresAt") || "Expires"}: ${new Date(incident.ready_to_close_expires_at).toLocaleDateString()}`}
+                      : `${t("incidents.expiresAt") || "Expires"}: ${showDate(new Date(incident.ready_to_close_expires_at).toLocaleDateString(undefined, { calendar: "gregory" }), incident.ready_to_close_expires_at)}`}
                   </span>
                 );
               })()}
@@ -2162,7 +2172,7 @@ export const IncidentDetailPage: React.FC = () => {
                     <Clock className="w-3 h-3" />
                     {urgent
                       ? `${t("incidents.partialCloseExpiringIn", "Partial Close — Expiring in")}${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`
-                      : `${t("incidents.expiresAt") || "Expires"}: ${new Date(incident.partial_close_expires_at).toLocaleDateString()}`}
+                      : `${t("incidents.expiresAt") || "Expires"}: ${showDate(new Date(incident.partial_close_expires_at).toLocaleDateString(undefined, { calendar: "gregory" }), incident.partial_close_expires_at)}`}
                   </span>
                 );
               })()}
@@ -2366,7 +2376,16 @@ export const IncidentDetailPage: React.FC = () => {
                 </p>
                 <p className="text-sm text-amber-700 mt-0.5">
                   {t("incidents.thisIncidentWillAutomaticallyRevertIfNot")}{" "}
-                  <strong>{expiresAt.toLocaleString()}</strong>.
+                  <strong>
+                    {showDate(
+                      expiresAt.toLocaleString(undefined, {
+                        calendar: "gregory",
+                      }),
+                      incident.ready_to_close_expires_at,
+                      true,
+                    )}
+                  </strong>
+                  .
                   {incident.ready_to_close_duration &&
                     ` Duration selected: ${incident.ready_to_close_duration}.`}
                 </p>
@@ -2398,7 +2417,16 @@ export const IncidentDetailPage: React.FC = () => {
                 </p>
                 <p className="text-sm text-orange-700 mt-0.5">
                   {t("incidents.thisIncidentWillAutomaticallyRevertIfNot")}{" "}
-                  <strong>{expiresAt.toLocaleString()}</strong>.
+                  <strong>
+                    {showDate(
+                      expiresAt.toLocaleString(undefined, {
+                        calendar: "gregory",
+                      }),
+                      incident.partial_close_expires_at,
+                      true,
+                    )}
+                  </strong>
+                  .
                   {incident.partial_close_duration &&
                     ` Duration selected: ${incident.partial_close_duration}.`}
                 </p>
@@ -4116,7 +4144,14 @@ export const IncidentDetailPage: React.FC = () => {
                                     : "Within SLA"}
                                 </span>
                                 <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                                  {new Date(log.rejected_at).toLocaleString()}
+                                  {showDate(
+                                    new Date(log.rejected_at).toLocaleString(
+                                      undefined,
+                                      { calendar: "gregory" },
+                                    ),
+                                    log.rejected_at,
+                                    true,
+                                  )}
                                 </span>
                               </div>
                             </div>
@@ -4235,9 +4270,16 @@ export const IncidentDetailPage: React.FC = () => {
                             </div>
                             <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
                               {isOutbound ? "Sent" : "Received"}{" "}
-                              {new Date(bridge.created_at).toLocaleString()}
+                              {showDate(
+                                new Date(bridge.created_at).toLocaleString(
+                                  undefined,
+                                  { calendar: "gregory" },
+                                ),
+                                bridge.created_at,
+                                true,
+                              )}
                               {bridge.closed_at &&
-                                ` · Closed ${new Date(bridge.closed_at).toLocaleString()}`}
+                                ` · Closed ${showDate(new Date(bridge.closed_at).toLocaleString(undefined, { calendar: "gregory" }), bridge.closed_at, true)}`}
                             </p>
                           </div>
                           {remoteUrl && (
@@ -4356,9 +4398,15 @@ export const IncidentDetailPage: React.FC = () => {
                       )}
                       {incident.external_assigned_at && (
                         <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                          {new Date(
+                          {showDate(
+                            new Date(
+                              incident.external_assigned_at,
+                            ).toLocaleString(undefined, {
+                              calendar: "gregory",
+                            }),
                             incident.external_assigned_at,
-                          ).toLocaleString()}
+                            true,
+                          )}
                         </span>
                       )}
                     </div>
@@ -4586,12 +4634,16 @@ export const IncidentDetailPage: React.FC = () => {
                       ? field.category_name_ar
                       : field.category_name || key.replace("lookup:", "");
 
-                  const displayValue = formatCustomLookupValue(
+                  const formattedValue = formatCustomLookupValue(
                     field,
                     i18n.language,
                     (key: string, defaultValue?: string) =>
                       t(key, { defaultValue }),
                   );
+                  const displayValue =
+                    field.field_type === "date"
+                      ? showDate(formattedValue, String(field.value), true)
+                      : formattedValue;
 
                   return (
                     <div key={key} className="flex flex-col">
@@ -7088,6 +7140,7 @@ export const IncidentDetailPage: React.FC = () => {
 // ---------------------------------------------------------------------------
 function AIQualityReport({ feedback }: { feedback: AIQualityFeedback }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const isResolved = feedback.resolution_status?.toLowerCase() === "resolved";
   const changeSummary = getChangeSummary(feedback);
   const resolutionStatus = getLocalizedField(feedback, "resolution_status");
@@ -7142,10 +7195,15 @@ function AIQualityReport({ feedback }: { feedback: AIQualityFeedback }) {
             )}
           >
             {t("incidents.processedOn")}{" "}
-            {new Date(feedback.created_at).toLocaleString(undefined, {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
+            {showDate(
+              new Date(feedback.created_at).toLocaleString(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short",
+                calendar: "gregory",
+              }),
+              feedback.created_at,
+              true,
+            )}
           </p>
         </div>
       </div>

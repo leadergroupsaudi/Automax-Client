@@ -20,6 +20,7 @@ import { incidentApi } from "../../api/admin";
 import type { Email } from "../../types";
 import { AppPagination } from "../ui/AppPagination";
 import DOMPurify from "dompurify";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface CommunicationHistoryProps {
   incidentId: string;
@@ -54,6 +55,7 @@ export const CommunicationHistory: React.FC<CommunicationHistoryProps> = ({
   incidentId,
 }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [page, setPage] = useState(1);
   const [channel, setChannel] = useState<"" | "sms" | "email">("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -243,7 +245,9 @@ export const CommunicationHistory: React.FC<CommunicationHistoryProps> = ({
                   </div>
 
                   <div className="flex flex-col min-w-24">
-                    <span className="text-sm whitespace-nowrap">{date}</span>
+                    <span className="text-sm whitespace-pre">
+                      {showDate(date, comm.sent_at || comm.created_at)}
+                    </span>
                     <span className="text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap">
                       {time}
                     </span>
@@ -296,7 +300,8 @@ export const CommunicationHistory: React.FC<CommunicationHistoryProps> = ({
                     />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[hsl(var(--muted-foreground))] pt-1">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {date} {time}
+                        <Clock className="w-3 h-3" />{" "}
+                        {showDate(date, comm.sent_at || comm.created_at)} {time}
                       </span>
                       <span>
                         {t("common.channel", "Channel")}:{" "}

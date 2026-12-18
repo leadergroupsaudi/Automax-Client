@@ -42,6 +42,7 @@ import { incidentApi } from "../../api/admin";
 import { useAuthStore } from "../../stores/authStore";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 /** Incidents loaded per request (the API's page size). */
 const FETCH_LIMIT = 100;
@@ -101,6 +102,7 @@ function getDragGhost(): HTMLDivElement {
  */
 export function DispatcherListPage() {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { id } = useParams();
   const navigate = useNavigate();
   // Sidebar "By Status" selects any other workflow state via ?current_state_id.
@@ -533,12 +535,17 @@ export function DispatcherListPage() {
                   <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[hsl(var(--muted-foreground))]">
                     <Clock className="h-3 w-3 shrink-0" />
                     <span>
-                      {new Date(i.reportedAt).toLocaleString([], {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {showDate(
+                        new Date(i.reportedAt).toLocaleString([], {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          calendar: "gregory",
+                        }),
+                        i.reportedAt,
+                        true,
+                      )}
                     </span>
                     {i.assignee !== "Unassigned" ? (
                       <span className="ms-auto flex min-w-0 items-center gap-1">

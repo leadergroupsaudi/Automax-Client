@@ -22,6 +22,7 @@ import {
 } from "../../hooks/useEoRecords";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { EoRecordFilters } from "../../components/eo/EoRecordFilters";
 import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoFieldValue } from "../../components/eo/EoFieldValue";
@@ -59,6 +60,7 @@ export const EoRecordsPage: React.FC = () => {
   const { pathname } = useLocation();
   const { canEoRecordType } = usePermissions();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
   const [choosingKind, setChoosingKind] = useState(false);
 
   const isMyAssigned = pathname.endsWith("/my-assigned");
@@ -204,11 +206,15 @@ export const EoRecordsPage: React.FC = () => {
 
   const formatDate = (v?: string | null) =>
     v
-      ? new Date(v).toLocaleDateString(undefined, {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })
+      ? showDate(
+          new Date(v).toLocaleDateString(undefined, {
+            calendar: "gregory",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }),
+          v,
+        )
       : "-";
 
   const detailPath = (rec: EoRecord) => {
@@ -551,7 +557,7 @@ export const EoRecordsPage: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="whitespace-nowrap text-sm text-slate-700 dark:text-slate-300">
+                          <span className="whitespace-pre text-sm text-slate-700 dark:text-slate-300">
                             {formatDate(rec.due_date)}
                           </span>
                           {rec.late && (

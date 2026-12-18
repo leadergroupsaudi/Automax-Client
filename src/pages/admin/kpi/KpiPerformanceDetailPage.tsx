@@ -49,6 +49,7 @@ import type {
   KpiCorrectiveAction,
   CorrectiveActionStatus,
 } from "../../../types/kpi";
+import { useCalendarDate } from "../../../hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const statusColorMap: Record<KPIPerfStatus, string> = {
@@ -526,6 +527,7 @@ export const KpiPerformanceDetailPage: React.FC = () => {
 };
 
 function TransitionHistoryViewer({ id }: { id: string }) {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const { data: res, isLoading } = useKpiPerformanceHistory(id);
   const actions: KpiWorkflowAction[] = res?.data ?? [];
@@ -585,7 +587,15 @@ function TransitionHistoryViewer({ id }: { id: string }) {
                     action.performed_by_id.slice(0, 8)}
                 </span>
                 <span>·</span>
-                <span>{new Date(action.performed_at).toLocaleString()}</span>
+                <span>
+                  {showDate(
+                    new Date(action.performed_at).toLocaleString(undefined, {
+                      calendar: "gregory",
+                    }),
+                    action.performed_at,
+                    true,
+                  )}
+                </span>
               </div>
             </div>
           </div>
@@ -605,6 +615,7 @@ const correctiveActionStatusColorMap: Record<CorrectiveActionStatus, string> = {
 };
 
 function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const { canManageCorrectiveActions } = usePermissions();
   const canManage = canManageCorrectiveActions();
@@ -714,7 +725,12 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
                 {action.due_date && (
                   <span>
                     {t("kpi.correctiveActions.dueDate")}:{" "}
-                    {new Date(action.due_date).toLocaleDateString()}
+                    {showDate(
+                      new Date(action.due_date).toLocaleDateString(undefined, {
+                        calendar: "gregory",
+                      }),
+                      action.due_date,
+                    )}
                   </span>
                 )}
               </div>
@@ -837,6 +853,7 @@ function EvidencePanel({
   performanceId: string;
   isLocked: boolean;
 }) {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { data: evidence, isLoading } = usePerformanceEvidence(performanceId);
@@ -910,7 +927,13 @@ function EvidencePanel({
                 )}
                 <p className="text-xs text-slate-400 mt-1">
                   {ev.uploaded_by?.name ?? ev.uploaded_by_id.slice(0, 8)} ·{" "}
-                  {new Date(ev.created_at).toLocaleString()}
+                  {showDate(
+                    new Date(ev.created_at).toLocaleString(undefined, {
+                      calendar: "gregory",
+                    }),
+                    ev.created_at,
+                    true,
+                  )}
                 </p>
               </div>
               {!isLocked && (

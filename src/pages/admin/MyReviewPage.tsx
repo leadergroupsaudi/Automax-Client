@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useMyReviews, useMyReviewTasks } from "../../hooks/useReviews";
 import type { ReviewAssignmentStatus } from "../../types/review";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ const assignmentStatusColor: Record<ReviewAssignmentStatus, string> = {
 type TabType = "my-reviews" | "review-tasks";
 
 export const MyReviewPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const [tab, setTab] = useState<TabType>("my-reviews");
   const [reviewPage, setReviewPage] = useState(1);
@@ -155,8 +157,15 @@ export const MyReviewPage: React.FC = () => {
                       <span className="flex items-center gap-1">
                         <Calendar size={13} />
                         <span className="tabular-nums">
-                          {formatDate(item.cycle.period_start)} –{" "}
-                          {formatDate(item.cycle.period_end)}
+                          {showDate(
+                            formatDate(item.cycle.period_start),
+                            item.cycle.period_start,
+                          )}{" "}
+                          –{" "}
+                          {showDate(
+                            formatDate(item.cycle.period_end),
+                            item.cycle.period_end,
+                          )}
                         </span>
                       </span>
                     )}

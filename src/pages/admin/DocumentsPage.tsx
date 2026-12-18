@@ -39,6 +39,7 @@ import {
 } from "../../hooks/useDocuments";
 import { documentApi } from "../../api/documents";
 import type { DmsFile } from "../../types/document";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 // ──────────────────────────────────────────────────
 // Constants
@@ -156,6 +157,7 @@ function FileDetailPanel({
   file: DmsFile;
   onClose: () => void;
 }) {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<
     "info" | "comments" | "tags" | "versions"
@@ -391,7 +393,13 @@ function FileDetailPanel({
                   {t("common.created")}
                 </dt>
                 <dd className="text-slate-900 dark:text-white">
-                  {new Date(file.created_at).toLocaleString()}
+                  {showDate(
+                    new Date(file.created_at).toLocaleString(undefined, {
+                      calendar: "gregory",
+                    }),
+                    file.created_at,
+                    true,
+                  )}
                 </dd>
               </div>
             )}
@@ -401,7 +409,13 @@ function FileDetailPanel({
                   {t("documents.modified")}
                 </dt>
                 <dd className="text-slate-900 dark:text-white">
-                  {new Date(file.updated_at).toLocaleString()}
+                  {showDate(
+                    new Date(file.updated_at).toLocaleString(undefined, {
+                      calendar: "gregory",
+                    }),
+                    file.updated_at,
+                    true,
+                  )}
                 </dd>
               </div>
             )}
@@ -446,7 +460,14 @@ function FileDetailPanel({
                         {comment.author}
                       </span>
                       <span className="text-xs text-slate-400">
-                        {new Date(comment.created_at).toLocaleString()}
+                        {showDate(
+                          new Date(comment.created_at).toLocaleString(
+                            undefined,
+                            { calendar: "gregory" },
+                          ),
+                          comment.created_at,
+                          true,
+                        )}
                       </span>
                     </div>
                     <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -639,7 +660,14 @@ function FileDetailPanel({
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                       <span>{v.created_by_name || v.created_by}</span>
                       <span>&middot;</span>
-                      <span>{new Date(v.created_at).toLocaleDateString()}</span>
+                      <span>
+                        {showDate(
+                          new Date(v.created_at).toLocaleDateString(undefined, {
+                            calendar: "gregory",
+                          }),
+                          v.created_at,
+                        )}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -842,6 +870,7 @@ function TagFilterBar({
 // ──────────────────────────────────────────────────
 
 export function DocumentsPage() {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [folderPath, setFolderPath] = useState<BreadcrumbItem[]>([]);
@@ -1098,7 +1127,7 @@ export function DocumentsPage() {
                           ? "Folder"
                           : formatFileSize(file.size)}
                         {file.updated_at &&
-                          ` · ${new Date(file.updated_at).toLocaleDateString()}`}
+                          ` · ${showDate(new Date(file.updated_at).toLocaleDateString(undefined, { calendar: "gregory" }), file.updated_at)}`}
                       </p>
                     </div>
                     {file.type === "folder" && (

@@ -20,6 +20,7 @@ import { AppPagination } from "../../../../components/ui/AppPagination";
 import DOMPurify from "dompurify";
 import { incidentApi } from "../../../../api/admin";
 import type { Email } from "../../../../types";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 function commDateTime(dateStr?: string): { date: string; time: string } {
   const fallback = { date: "—", time: "" };
@@ -64,6 +65,7 @@ function commStatusTone(messageStatus: string): {
    channel + date-range filters, pagination, expandable rows. */
 export function CommunicationTab({ incidentId }: { incidentId: string }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [page, setPage] = useState(1);
   const [channel, setChannel] = useState<"" | "sms" | "email">("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -223,9 +225,9 @@ export function CommunicationTab({ incidentId }: { incidentId: string }) {
                         <MessageSquare className="h-4 w-4" />
                       )}
                     </div>
-                    <div className="w-20 shrink-0 text-left">
-                      <div className="text-xs font-medium text-[hsl(var(--foreground))] font-mono">
-                        {date}
+                    <div className="min-w-20 shrink-0 text-left">
+                      <div className="text-xs font-medium text-[hsl(var(--foreground))] font-mono whitespace-pre">
+                        {showDate(date, comm.sent_at || comm.created_at)}
                       </div>
                       <div className="text-[11px] text-[hsl(var(--muted-foreground))] font-mono">
                         {time}
@@ -287,7 +289,8 @@ export function CommunicationTab({ incidentId }: { incidentId: string }) {
                     ) : null}
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[hsl(var(--muted-foreground))] pt-1">
                       <span className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> {date} {time}
+                        <Clock className="h-3 w-3" />{" "}
+                        {showDate(date, comm.sent_at || comm.created_at)} {time}
                       </span>
                       <span className="capitalize">
                         {t("incidents.channel")}: {comm.channel}

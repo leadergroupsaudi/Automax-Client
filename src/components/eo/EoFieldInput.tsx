@@ -17,11 +17,10 @@ import {
   useEoFieldOptions,
   type EoResolvedOptions,
 } from "../../hooks/useLookupValues";
+import { CalendarDateInput } from "../ui/CalendarDateInput";
 import {
-  EO_HIJRI_DATE_KEYS,
   EO_NOT_FUTURE_DATE_KEYS,
   EO_NOT_PAST_DATE_KEYS,
-  eoHijriDate,
   eoToday,
   isReadOnlyField,
   toFileIdList,
@@ -224,7 +223,7 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   staged,
   onStage,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const localize = useLocalizedField();
 
   const label = localize(field as unknown as Record<string, unknown>, "label");
@@ -444,9 +443,9 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
         </div>
       );
 
-    case "date": {
-      const input = (
-        <input
+    case "date":
+      return wrap(
+        <CalendarDateInput
           id={`eo-field-${field.key}`}
           type="date"
           disabled={disabled}
@@ -473,26 +472,12 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
             set(e.target.value ? `${e.target.value}T00:00:00Z` : "")
           }
           className={cls}
-        />
+        />,
       );
-      if (!EO_HIJRI_DATE_KEYS.has(field.key)) return wrap(input);
-      const hijri = eoHijriDate(toDateInput(value), i18n.language);
-      return wrap(
-        <div className="grid grid-cols-2 gap-3 items-center">
-          {input}
-          <div
-            className="px-3.5 py-2.5 rounded-lg border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]"
-            aria-label={t("eo.form.hijriDate", "Hijri date")}
-          >
-            {hijri || t("eo.form.hijriDate", "Hijri date")}
-          </div>
-        </div>,
-      );
-    }
 
     case "date_time":
       return wrap(
-        <input
+        <CalendarDateInput
           id={`eo-field-${field.key}`}
           type="datetime-local"
           disabled={disabled}

@@ -95,6 +95,6 @@ export function expiryCountdown(
   if (!(hoursLeft > 0 && hoursLeft <= 24)) return null;
   return {
     label: `${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`,
-    at: at.toLocaleString(),
+    at: at.toLocaleString(undefined, { calendar: "gregory" }),
   };
 }

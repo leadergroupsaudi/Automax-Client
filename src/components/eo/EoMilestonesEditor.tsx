@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2 } from "lucide-react";
+import { CalendarDateInput } from "../ui/CalendarDateInput";
 import { TreeSelect } from "../ui/TreeSelect";
 import { useEoDepartmentDirectory } from "../../hooks/useEoRecords";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   eoDepartmentTreeNodes,
@@ -190,7 +192,7 @@ export const EoMilestonesEditor: React.FC<EoMilestonesEditorProps> = ({
                   />
                 </td>
                 <td className="px-3 py-2">
-                  <input
+                  <CalendarDateInput
                     type="date"
                     value={row.date}
                     disabled={disabled}
@@ -278,6 +280,7 @@ export const EoMilestonesEditor: React.FC<EoMilestonesEditorProps> = ({
 export const EoStagesTable: React.FC<{ value: unknown }> = ({ value }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
   const rows = eoParseStageRows(value);
   const departmentsQuery = useEoDepartmentDirectory(rows.some((r) => r.body));
   const bodyName = useMemo(() => {
@@ -303,7 +306,9 @@ export const EoStagesTable: React.FC<{ value: unknown }> = ({ value }) => {
               <td className="px-3 py-2 text-slate-900 dark:text-white">
                 {r.name}
               </td>
-              <td className="px-3 py-2 tabular-nums">{r.date || "—"}</td>
+              <td className="px-3 py-2 tabular-nums">
+                {showDate(r.date, r.date) || "—"}
+              </td>
               <td className="px-3 py-2 tabular-nums">
                 {r.weeks
                   ? t("eo.plan.stages.weeksValue", {

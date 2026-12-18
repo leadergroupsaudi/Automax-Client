@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { integrationApi } from "../../../../api/integration";
 import type { IncidentBridge } from "../../../../api/integration";
 import { copyText } from "./workspaceUtils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 function bridgeDate(dateStr?: string): string {
   if (!dateStr) return "—";
@@ -57,6 +58,7 @@ function remoteUrlFor(bridge: IncidentBridge): string | null {
    count, audit table with relationship/status/sync cells. */
 export function LinkedSystemsTab({ incidentId }: { incidentId: string }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
 
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["incidents", "v2-list", "bridges", incidentId],
@@ -233,7 +235,7 @@ export function LinkedSystemsTab({ incidentId }: { incidentId: string }) {
                         <Clock className="h-3 w-3 text-[hsl(var(--muted-foreground))] mt-0.5 shrink-0" />
                         <div className="flex flex-col">
                           <span className="text-[hsl(var(--foreground))] font-medium leading-tight">
-                            {bridgeDate(syncedAt)}
+                            {showDate(bridgeDate(syncedAt), syncedAt)}
                           </span>
                           <span className="text-[10px] text-[hsl(var(--muted-foreground))] leading-tight">
                             {bridgeTime(syncedAt)}

@@ -16,6 +16,7 @@ import type {
 } from "../../api/integration";
 import type { ApiResponse } from "../../types";
 import type { AxiosResponse } from "axios";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const STATUS_CONFIG: Record<
   string,
@@ -106,6 +107,19 @@ const LogDetails: React.FC<{ log: IntegrationExecutionLog }> = ({ log }) => (
   </div>
 );
 
+function ExecutedAt({ at }: { at: string }) {
+  const { showDate } = useCalendarDate();
+  return (
+    <span className="whitespace-pre-line">
+      {showDate(
+        new Date(at).toLocaleString(undefined, { calendar: "gregory" }),
+        at,
+        true,
+      )}
+    </span>
+  );
+}
+
 const LOG_COLUMNS: DataTableColumn<IntegrationExecutionLog>[] = [
   {
     id: "status",
@@ -178,7 +192,7 @@ const LOG_COLUMNS: DataTableColumn<IntegrationExecutionLog>[] = [
     header: "Executed At",
     accessor: (log) => log.executed_at,
     className: "py-3 text-xs text-[hsl(var(--muted-foreground))]",
-    cell: (log) => new Date(log.executed_at).toLocaleString(),
+    cell: (log) => <ExecutedAt at={log.executed_at} />,
   },
 ];
 

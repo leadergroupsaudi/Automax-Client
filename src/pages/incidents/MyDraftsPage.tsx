@@ -23,6 +23,7 @@ import {
 import { classificationApi } from "@/api/admin";
 import { useDebounce } from "@/hooks/useDebounce";
 import { draftPath, draftPublishPath } from "@/hooks/useIncidentDraft";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const PAGE_SIZE = 10;
 type Sort = NonNullable<IncidentDraftFilter["sort"]>;
@@ -33,6 +34,7 @@ const selectClass =
 /** My Drafts: the current user's saved forms; visible to nobody else. */
 export function MyDraftsPage() {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const isArabic = i18n.language === "ar";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -310,8 +312,12 @@ export function MyDraftsPage() {
                       </td>
                       <td className="px-4 py-5 whitespace-nowrap">
                         <div
-                          title={new Date(d.updated_at).toLocaleString(
-                            i18n.language,
+                          title={showDate(
+                            new Date(d.updated_at).toLocaleString(
+                              i18n.language,
+                            ),
+                            d.updated_at,
+                            true,
                           )}
                         >
                           {formatUpdated(d.updated_at)}

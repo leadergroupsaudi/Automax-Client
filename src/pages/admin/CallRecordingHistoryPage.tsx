@@ -27,6 +27,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { DatePickerWithRange } from "@/ui/date-range-picker";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const PAGE_SIZE = 20;
 const DATE_PARAM_FORMAT = "yyyy-MM-dd";
@@ -66,6 +67,7 @@ const defaultRange = (): DateRange => {
 
 export const CallRecordingHistoryPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // ---- URL-backed filter state (deep-linkable, survives refresh/back) ----
@@ -286,12 +288,16 @@ export const CallRecordingHistoryPage: React.FC = () => {
         className: "whitespace-nowrap",
         cell: (e) => (
           <>
-            <div className="font-medium">
-              {new Date(e.created_at).toLocaleDateString(locale, {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
+            <div className="font-medium whitespace-pre">
+              {showDate(
+                new Date(e.created_at).toLocaleDateString(locale, {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  calendar: "gregory",
+                }),
+                e.created_at,
+              )}
             </div>
             <div className="text-xs text-muted-foreground tabular-nums">
               {new Date(e.created_at).toLocaleTimeString(locale, {
@@ -382,7 +388,7 @@ export const CallRecordingHistoryPage: React.FC = () => {
         },
       },
     ],
-    [t, locale],
+    [t, locale, showDate],
   );
 
   return (

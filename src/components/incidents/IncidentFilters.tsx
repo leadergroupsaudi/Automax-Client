@@ -28,6 +28,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { PERMISSIONS } from "@/constants/permissions";
 import usePermissions from "@/hooks/usePermissions";
 import { useDebounce } from "@/hooks/useDebounce";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 import { isNazahaClient } from "@/utils/nazaha";
 
 // Column configuration (shared across pages)
@@ -90,6 +92,7 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
   setSearchParams,
 }) => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [showFilters, setShowFilters] = useState(false);
   const [showColumnDropdown, setShowColumnDropdown] = useState(false);
   const [reporterPhoneInput, setReporterPhoneInput] = useState(
@@ -497,7 +500,7 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
   if (filter.start_date || filter.end_date) {
     filterBadges.push({
       key: "date_range",
-      label: `${t("common.date", "Date")}: ${filter.start_date || "…"} - ${filter.end_date || "…"}`,
+      label: `${t("common.date", "Date")}: ${showDate(filter.start_date ?? "", filter.start_date) || "…"} - ${showDate(filter.end_date ?? "", filter.end_date) || "…"}`,
       onClear: () => {
         onFilterChange("start_date", undefined);
         onFilterChange("end_date", undefined);
@@ -910,7 +913,7 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("incidents.fromDate")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={filter.start_date || ""}
               onChange={(e) =>
@@ -923,7 +926,7 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("incidents.toDate")}
             </label>
-            <input
+            <CalendarDateInput
               type="date"
               value={filter.end_date || ""}
               min={filter.start_date || undefined}

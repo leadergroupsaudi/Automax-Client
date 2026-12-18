@@ -36,6 +36,7 @@ import {
   useUploadEoRecordFile,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import {
   buildValuesPayload,
   eoDocumentaDisabledMessage,
@@ -620,11 +621,16 @@ const EoAttachmentCard: React.FC<{
   onRemove,
 }) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { file } = item;
   const image = useEoImageBlob(recordId, file);
   const url = useEoThumbnailUrl(image.data);
   const uploader = file.uploaded_by;
-  const when = formatDateTime(file.created_at, i18n.language);
+  const when = showDate(
+    formatDateTime(file.created_at, i18n.language),
+    file.created_at,
+    true,
+  );
   const stop =
     (fn: () => void) =>
     (e: React.MouseEvent): void => {

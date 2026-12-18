@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X, Copy, Info } from "lucide-react";
 import type { Goal, GoalCloneRequest } from "../../types/goal";
+import { CalendarDateInput } from "../ui/CalendarDateInput";
 
 interface GoalCloneModalProps {
   goal: Goal;
@@ -79,7 +80,7 @@ export function GoalCloneModal({
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {t("goals.components.clone.startDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
@@ -90,7 +91,7 @@ export function GoalCloneModal({
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {t("goals.components.clone.targetDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
@@ -101,7 +102,7 @@ export function GoalCloneModal({
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {t("goals.components.clone.reviewDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={reviewDate}
                 onChange={(e) => setReviewDate(e.target.value)}

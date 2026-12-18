@@ -37,6 +37,7 @@ import { PERMISSIONS } from "@/constants/permissions";
 import usePermissions from "@/hooks/usePermissions";
 import { COUNTRY_CODES } from "@/constants/template";
 import { AppPagination } from "@/components/ui/AppPagination";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 type Category = "inbox" | "sent" | "draft" | "trash";
 type ComposeChannel = "email" | "sms";
@@ -45,6 +46,7 @@ const PAGE_LIMIT = 50;
 
 export const CommunicationsPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const queryClient = useQueryClient();
   const { hasPermission } = usePermissions();
   const [currentCategory] = useState<Category>("sent");
@@ -939,9 +941,15 @@ export const CommunicationsPage: React.FC = () => {
                       ) : null}
 
                       <span
-                        className={`text-xs whitespace-nowrap ${!email.is_read ? "text-primary font-medium" : "text-slate-400"}`}
+                        className={`text-xs whitespace-pre ${!email.is_read ? "text-primary font-medium" : "text-slate-400"}`}
                       >
-                        {new Date(email.created_at).toLocaleDateString()}
+                        {showDate(
+                          new Date(email.created_at).toLocaleDateString(
+                            undefined,
+                            { calendar: "gregory" },
+                          ),
+                          email.created_at,
+                        )}
                       </span>
                     </div>
                   </div>
@@ -1018,7 +1026,14 @@ export const CommunicationsPage: React.FC = () => {
                           : selectedEmail.status}
                     </span>
                     <span className="text-xs">
-                      {new Date(selectedEmail.created_at).toLocaleString()}
+                      {showDate(
+                        new Date(selectedEmail.created_at).toLocaleString(
+                          undefined,
+                          { calendar: "gregory" },
+                        ),
+                        selectedEmail.created_at,
+                        true,
+                      )}
                     </span>
                   </div>
                   {/* {canUpdate ? (

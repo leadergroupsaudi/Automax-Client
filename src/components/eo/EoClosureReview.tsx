@@ -16,6 +16,7 @@ import type {
   EoRecord,
   EoWorkflowState,
 } from "../../types/eoRecord";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const APPROVE_CODE = "close";
 const REJECT_CODE = "reject_closure";
@@ -138,6 +139,7 @@ export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
   transitionsQuery,
 }) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [step, setStep] = useState<EoAvailableTransition | null>(null);
   const stateOf = (a: EoRecord) =>
     a.state_id ? stateMap.get(a.state_id) : undefined;
@@ -161,11 +163,14 @@ export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
           <span className="font-medium">
             {t("eo.closure.closedOn", "Closure date")}:
           </span>{" "}
-          {new Date(record.closed_at).toLocaleDateString(i18n.language, {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })}
+          {showDate(
+            new Date(record.closed_at).toLocaleDateString(i18n.language, {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            }),
+            record.closed_at,
+          )}
         </p>
       )}
 

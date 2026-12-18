@@ -20,7 +20,7 @@ import {
   useEoEffectiveFields,
   useEoTasksAcross,
 } from "../../hooks/useEoRecords";
-import { eoHijriDate, flattenRecordValues } from "../../lib/eoFields";
+import { flattenRecordValues } from "../../lib/eoFields";
 import { EoFieldValue } from "./EoFieldValue";
 import {
   EO_ASSIGNMENT_TYPE_KEY,
@@ -28,6 +28,7 @@ import {
   EoConfirmReceiptButton,
 } from "./EoAssignmentReceipt";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { EoStateBadge } from "./EoStateBadge";
 import type {
   EoLinkType,
@@ -65,8 +66,9 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   stateMap,
   taskScope,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
   const [childrenPage, setChildrenPage] = useState(1);
   const childrenQuery = useEoChildren(recordId, childrenPage, childType.id);
   const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
@@ -384,7 +386,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                       : undefined;
                     const rejectedOn =
                       isPlans && childState?.code === "rejected"
-                        ? child.closed_at
+                        ? child.closed_at?.slice(0, 10)
                         : null;
                     const childName =
                       localize(
@@ -461,7 +463,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                               })}
                               {rejectedOn &&
                                 ` – ${t("eo.detail.planRejectedOn", {
-                                  date: `${rejectedOn.slice(0, 10)} (${eoHijriDate(rejectedOn, i18n.language)})`,
+                                  date: showDate(rejectedOn, rejectedOn),
                                   defaultValue: "Rejected on {{date}}",
                                 })}`}
                             </div>

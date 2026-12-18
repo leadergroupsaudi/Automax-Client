@@ -41,6 +41,7 @@ import { PERMISSIONS } from "../../constants/permissions";
 import { CreateComplaintModal } from "@/components/complaints/CreateComplaintModal";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
 export const ComplaintsLayout: React.FC = () => {
@@ -573,6 +574,8 @@ export const ComplaintsLayout: React.FC = () => {
                 {t("sidebar.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

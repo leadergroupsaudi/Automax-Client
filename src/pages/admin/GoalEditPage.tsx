@@ -15,6 +15,7 @@ import type {
 } from "../../types/goal";
 import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
+import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
 
 const flattenCategories = (
   nodes: Category[],
@@ -357,7 +358,7 @@ export const GoalEditPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.create.fields.startDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={form.start_date ?? ""}
                 onChange={(e) => handleChange("start_date", e.target.value)}
@@ -370,7 +371,7 @@ export const GoalEditPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.create.fields.targetDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={form.target_date ?? ""}
                 onChange={(e) => handleChange("target_date", e.target.value)}
@@ -383,7 +384,7 @@ export const GoalEditPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.create.fields.reviewDate")}
               </label>
-              <input
+              <CalendarDateInput
                 type="date"
                 value={form.review_date ?? ""}
                 onChange={(e) => handleChange("review_date", e.target.value)}

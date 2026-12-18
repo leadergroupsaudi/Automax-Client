@@ -33,6 +33,8 @@ import { BrandingImageUpload } from "@/components/settings/BrandingImageUpload";
 import { settingsApi } from "@/api/settings";
 import { resolveLogoUrl } from "@/utils/publicUrl";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface ExportFilters {
   date_from?: string;
@@ -43,6 +45,7 @@ interface ExportFilters {
 
 const ReportTemplatesListPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const confirm = useConfirm();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -372,7 +375,13 @@ const ReportTemplatesListPage: React.FC = () => {
                       {t("reports.createdBy")}
                       {template.created_by?.username || "Unknown"}
                       {t("reports.on")}{" "}
-                      {new Date(template.created_at).toLocaleDateString()}
+                      {showDate(
+                        new Date(template.created_at).toLocaleDateString(
+                          undefined,
+                          { calendar: "gregory" },
+                        ),
+                        template.created_at,
+                      )}
                     </p>
                   </div>
                 </div>
@@ -544,7 +553,7 @@ const ReportTemplatesListPage: React.FC = () => {
                     <Calendar className="h-4 w-4 inline mr-1" />
                     {t("reports.fromDate")}
                   </label>
-                  <input
+                  <CalendarDateInput
                     type="date"
                     value={exportFilters.date_from || ""}
                     onChange={(e) =>
@@ -561,7 +570,7 @@ const ReportTemplatesListPage: React.FC = () => {
                     <Calendar className="h-4 w-4 inline mr-1" />
                     {t("reports.filterBuilder.toDate")}
                   </label>
-                  <input
+                  <CalendarDateInput
                     type="date"
                     value={exportFilters.date_to || ""}
                     onChange={(e) =>

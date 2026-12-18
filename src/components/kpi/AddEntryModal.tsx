@@ -40,6 +40,7 @@ import {
   REPORTING_QUARTERS,
   REPORTING_SEMI_ANNUALS,
 } from "../../types/kpi";
+import { CalendarDateInput } from "../ui/CalendarDateInput";
 
 interface AddEntryModalProps {
   kpiType: string;
@@ -1077,7 +1078,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <label className={labelClass}>
                   Entry Date <span className="text-red-500">*</span>
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={entryDate}
                   min={periodDates?.start}
@@ -1367,7 +1368,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <label className={labelClass}>
                   Data Cut-off Date <span className="text-red-500">*</span>
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={dataCutoffDate}
                   onChange={(e) => setDataCutoffDate(e.target.value)}

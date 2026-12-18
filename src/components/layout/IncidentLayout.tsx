@@ -48,6 +48,7 @@ import { useSoftphoneStore } from "../../stores/softphoneStore";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { CreateRequestModal } from "@/components/requests/CreateRequestModal";
 import { NotificationBell } from "../common/NotificationBell";
 
@@ -815,6 +816,8 @@ export const IncidentLayout: React.FC = () => {
                 {t("sidebar.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, ChevronDown, ChevronUp, Clock } from "lucide-react";
 import { useMetricValueChanges } from "../../hooks/useGoals";
 import type { MetricValueChange } from "../../types/goal";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface MetricValueChangeHistoryProps {
   goalId: string;
@@ -15,6 +16,7 @@ interface MetricValueChangeHistoryProps {
 export const MetricValueChangeHistory: React.FC<
   MetricValueChangeHistoryProps
 > = ({ goalId, metricId, unit, defaultOpen = false }) => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(defaultOpen);
 
@@ -31,12 +33,16 @@ export const MetricValueChangeHistory: React.FC<
     unit ? `${value.toLocaleString()} ${unit}` : value.toLocaleString();
 
   const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      dateStr,
+      true,
+    );
 
   return (
     <div className="mt-3">

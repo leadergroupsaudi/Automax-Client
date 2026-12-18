@@ -45,6 +45,7 @@ import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";
 import { useAuthStore } from "../../stores/authStore";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface CreateRequestModalProps {
   isOpen: boolean;
@@ -1484,7 +1485,7 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
                       </span>
                     )}
                   </h4>
-                  <input
+                  <CalendarDateInput
                     type="datetime-local"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}

@@ -25,6 +25,7 @@ import type {
 } from "../../../../types";
 import { stateTone } from "@/utils/incidentTone";
 import { saveAs } from "file-saver";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 import { loadExcelJS } from "@/utils/loadExcelJS";
 
 const PAGE_LIMIT = 10;
@@ -80,6 +81,7 @@ export function RevisionsTab({
   onPreviewAttachment: (attachmentId: string) => void;
 }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [page, setPage] = useState(1);
   const [filterType, setFilterType] = useState<IncidentRevisionActionType | "">(
     "",
@@ -362,7 +364,10 @@ export function RevisionsTab({
                           </div>
                           <div>
                             <div className="font-mono font-semibold text-[hsl(var(--foreground))] text-xs tracking-tight">
-                              {revisionDate(rev.created_at)}
+                              {showDate(
+                                revisionDate(rev.created_at),
+                                rev.created_at,
+                              )}
                             </div>
                             <div className="text-[10px] text-[hsl(var(--muted-foreground))] font-mono">
                               {revisionTime(rev.created_at)}

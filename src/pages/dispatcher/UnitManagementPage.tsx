@@ -56,6 +56,7 @@ import { cn } from "@/lib/utils";
 import { apiErrorMessage } from "./apiError";
 import { STATUS_LABELS } from "./unitStatus";
 import type { TreeSelectNode } from "../../utils/treeUtils";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 export type UnitManagementKind = "units" | "unitTypes" | "fireStations";
 
@@ -490,6 +491,7 @@ const statusOptions = (
 
 const UnitsTable: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -734,7 +736,10 @@ const UnitsTable: React.FC = () => {
             <td className={cell}>{u.radio_id || "—"}</td>
             <td className={mutedCell}>
               {u.updated_at
-                ? new Date(u.updated_at).toLocaleDateString(i18n.language)
+                ? showDate(
+                    new Date(u.updated_at).toLocaleDateString(i18n.language),
+                    u.updated_at,
+                  )
                 : "—"}
             </td>
             <RowActions

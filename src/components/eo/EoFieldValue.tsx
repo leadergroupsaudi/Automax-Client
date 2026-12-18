@@ -5,18 +5,14 @@ import { EoPointsList } from "./EoPointsEditor";
 import { EO_PLAN_POINT_KEYS } from "../../lib/eoPlanStages";
 import { Check, Minus } from "lucide-react";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useEoFieldOptions } from "../../hooks/useLookupValues";
 import {
   useEoDepartmentDirectory,
   useEoRecord,
   useEoUserDirectory,
 } from "../../hooks/useEoRecords";
-import {
-  EO_HIJRI_DATE_KEYS,
-  eoHijriDate,
-  eoRecordLabel,
-  toFileIdList,
-} from "../../lib/eoFields";
+import { eoRecordLabel, toFileIdList } from "../../lib/eoFields";
 import { EoFileLinks } from "./EoFileField";
 import type { EoFieldDefinition } from "../../types/eoRecord";
 import type { Department, User } from "../../types";
@@ -43,6 +39,7 @@ const formatDate = (v: unknown, withTime = false): string => {
   if (Number.isNaN(d.getTime())) return s;
   return withTime
     ? d.toLocaleString(undefined, {
+        calendar: "gregory",
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -50,6 +47,7 @@ const formatDate = (v: unknown, withTime = false): string => {
         minute: "2-digit",
       })
     : d.toLocaleDateString(undefined, {
+        calendar: "gregory",
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -71,8 +69,9 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
   compact = false,
   recordId,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const localize = useLocalizedField();
+  const { showDate } = useCalendarDate();
   // A dropdown's labels come from its static list or its option source (§7.3).
   const resolvedOptions = useEoFieldOptions(
     field,
@@ -141,6 +140,10 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
   const textClass = compact
     ? "text-sm text-[hsl(var(--foreground))] truncate block max-w-[26ch]"
     : "text-sm text-[hsl(var(--foreground))] whitespace-pre-wrap break-words";
+  // A date is never cut short. In a list, "both" puts the Hijri date below.
+  const dateClass = compact
+    ? "text-sm text-[hsl(var(--foreground))] block whitespace-pre"
+    : "text-sm text-[hsl(var(--foreground))]";
 
   const resolveUser = (id: unknown): string => {
     const u = userById.get(String(id));
@@ -231,24 +234,19 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
       );
     }
 
-    case "date": {
-      const hijri = EO_HIJRI_DATE_KEYS.has(field.key)
-        ? eoHijriDate(value, i18n.language)
-        : "";
+    case "date":
       return (
-        <span className={textClass}>
-          {formatDate(value)}
-          {hijri && (
-            <span className="ms-2 text-[hsl(var(--muted-foreground))]">
-              ({hijri})
-            </span>
-          )}
+        <span className={dateClass}>
+          {showDate(formatDate(value), String(value))}
         </span>
       );
-    }
 
     case "date_time":
-      return <span className={textClass}>{formatDate(value, true)}</span>;
+      return (
+        <span className={dateClass}>
+          {showDate(formatDate(value, true), String(value), true)}
+        </span>
+      );
 
     // `user_date` is the engine's "who and when" pair, and the column behind it
     // (created_by_id) holds the USER id — rendering it as a date prints a raw

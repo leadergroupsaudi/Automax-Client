@@ -51,6 +51,7 @@ import {
   periodCodeLabel,
   isAdHocFrequency,
 } from "../../../types/kpi";
+import { CalendarDateInput } from "../../../components/ui/CalendarDateInput";
 
 // Period dropdown value that switches the form to a Milestone / Ad Hoc
 // custom date range; never sent to the backend.
@@ -1268,7 +1269,7 @@ export const KpiTargetsPage: React.FC = () => {
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Period Start <span className="text-red-500">*</span>
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={formCustomStart}
                   min={metricStart || undefined}
@@ -1282,7 +1283,7 @@ export const KpiTargetsPage: React.FC = () => {
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Period End <span className="text-red-500">*</span>
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={formCustomEnd}
                   min={formCustomStart || metricStart || undefined}

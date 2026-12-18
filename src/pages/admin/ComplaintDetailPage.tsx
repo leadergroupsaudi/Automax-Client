@@ -45,9 +45,11 @@ import type { AvailableTransition } from "../../types";
 import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedName } from "@/lib/utils";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 export const ComplaintDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -421,13 +423,17 @@ export const ComplaintDetailPage: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      dateStr,
+      true,
+    );
   };
 
   const isAudioFile = (mimeType: string, fileName: string) => {

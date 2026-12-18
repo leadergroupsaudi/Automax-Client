@@ -19,6 +19,7 @@ import type {
   WebhookCallbackConfigRequest,
 } from "../../api/integration";
 import { workflowApi } from "../../api/admin";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
@@ -100,6 +101,7 @@ const emptyForm = (): WebhookCallbackConfigRequest => ({
 const WEBHOOK_URL = `${window.location.origin}/api/v1/webhooks/automax-callback`;
 
 export const WebhookConfigPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<WebhookCallbackConfig | null>(null);
@@ -643,8 +645,13 @@ export const WebhookConfigPage: React.FC = () => {
                     </pre>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                      {new Date(cfg.created_at).toLocaleDateString()}
+                    <span className="text-xs text-[hsl(var(--muted-foreground))] whitespace-pre-line">
+                      {showDate(
+                        new Date(cfg.created_at).toLocaleDateString(undefined, {
+                          calendar: "gregory",
+                        }),
+                        cfg.created_at,
+                      )}
                     </span>
                   </td>
                   <td className="px-4 py-3">

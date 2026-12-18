@@ -58,6 +58,7 @@ import {
 } from "@/stores/incidentFilterStore";
 import { LocationMap } from "@/components/maps";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // Column configuration
 interface ColumnConfig {
@@ -140,6 +141,7 @@ const loadColumnsFromStorage = (): ColumnConfig[] => {
 
 export const IncidentsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -614,11 +616,14 @@ export const IncidentsPage: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   const handleCheckboxChange = (
@@ -1373,7 +1378,7 @@ export const IncidentsPage: React.FC = () => {
                         )}
                         {isColumnVisible("due_date") && (
                           <td className="px-6 py-4">
-                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                               <Calendar className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                               {formatDate(incident.due_date)}
                             </div>
@@ -1381,7 +1386,7 @@ export const IncidentsPage: React.FC = () => {
                         )}
                         {isColumnVisible("created_at") && (
                           <td className="px-6 py-4">
-                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
+                            <div className="flex items-center gap-1.5 text-sm text-[hsl(var(--foreground))] whitespace-pre-line">
                               <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                               {formatDate(incident.created_at)}
                             </div>
@@ -1404,7 +1409,7 @@ export const IncidentsPage: React.FC = () => {
                               {isExpiringSoon && rtcHours !== null && (
                                 <span
                                   className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-700"
-                                  title={`Ready to Close expires at ${new Date(incident.ready_to_close_expires_at!).toLocaleString()}`}
+                                  title={`Ready to Close expires at ${showDate(new Date(incident.ready_to_close_expires_at!).toLocaleString(undefined, { calendar: "gregory" }), incident.ready_to_close_expires_at, true)}`}
                                 >
                                   <Clock className="w-3 h-3" />
                                   RTC: {Math.floor(rtcHours)}h{" "}

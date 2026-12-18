@@ -15,6 +15,7 @@ import type {
   IncidentRejectionLog,
   TransitionHistory,
 } from "../../../../types";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 function rejectionDateTime(dateStr?: string): string {
   if (!dateStr) return "—";
@@ -47,6 +48,7 @@ export function RejectionHistoryTab({
   transitionHistory: TransitionHistory[];
 }) {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const [stageFilter, setStageFilter] = useState<string | null>(null);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -199,7 +201,13 @@ export function RejectionHistoryTab({
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))] font-mono shrink-0">
                     <Clock className="h-3 w-3 text-[hsl(var(--muted-foreground))]" />
-                    <span>{rejectionDateTime(log.rejected_at)}</span>
+                    <span>
+                      {showDate(
+                        rejectionDateTime(log.rejected_at),
+                        log.rejected_at,
+                        true,
+                      )}
+                    </span>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-2.5 bg-[hsl(var(--muted)/0.6)] rounded-lg border border-[hsl(var(--border))] text-xs">

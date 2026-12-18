@@ -39,6 +39,7 @@ import i18n, {
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import ThemeToggle from "../common/ThemeToggle";
+import CalendarToggle from "../common/CalendarToggle";
 import { NotificationBell } from "../common/NotificationBell";
 import { CreateQueryModal } from "@/components/queries/CreateQueryModal";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
@@ -572,6 +573,8 @@ export const QueryLayout: React.FC = () => {
                 {t("sidebar.backToHome")}
               </span>
             </Link>
+
+            <CalendarToggle />
 
             {/* Language Switcher */}
             <div className="relative" ref={langRef}>

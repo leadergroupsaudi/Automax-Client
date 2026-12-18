@@ -34,6 +34,7 @@ import type { GoalFilter, Goal } from "../../types/goal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
 import { ModuleLink } from "../../components/common/ModuleLink";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 function ExportDropdown({ filters }: { filters: GoalFilter }) {
   const { t } = useTranslation();
@@ -94,6 +95,7 @@ function ExportDropdown({ filters }: { filters: GoalFilter }) {
 }
 
 export const GoalsPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const location = useLocation();
@@ -169,11 +171,14 @@ export const GoalsPage: React.FC = () => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return showDate(
+      new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      dateStr,
+    );
   };
 
   const getOwnerName = (goal: Goal): string => {

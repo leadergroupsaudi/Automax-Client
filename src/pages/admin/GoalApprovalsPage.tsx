@@ -33,6 +33,7 @@ import { EvidenceTransitionModal } from "../../components/goals/EvidenceTransiti
 import { MetricTransitionModal } from "../../components/goals/MetricTransitionModal";
 import { MetricValueChangeTransitionModal } from "../../components/goals/MetricValueChangeTransitionModal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 type TabType = "pending" | "completed";
 type PendingSubTab = "evidence" | "metrics" | "value-changes";
@@ -114,7 +115,8 @@ const PendingEvidenceRow: React.FC<{
       | MetricApprovalListItem
       | MetricValueChangeApprovalListItem,
   ) => string;
-}> = ({ item, onReview, getUserName }) => {
+  showDate: ReturnType<typeof useCalendarDate>["showDate"];
+}> = ({ item, onReview, getUserName, showDate }) => {
   const { t } = useTranslation();
   return (
     <tr className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
@@ -159,7 +161,7 @@ const PendingEvidenceRow: React.FC<{
       </td>
       <td className="px-4 py-3">
         <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-          {formatDate(item.created_at)}
+          {showDate(formatDate(item.created_at), item.created_at)}
         </span>
       </td>
       <td className="px-4 py-3">
@@ -185,7 +187,8 @@ const PendingMetricRow: React.FC<{
       | MetricApprovalListItem
       | MetricValueChangeApprovalListItem,
   ) => string;
-}> = ({ item, onReview, getUserName }) => {
+  showDate: ReturnType<typeof useCalendarDate>["showDate"];
+}> = ({ item, onReview, getUserName, showDate }) => {
   const { t } = useTranslation();
   return (
     <tr className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
@@ -230,7 +233,7 @@ const PendingMetricRow: React.FC<{
       </td>
       <td className="px-4 py-3">
         <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-          {formatDate(item.created_at)}
+          {showDate(formatDate(item.created_at), item.created_at)}
         </span>
       </td>
       <td className="px-4 py-3">
@@ -256,7 +259,8 @@ const PendingValueChangeRow: React.FC<{
       | MetricApprovalListItem
       | MetricValueChangeApprovalListItem,
   ) => string;
-}> = ({ item, onReview, getUserName }) => {
+  showDate: ReturnType<typeof useCalendarDate>["showDate"];
+}> = ({ item, onReview, getUserName, showDate }) => {
   const { t } = useTranslation();
   return (
     <tr className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
@@ -307,7 +311,7 @@ const PendingValueChangeRow: React.FC<{
       </td>
       <td className="px-4 py-3">
         <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-          {formatDate(item.created_at)}
+          {showDate(formatDate(item.created_at), item.created_at)}
         </span>
       </td>
       <td className="px-4 py-3">
@@ -331,7 +335,8 @@ const CompletedRow: React.FC<{
       | MetricApprovalListItem
       | MetricValueChangeApprovalListItem,
   ) => string;
-}> = ({ item, getUserName }) => (
+  showDate: ReturnType<typeof useCalendarDate>["showDate"];
+}> = ({ item, getUserName, showDate }) => (
   <tr className="border-b border-slate-100 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
     <td className="px-4 py-3">
       <Link
@@ -374,7 +379,7 @@ const CompletedRow: React.FC<{
     </td>
     <td className="px-4 py-3">
       <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-        {formatDate(item.updated_at)}
+        {showDate(formatDate(item.updated_at), item.updated_at)}
       </span>
     </td>
   </tr>
@@ -383,6 +388,7 @@ const CompletedRow: React.FC<{
 // ── Main Component ─────────────────────────────────────
 
 export const GoalApprovalsPage: React.FC = () => {
+  const { showDate } = useCalendarDate();
   const { t } = useTranslation();
   useGoalListWebSocket();
 
@@ -641,6 +647,7 @@ export const GoalApprovalsPage: React.FC = () => {
                             item={item}
                             onReview={setReviewEvidence}
                             getUserName={getUserName}
+                            showDate={showDate}
                           />
                         ))}
                       </tbody>
@@ -700,6 +707,7 @@ export const GoalApprovalsPage: React.FC = () => {
                             item={item}
                             onReview={setReviewMetric}
                             getUserName={getUserName}
+                            showDate={showDate}
                           />
                         ))}
                       </tbody>
@@ -759,6 +767,7 @@ export const GoalApprovalsPage: React.FC = () => {
                             item={item}
                             onReview={setReviewValueChange}
                             getUserName={getUserName}
+                            showDate={showDate}
                           />
                         ))}
                       </tbody>
@@ -816,6 +825,7 @@ export const GoalApprovalsPage: React.FC = () => {
                         key={item.id}
                         item={item}
                         getUserName={getUserName}
+                        showDate={showDate}
                       />
                     ))}
                   </tbody>

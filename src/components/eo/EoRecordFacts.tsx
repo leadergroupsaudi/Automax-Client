@@ -17,6 +17,7 @@ import {
   useEoUserDirectory,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 import {
   eoDaysOverdue,
   isEoRecordClosed,
@@ -142,6 +143,7 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
   typeById,
 }) => {
   const { t, i18n } = useTranslation();
+  const { showDate } = useCalendarDate();
 
   /**
    * ────────────────────────────────────────────────────────────────────────
@@ -325,7 +327,10 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
                 className="w-4 h-4 text-slate-400"
                 aria-hidden="true"
               />
-              {dateOnly(record.due_date, i18n.language)}
+              {showDate(
+                dateOnly(record.due_date, i18n.language),
+                record.due_date.slice(0, 10),
+              )}
             </span>
             {daysOverdue > 0 && (
               <span

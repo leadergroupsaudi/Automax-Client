@@ -65,6 +65,7 @@ import { useAuthStore } from "../../stores/authStore";
 import i18n from "@/i18n";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { useSettings } from "@/contexts/SettingsContext";
+import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 interface UserFormData {
   first_name: string;
@@ -256,6 +257,7 @@ const initialFormData: UserFormData = {
 
 export const UsersPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const queryClient = useQueryClient();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const { user: currentUser } = useAuthStore();
@@ -4173,15 +4175,18 @@ export const UsersPage: React.FC = () => {
                   </p>
                   <p className="text-sm text-[hsl(var(--foreground))]">
                     {viewingUser.last_login_at
-                      ? new Date(viewingUser.last_login_at).toLocaleDateString(
-                          "en-US",
-                          {
+                      ? showDate(
+                          new Date(
+                            viewingUser.last_login_at,
+                          ).toLocaleDateString("en-US", {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
                             hour: "2-digit",
                             minute: "2-digit",
-                          },
+                          }),
+                          viewingUser.last_login_at,
+                          true,
                         )
                       : t("users.never")}
                   </p>
@@ -4191,13 +4196,16 @@ export const UsersPage: React.FC = () => {
                     {t("users.accountCreated")}
                   </p>
                   <p className="text-sm text-[hsl(var(--foreground))]">
-                    {new Date(viewingUser.created_at).toLocaleDateString(
-                      "en-US",
-                      {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      },
+                    {showDate(
+                      new Date(viewingUser.created_at).toLocaleDateString(
+                        "en-US",
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        },
+                      ),
+                      viewingUser.created_at,
                     )}
                   </p>
                 </div>

@@ -25,6 +25,8 @@ import {
   StatusColors,
 } from "../../constants/errorLog";
 import type { ErrorLog, ErrorLogFilter } from "../../types";
+import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
+import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const PAGE_LIMIT = 20;
 
@@ -33,6 +35,7 @@ const inputClass =
 
 export const ErrorLogsPage: React.FC = () => {
   const { t } = useTranslation();
+  const { showDate } = useCalendarDate();
   const navigate = useNavigate();
   const { hasPermission } = usePermissions();
   // Allows deep links such as /admin/error-logs?search=ERR-000123 (from a critical alert)
@@ -101,8 +104,12 @@ export const ErrorLogsPage: React.FC = () => {
         id: "occurred_at",
         header: t("errorLogs.dateTime", "Date/Time"),
         accessor: (e) => e.occurred_at,
-        cell: (e) => <span dir="ltr">{FormatDateTime(e.occurred_at)}</span>,
-        className: "whitespace-nowrap",
+        cell: (e) => (
+          <span dir="ltr">
+            {showDate(FormatDateTime(e.occurred_at), e.occurred_at, true)}
+          </span>
+        ),
+        className: "whitespace-pre",
       },
       {
         id: "module",
@@ -156,7 +163,7 @@ export const ErrorLogsPage: React.FC = () => {
         ),
       },
     ],
-    [t],
+    [t, showDate],
   );
 
   const SelectFilter = (
@@ -316,7 +323,7 @@ export const ErrorLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("errorLogs.fromDate", "From date")}
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={filter.start_date || ""}
                   onChange={(e) =>
@@ -333,7 +340,7 @@ export const ErrorLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("errorLogs.toDate", "To date")}
                 </label>
-                <input
+                <CalendarDateInput
                   type="date"
                   value={filter.end_date || ""}
                   onChange={(e) =>
