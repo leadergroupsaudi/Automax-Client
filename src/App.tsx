@@ -300,6 +300,11 @@ const LookupsPage = lazy(() =>
 const ApplicationLinksPage = lazy(
   () => import("./pages/admin/ApplicationLinksPage"),
 );
+const FeedbackPage = lazy(() =>
+  import("./pages/admin/FeedbackPage").then((m) => ({
+    default: m.FeedbackPage,
+  })),
+);
 const SettingsManagementPage = lazy(() =>
   import("./pages/admin/SettingsManagementPage").then((m) => ({
     default: m.SettingsManagementPage,
@@ -783,6 +788,19 @@ function App() {
                         <Route
                           path="/admin/error-logs/:id"
                           element={<ErrorLogDetailPage />}
+                        />
+                      </Route>
+                      {/* Feedback module - requires configs:view permission */}
+                      <Route
+                        element={
+                          <PermissionRoute
+                            requiredPermissions={["configs:view"]}
+                          />
+                        }
+                      >
+                        <Route
+                          path="/admin/feedback"
+                          element={<FeedbackPage />}
                         />
                       </Route>
                       {/* Lookups - requires lookups:view permission */}

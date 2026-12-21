@@ -1477,6 +1477,7 @@
     "otpPlaceholder": "000000"
   },
   "admin": {
+    "feedback": "التقييم",
     "title": "لوحة التحكم",
     "dashboard": "لوحة المعلومات",
     "users": "المستخدمون",

@@ -35,6 +35,7 @@ import {
   Webhook,
   BellRing,
   Globe2,
+  MessageSquare,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import usePermissions from "@/hooks/usePermissions";
@@ -162,6 +163,12 @@ const sidebarSectionsConfig: SidebarSection[] = [
         path: "/admin/escalation-groups",
         permission: PERMISSIONS.ESCALATION_GROUPS_VIEW,
         licenseFeature: "escalation",
+      },
+      {
+        icon: MessageSquare,
+        labelKey: "admin.feedback",
+        path: "/admin/feedback",
+        permission: "configs:view",
       },
       {
         icon: BellRing,
