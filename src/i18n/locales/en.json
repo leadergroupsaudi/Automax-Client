@@ -2137,6 +2137,8 @@
       "usersPerformanceDesc": "User performance tracking data",
       "performance": "Performance Report",
       "performanceDesc": "Aggregated KPIs by department or channel",
+      "eo_records": "EO Records",
+      "eo_records_desc": "Executive Office records",
       "performance_department": "Department Performance",
       "performance_closure": "Closure & Reopen Performance",
       "performance_sla": "Speed of Performance (SLA)",

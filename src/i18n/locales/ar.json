@@ -2137,6 +2137,8 @@
       "usersPerformanceDesc": "بيانات تتبع أداء المستخدمين",
       "performance": "تقرير الأداء",
       "performanceDesc": "مؤشرات أداء مجمعة حسب القسم أو القناة",
+      "eo_records": "سجلات المكتب التنفيذي",
+      "eo_records_desc": "سجلات المكتب التنفيذي بجميع أنواعها",
       "performance_department": "أداء الأقسام",
       "performance_closure": "أداء الإغلاق وإعادة الفتح",
       "performance_sla": "سرعة الأداء (SLA)",

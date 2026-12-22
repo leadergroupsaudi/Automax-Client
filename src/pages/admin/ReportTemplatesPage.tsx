@@ -22,6 +22,7 @@ import type {
 } from "../../types";
 import { ReportTemplateCard } from "@/components/reports";
 import { usePermissions } from "../../hooks/usePermissions";
+import { useEoReportOptions } from "../../hooks/useEoReportOptions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import i18n from "@/i18n";
@@ -74,6 +75,10 @@ const dataSourceInfo: Record<
   performance_channel: {
     labelKey: "reports.dataSources.performance_channel",
     color: "text-teal-600 bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400",
+  },
+  eo_records: {
+    labelKey: "reports.dataSources.eo_records",
+    color: "text-sky-600 bg-sky-100 dark:bg-sky-900/30 dark:text-sky-400",
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any;
@@ -157,6 +162,8 @@ export const ReportTemplatesPage: React.FC = () => {
     }));
   }, [sourceData, i18n.language]);
 
+  const eoOptions = useEoReportOptions();
+
   // Fetch templates
   const { data: templatesData, isLoading } = useQuery({
     queryKey: ["admin", "reports", "templates", filterSource],
@@ -220,7 +227,7 @@ export const ReportTemplatesPage: React.FC = () => {
     }));
 
   useEffect(() => {
-    const map: Record<string, DynamicReportOption[]> = {};
+    const map: Record<string, DynamicReportOption[]> = { ...eoOptions };
 
     if (stateOptions?.data && stateOptions.data.length > 0) {
       map.states = stateOptions.data[0].states?.map((state) => ({
@@ -305,6 +312,7 @@ export const ReportTemplatesPage: React.FC = () => {
     classificationsTree,
     userOptions,
     sourceOptions,
+    eoOptions,
     i18n.language,
   ]);
 
