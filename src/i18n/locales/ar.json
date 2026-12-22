@@ -6807,7 +6807,17 @@
         "hierarchy": "التسلسل الهرمي",
         "history": "السجل الزمني",
         "tracker": "المتابع التنفيذي",
-        "attachments": "المرفقات"
+        "attachments": "المرفقات",
+        "comments": "التعليقات"
+      },
+      "comments": {
+        "placeholder": "اكتب تعليقًا…",
+        "add": "إضافة تعليق",
+        "empty": "لا توجد تعليقات بعد.",
+        "failed": "تعذّرت إضافة التعليق.",
+        "loadFailed": "تعذّر تحميل التعليقات.",
+        "kindTransition": "تعليق الإجراء",
+        "kindChangeReason": "سبب التغيير"
       },
       "childrenPageOf": "صفحة {{current}} من {{total}}",
       "historyPageOf": "صفحة {{current}} من {{total}}",

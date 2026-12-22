@@ -6770,7 +6770,17 @@
         "hierarchy": "Hierarchy",
         "history": "History",
         "tracker": "Executive Tracker",
-        "attachments": "Attachments"
+        "attachments": "Attachments",
+        "comments": "Comments"
+      },
+      "comments": {
+        "placeholder": "Write a comment…",
+        "add": "Add comment",
+        "empty": "No comments yet.",
+        "failed": "Could not add the comment.",
+        "loadFailed": "Could not load the comments.",
+        "kindTransition": "Step comment",
+        "kindChangeReason": "Change reason"
       },
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",

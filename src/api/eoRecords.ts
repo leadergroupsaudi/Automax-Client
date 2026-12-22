@@ -9,6 +9,7 @@ import type {
   EoRecordFilter,
   EoRecordListResponse,
   EoRecordHistoryResponse,
+  EoRecordComment,
   EoRecordCreateRequest,
   EoRecordUpdateRequest,
   EoTransitionRequest,
@@ -207,6 +208,24 @@ export const eoRecordApi = {
     const res = await apiClient.get(
       `/eo-records/${id}/history${query ? `?${query}` : ""}`,
     );
+    return res.data;
+  },
+
+  getComments: async (
+    id: string,
+    includeDescendants = true,
+  ): Promise<ApiResponse<EoRecordComment[]>> => {
+    const res = await apiClient.get(
+      `/eo-records/${id}/comments${includeDescendants ? "?include=descendants" : ""}`,
+    );
+    return res.data;
+  },
+
+  addComment: async (
+    id: string,
+    body: string,
+  ): Promise<ApiResponse<EoRecordComment>> => {
+    const res = await apiClient.post(`/eo-records/${id}/comments`, { body });
     return res.data;
   },
 
