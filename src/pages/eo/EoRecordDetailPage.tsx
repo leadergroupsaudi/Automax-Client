@@ -33,6 +33,7 @@ import { EoFieldValue } from "../../components/eo/EoFieldValue";
 import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoRecordFacts } from "../../components/eo/EoRecordFacts";
 import { EoProgressSummary } from "../../components/eo/EoProgressSummary";
+import { EoRecordComments } from "../../components/eo/EoRecordComments";
 import { EoRecordHistory } from "../../components/eo/EoRecordHistory";
 import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
@@ -79,6 +80,7 @@ type TabKey =
   | "attachments"
   | "hierarchy"
   | "history"
+  | "comments"
   | "tracker"
   | "closure"
   // One tab per child type this record can take: `child:<record type id>`.
@@ -824,6 +826,12 @@ export const EoRecordDetailPage: React.FC = () => {
             )}
           </button>
           <button
+            onClick={() => setTab("comments")}
+            className={tabClass("comments")}
+          >
+            {t("eo.detail.tabs.comments", "Comments")}
+          </button>
+          <button
             onClick={() => setTab("tracker")}
             className={tabClass("tracker")}
           >
@@ -873,6 +881,16 @@ export const EoRecordDetailPage: React.FC = () => {
                 />
               );
             })()}
+          </div>
+        ) : tab === "comments" ? (
+          <div className="p-5">
+            <EoRecordComments
+              recordId={record.id}
+              canComment={
+                canEoRecordType(recordType?.key, "update") && !archived
+              }
+              typeById={typeById}
+            />
           </div>
         ) : tab === "history" ? (
           <div className="p-5">

@@ -283,6 +283,19 @@ export interface EoRecordHistoryEntry {
  * and the children tab's, served by the same paginated response helper with
  * the same default and the same maximum limit of 100.
  */
+export interface EoRecordComment {
+  id: string;
+  record_id: string;
+  record_type_id: string;
+  record_reference?: string;
+  revision_id: string | null;
+  kind: "comment" | "change_reason" | "transition";
+  body: string;
+  author_id: string | null;
+  author_name: string;
+  created_at: string;
+}
+
 export interface EoRecordHistoryResponse {
   success: boolean;
   data: EoRecordHistoryEntry[];
