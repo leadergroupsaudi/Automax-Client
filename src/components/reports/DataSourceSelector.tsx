@@ -9,6 +9,7 @@ import {
   GitBranch,
   BarChart3,
   Tag,
+  Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReportDataSource } from "../../types";
@@ -28,6 +29,7 @@ const iconMap: Record<string, React.ElementType> = {
   GitBranch,
   BarChart3,
   Tag,
+  Briefcase,
 };
 
 const dataSources: {
@@ -89,6 +91,12 @@ const dataSources: {
     labelKey: "reports.dataSources.performance",
     descKey: "reports.dataSources.performanceDesc",
     icon: "BarChart3",
+  },
+  {
+    key: "eo_records",
+    labelKey: "reports.dataSources.eo_records",
+    descKey: "reports.dataSources.eo_records_desc",
+    icon: "Briefcase",
   },
 ];
 

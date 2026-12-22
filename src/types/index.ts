@@ -1856,7 +1856,8 @@ export type ReportDataSource =
   | "performance_department"
   | "performance_closure"
   | "performance_sla"
-  | "performance_channel";
+  | "performance_channel"
+  | "eo_records";
 
 // Filter Operators
 export type FilterOperator =

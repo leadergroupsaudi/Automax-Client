@@ -21,6 +21,7 @@ import {
   Building2,
   MapPin,
   BarChart3,
+  Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, Modal, ModalBody, ModalHeader } from "@/components/ui";
@@ -71,6 +72,7 @@ const iconMap: Record<string, React.ElementType> = {
   MapPin,
   GitBranch,
   BarChart3,
+  Briefcase,
 };
 
 const dataSourceInfo: Record<
@@ -165,6 +167,11 @@ const dataSourceInfo: Record<
     labelKey: "reports.dataSources.performance_channel",
     icon: "BarChart3",
     color: "text-teal-600 bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400",
+  },
+  eo_records: {
+    labelKey: "reports.dataSources.eo_records",
+    icon: "Briefcase",
+    color: "text-sky-600 bg-sky-100 dark:bg-sky-900/30 dark:text-sky-400",
   },
 };
 

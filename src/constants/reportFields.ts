@@ -2740,6 +2740,96 @@ export const performanceChannelFields: ReportFieldDefinition[] = [
   ...performanceCommonFilters.filter((f) => f.field !== "channel"),
 ];
 
+// EO Records Data Source Fields
+export const eoRecordFields: ReportFieldDefinition[] = [
+  {
+    field: "reference",
+    label: "Reference",
+    label_ar: "الرقم المرجعي",
+    type: "string",
+    category: "Core",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+  },
+  {
+    field: "subject",
+    label: "Subject",
+    label_ar: "الموضوع",
+    type: "string",
+    category: "Core",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+  },
+  {
+    field: "record_type",
+    label: "Record Type",
+    label_ar: "نوع السجل",
+    type: "enum",
+    category: "Core",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+    dynamicOptions: "eoRecordTypes",
+    multiselect: true,
+  },
+  {
+    field: "state_name",
+    label: "Status",
+    label_ar: "الحالة",
+    type: "enum",
+    category: "Status",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+    dynamicOptions: "eoStates",
+    multiselect: true,
+  },
+  {
+    field: "priority",
+    label: "Priority",
+    label_ar: "الأولوية",
+    type: "enum",
+    category: "Status",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+    dynamicOptions: "eoPriorities",
+    multiselect: true,
+  },
+  {
+    field: "due_date",
+    label: "Due Date",
+    label_ar: "تاريخ الاستحقاق",
+    type: "date",
+    category: "Timestamps",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+  },
+  {
+    field: "created_at",
+    label: "Created At",
+    label_ar: "تاريخ الإنشاء",
+    type: "date",
+    category: "Timestamps",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+  },
+  {
+    field: "closed_at",
+    label: "Closed At",
+    label_ar: "تاريخ الإغلاق",
+    type: "date",
+    category: "Timestamps",
+    sortable: true,
+    filterable: true,
+    defaultSelected: true,
+  },
+];
+
 // All Data Sources with their definitions
 export const DATA_SOURCES: DataSourceDefinition[] = [
   {
@@ -2846,6 +2936,13 @@ export const DATA_SOURCES: DataSourceDefinition[] = [
     description: "Incident volume and share per creation channel",
     icon: "BarChart3",
     fields: performanceChannelFields,
+  },
+  {
+    key: "eo_records",
+    label: "EO Records",
+    description: "Executive Office records of every type",
+    icon: "Briefcase",
+    fields: eoRecordFields,
   },
 ];
 

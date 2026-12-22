@@ -117,10 +117,11 @@ export function useEoDepartmentDirectory(enabled = true) {
 const EO_CATALOGUE_STALE_MS = 5 * 60 * 1000;
 const EO_CATALOGUE_GC_MS = 30 * 60 * 1000;
 
-export function useEoRecordTypes() {
+export function useEoRecordTypes(enabled = true) {
   return useQuery({
     queryKey: eoKeys.types(),
     queryFn: () => eoRecordTypeApi.list(),
+    enabled,
     staleTime: EO_CATALOGUE_STALE_MS,
     gcTime: EO_CATALOGUE_GC_MS,
   });

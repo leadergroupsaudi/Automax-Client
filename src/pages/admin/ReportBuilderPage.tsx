@@ -32,6 +32,7 @@ import {
   workflowApi,
   lookupApi,
 } from "../../api/admin";
+import { useEoReportOptions } from "../../hooks/useEoReportOptions";
 import { getValidFilters } from "@/utils/reportUtils";
 import {
   DATA_SOURCES,
@@ -219,9 +220,11 @@ export const ReportBuilderPage: React.FC = () => {
     }));
   }, [sourceData, i18n.language]);
 
+  const eoOptions = useEoReportOptions();
+
   // Build hierarchical options from tree data
   const dynamicOptionsMap = useMemo(() => {
-    const map: Record<string, DynamicReportOption[]> = {};
+    const map: Record<string, DynamicReportOption[]> = { ...eoOptions };
 
     if (stateOptions?.data && stateOptions.data.length > 0) {
       map.states = stateOptions.data[0].states?.map((state) => ({
@@ -305,6 +308,7 @@ export const ReportBuilderPage: React.FC = () => {
     classificationsTree,
     userOptions,
     sourceOptions,
+    eoOptions,
     i18n.language,
   ]);
 
