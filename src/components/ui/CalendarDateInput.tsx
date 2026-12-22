@@ -64,7 +64,7 @@ export const CalendarDateInput: React.FC<CalendarDateInputProps> = ({
   };
 
   const hijriBox = (
-    <div className="min-w-0 flex-1">
+    <div className="min-w-0 flex-1 basis-48">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
@@ -73,8 +73,9 @@ export const CalendarDateInput: React.FC<CalendarDateInputProps> = ({
             aria-label={t("calendar.pickHijri", "Pick a Hijri date")}
             className={`${className ?? ""} flex items-center justify-between gap-2 text-start`}
           >
+            {/* A narrow date + time box shows the date on two lines, not cut. */}
             <span
-              className={`truncate ${hijriText ? "" : "text-[hsl(var(--muted-foreground))]"}`}
+              className={`${isDateTime ? "" : "truncate"} ${hijriText ? "" : "text-[hsl(var(--muted-foreground))]"}`}
             >
               {hijriText || t("calendar.hijriPlaceholder", "Hijri date")}
             </span>
@@ -120,8 +121,9 @@ export const CalendarDateInput: React.FC<CalendarDateInputProps> = ({
     );
   }
 
+  // In a narrow place the time box goes below, so the date isn't cut.
   return (
-    <div className="relative flex gap-2">
+    <div className="relative flex flex-wrap gap-2">
       {renderInput("sr-only", true)}
       {hijriBox}
       {isDateTime && (
@@ -130,7 +132,7 @@ export const CalendarDateInput: React.FC<CalendarDateInputProps> = ({
           value={timePart}
           disabled={props.disabled || !datePart}
           onChange={(e) => write(`${datePart}T${e.target.value || "00:00"}`)}
-          className={`${className ?? ""} w-32! shrink-0`}
+          className={`${className ?? ""} w-34! shrink-0`}
         />
       )}
     </div>
