@@ -6415,7 +6415,6 @@
       "reason": "Reason",
       "impact": "Impact",
       "raisedOn": "Raised on",
-      "actionTaken": "Action Taken",
       "actionDate": "Action Date",
       "recordAction": "Action",
       "actionSaved": "Action recorded. The obstacle is closed.",
@@ -6538,7 +6537,9 @@
       "recordType": "Type",
       "allTypes": "All types",
       "allPriorities": "All priorities",
-      "searchPlaceholder": "Reference or subject…"
+      "searchPlaceholder": "Reference or subject…",
+      "allStatuses": "All statuses",
+      "allDepartments": "All departments"
     },
     "form": {
       "lateBanner": "This item is past its due date. Give the reason for the delay and the corrective action before saving.",
@@ -6665,6 +6666,14 @@
         "required": "Add at least one stage to the plan.",
         "incomplete": "Fill in the stage name, a duration of at least 1 week, the owning body and the expected output for every stage.",
         "someFailed": "The plan was created, but {{count}} stage(s) could not be saved. Add them from the plan's Children tab."
+      },
+      "risks": {
+        "hint": "Add one row per risk.",
+        "add": "Add risk",
+        "remove": "Remove risk",
+        "risk": "Risk Item",
+        "impact": "Impact",
+        "handling": "Risk Management"
       }
     },
     "errors": {
@@ -6748,7 +6757,7 @@
     "detail": {
       "showEmpty": "Show empty fields ({{n}})",
       "hideEmpty": "Hide empty fields",
-      "move": "Move",
+      "move": "Send",
       "notFound": "Record not found",
       "notFoundHint": "It may have been removed, or you may not be allowed to see it.",
       "noFields": "This type defines no fields.",
@@ -6896,7 +6905,7 @@
       "taskHint": "Actual % is typed on the task; every level above it is updated automatically."
     },
     "transition": {
-      "title": "Move record",
+      "title": "Send record",
       "chooseLabel": "Transition",
       "commentLabel": "Comment",
       "commentOptional": "(optional)",
@@ -6933,7 +6942,8 @@
       "notReadyRefs": "Not completed yet: {{references}}.",
       "notReadyHidden": "Records you do not have access to: {{number}}.",
       "blockedUnknown": "This step is blocked right now.",
-      "refusedHeading": "The record did not move"
+      "refusedHeading": "The record did not move",
+      "commentFieldPlaceholder": "Enter the {{label}}"
     },
     "dashboard": {
       "title": "Executive Office",

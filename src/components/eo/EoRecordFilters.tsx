@@ -1,8 +1,17 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Search, X } from "lucide-react";
+import { MultiSelect } from "../ui/MultiSelect";
+import { MultiTreeSelect } from "../ui/MultiTreeSelect";
+import type { TreeNode } from "../ui/HierarchicalTreeSelect";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
-import type { EoRecordFilter, EoRecordType } from "../../types/eoRecord";
+import { useEoDepartmentDirectory } from "../../hooks/useEoRecords";
+import { eoDepartmentTreeNodes } from "../../lib/eoDirectory";
+import type {
+  EoRecordFilter,
+  EoRecordType,
+  EoWorkflowState,
+} from "../../types/eoRecord";
 
 interface EoRecordFiltersProps {
   filters: EoRecordFilter;
@@ -12,6 +21,7 @@ interface EoRecordFiltersProps {
   recordTypes: EoRecordType[];
   /** Hidden when the register is already scoped to one type by its route. */
   showTypeFilter?: boolean;
+  states?: EoWorkflowState[];
 }
 
 const PRIORITIES = ["critical", "high", "medium", "low"];
@@ -24,9 +34,47 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
   onChange,
   recordTypes,
   showTypeFilter = true,
+  states = [],
 }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
+  const departmentsQuery = useEoDepartmentDirectory();
+  const departmentTree = useMemo(
+    () =>
+      eoDepartmentTreeNodes(
+        departmentsQuery.data?.data ?? [],
+      ) as unknown as TreeNode[],
+    [departmentsQuery.data],
+  );
+  const stateGroups = useMemo(() => {
+    const groups = new Map<string, string[]>();
+    for (const s of states) {
+      const label =
+        localize(s as unknown as Record<string, unknown>, "name") ||
+        s.name ||
+        s.code;
+      groups.set(label, [...(groups.get(label) ?? []), s.id]);
+    }
+    return groups;
+  }, [states, localize]);
+  const selectedStates = new Set(filters.state_id ?? []);
+  const stateValue = [...stateGroups.entries()]
+    .filter(([, ids]) => ids.some((id) => selectedStates.has(id)))
+    .map(([label]) => label);
+  const setStates = (labels: string[]) =>
+    onChange({
+      ...filters,
+      page: 1,
+      state_id: labels.length
+        ? labels.flatMap((label) => stateGroups.get(label) ?? [])
+        : undefined,
+    });
+  const setDepartments = (ids: string[]) =>
+    onChange({
+      ...filters,
+      page: 1,
+      department_id: ids.length ? ids : undefined,
+    });
 
   // Every filter change resets to page 1, as GoalFilters does.
   const updateFilter = (key: keyof EoRecordFilter, value?: string) => {
@@ -36,6 +84,7 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
     } else {
       // The array-valued filters each hold a single selection in this UI.
       (next as Record<string, unknown>)[key] = value ? [value] : undefined;
+      if (key === "record_type_id") next.state_id = undefined;
     }
     onChange(next);
   };
@@ -53,6 +102,8 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
   const hasActiveFilters = !!(
     filters.search ||
     priorityValue ||
+    filters.state_id?.length ||
+    filters.department_id?.length ||
     (showTypeFilter && typeValue)
   );
 
@@ -105,6 +156,30 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
           />
         </div>
       )}
+
+      <div className="min-w-[180px]">
+        <MultiSelect
+          options={[...stateGroups.keys()].map((label) => ({
+            value: label,
+            label,
+          }))}
+          value={stateValue}
+          onChange={setStates}
+          placeholder={t("eo.filters.allStatuses", "All statuses")}
+          maxTagCount={1}
+        />
+      </div>
+
+      <div className="min-w-[220px]">
+        <MultiTreeSelect
+          className="[&>button]:min-h-10"
+          data={departmentTree}
+          selectedIds={filters.department_id ?? []}
+          onSelectionChange={setDepartments}
+          placeholder={t("eo.filters.allDepartments", "All departments")}
+          maxTags={1}
+        />
+      </div>
 
       {/* Priority */}
       <div className="relative min-w-[150px]">

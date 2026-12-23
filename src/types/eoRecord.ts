@@ -178,6 +178,7 @@ export interface EoRecordFilter {
   record_type_id?: string[];
   state_id?: string[];
   owning_body_id?: string[];
+  department_id?: string[];
   assigned_user_id?: string[];
   priority?: string[];
   sensitivity?: string[];
