@@ -5613,6 +5613,35 @@
       "empty": "No recording activity found",
       "loadError": "Failed to load call recording history.",
       "retry": "Retry"
+    },
+    "search": {
+      "ranges": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "custom": "Custom range"
+      },
+      "quickRange": "Date range",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "callerNumber": "Caller number",
+      "dialedNumber": "Dialed number",
+      "sortBy": "Sort by",
+      "sort": {
+        "newest": "Date (newest first)",
+        "oldest": "Date (oldest first)",
+        "longest": "Call length (longest first)",
+        "shortest": "Call length (shortest first)"
+      },
+      "errors": {
+        "endBeforeStart": "The end date and time cannot be before the start date and time."
+      },
+      "resultsCount_one": "{{count}} call found",
+      "resultsCount_other": "{{count}} calls found",
+      "noCallsFound": "No calls found"
     }
   },
   "citizenReport": {

@@ -2886,26 +2886,46 @@ export const lookupApi = {
   },
 };
 
+export interface CallLogListParams {
+  page: number;
+  limit: number;
+  /** RFC3339 with offset. */
+  start_date?: string;
+  end_date?: string;
+  caller_number?: string;
+  dialed_number?: string;
+  /** Sent as comma-separated agent_id; needs call-logs:view_all. */
+  agent_ids?: string[];
+  /** Needs call-logs:view_all. */
+  all?: boolean;
+  sort_by?: "created_at" | "duration";
+  sort_dir?: "asc" | "desc";
+}
+
 // Call Log API
 export const callLogApi = {
-  list: async (
-    page = 1,
-    limit = 20,
-    userId?: string,
-    all?: boolean,
-  ): Promise<any> => {
-    const params = new URLSearchParams({
-      page: String(page),
-      limit: String(limit),
+  list: async (params: CallLogListParams): Promise<any> => {
+    const query = new URLSearchParams({
+      page: String(params.page),
+      limit: String(params.limit),
     });
-
-    // if (userId) params.append("user_id", userId);
-
-    if (userId) params.append("agent_id", userId);
-    if (all) params.append("all", "true");
-
+    const optional: Record<string, string | undefined> = {
+      start_date: params.start_date,
+      end_date: params.end_date,
+      caller_number: params.caller_number,
+      dialed_number: params.dialed_number,
+      agent_id: params.agent_ids?.length
+        ? params.agent_ids.join(",")
+        : undefined,
+      all: params.all ? "true" : undefined,
+      sort_by: params.sort_by,
+      sort_dir: params.sort_by ? params.sort_dir : undefined,
+    };
+    Object.entries(optional).forEach(([k, v]) => {
+      if (v) query.append(k, v);
+    });
     const response = await apiClient.get(
-      `/admin/call-logs?${params.toString()}`,
+      `/admin/call-logs?${query.toString()}`,
     );
     return response.data;
   },

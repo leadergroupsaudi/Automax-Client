@@ -16,7 +16,16 @@ export interface DatePickerProps {
   className?: string;
   format?: string;
   disabledDate?: any;
+  showTime?: boolean;
+  defaultTime?: string;
 }
+
+const withTime = (day: Date, time: string) => {
+  const [h, m] = time.split(":").map((v) => Number(v) || 0);
+  const d = new Date(day);
+  d.setHours(h, m, 0, 0);
+  return d;
+};
 
 export function DatePicker({
   value,
@@ -24,12 +33,22 @@ export function DatePicker({
   placeholder = "Select date",
   disabled,
   className,
-  format = DateFormats.DATE,
+  format,
   disabledDate,
+  showTime = false,
+  defaultTime = "00:00",
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
+  const displayFormat =
+    format ?? (showTime ? DateFormats.DATE_TIME : DateFormats.DATE);
+  const timeValue = value ? formatDate(value, "HH:mm") : defaultTime;
 
   const handleSelect = (date: Date | undefined) => {
+    if (showTime) {
+      // Keep the time and stay open so it can be changed.
+      onChange?.(date ? withTime(date, timeValue) : undefined);
+      return;
+    }
     onChange?.(date);
     setOpen(false);
   };
@@ -50,7 +69,7 @@ export function DatePicker({
           >
             <CalendarIcon className="mr-2 h-4 w-4 " />
 
-            {value ? formatDate(value, format) : placeholder}
+            {value ? formatDate(value, displayFormat) : placeholder}
           </Button>
         </PopoverTrigger>
 
@@ -61,6 +80,22 @@ export function DatePicker({
             onSelect={handleSelect}
             disabled={disabledDate}
           />
+          {showTime && (
+            <div className="border-t p-3">
+              <input
+                type="time"
+                dir="ltr"
+                value={timeValue}
+                disabled={!value}
+                onChange={(e) =>
+                  value &&
+                  e.target.value &&
+                  onChange?.(withTime(value, e.target.value))
+                }
+                className="w-full h-9 px-3 rounded-md border border-border bg-card text-sm disabled:opacity-50"
+              />
+            </div>
+          )}
         </PopoverContent>
       </Popover>
       {value && (
