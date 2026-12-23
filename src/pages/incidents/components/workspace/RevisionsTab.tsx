@@ -15,15 +15,17 @@ import {
   Smartphone,
   Upload,
 } from "lucide-react";
-import { cn, getLocalizedName } from "@/lib/utils";
+import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
 import CallablePhone from "../../../../components/common/CallablePhone";
 import { incidentApi } from "../../../../api/admin";
 import type {
+  SatisfactionFlag,
   IncidentAttachment,
   IncidentRevision,
   IncidentRevisionActionType,
 } from "../../../../types";
 import { stateTone } from "@/utils/incidentTone";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 import { saveAs } from "file-saver";
 import { loadExcelJS } from "@/utils/loadExcelJS";
 
@@ -97,6 +99,7 @@ export function RevisionsTab({
       assignee_changed: t("revisionHistory.actionTypes.assigneeChanged"),
       status_changed: t("revisionHistory.actionTypes.statusChanged"),
       created: t("revisionHistory.actionTypes.created"),
+      satisfaction: t("revisionHistory.actionTypes.satisfaction"),
     }),
     [t],
   );
@@ -198,6 +201,9 @@ export function RevisionsTab({
 
   const titleFor = (rev: IncidentRevision): string => {
     switch (rev.action_type) {
+      // The event itself is the useful part, not the type of entry.
+      case "satisfaction":
+        return getLocalizedField(rev, "action_description");
       case "status_changed":
         return t("incidents.statusUpdated");
       case "attachment_added":
@@ -333,6 +339,12 @@ export function RevisionsTab({
                           (c) => c.field_name === "current_state_id",
                         )
                       : undefined;
+                  const flagChange =
+                    rev.action_type === "satisfaction"
+                      ? rev.changes?.find(
+                          (c) => c.field_name === "satisfaction_flag",
+                        )
+                      : undefined;
                   const fromTone = stateTone(statusChange?.old_value);
                   const toTone = stateTone(statusChange?.new_value);
                   const attachedFile = rev.attachment_id
@@ -415,6 +427,25 @@ export function RevisionsTab({
                                   />
                                   {statusChange.new_value || "—"}
                                 </span>
+                              </div>
+                            ) : null}
+                            {flagChange ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <SatisfactionBadge
+                                  flag={
+                                    flagChange.old_value as SatisfactionFlag
+                                  }
+                                />
+                                <ArrowRight className="h-3 w-3 text-[hsl(var(--muted-foreground))] rtl:rotate-180" />
+                                {flagChange.new_value ? (
+                                  <SatisfactionBadge
+                                    flag={
+                                      flagChange.new_value as SatisfactionFlag
+                                    }
+                                  />
+                                ) : (
+                                  "—"
+                                )}
                               </div>
                             ) : null}
                           </div>

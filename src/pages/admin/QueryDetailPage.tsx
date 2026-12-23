@@ -60,6 +60,7 @@ import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
 import "leaflet/dist/leaflet.css";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 export const QueryDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -841,6 +842,7 @@ export const QueryDetailPage: React.FC = () => {
                 {getLocalizedName(query.current_state)}
               </span>
             )}
+            <SatisfactionBadge flag={query.satisfaction_flag} />
             {query.sla_breached && (
               <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
                 <AlertTriangle className="w-3 h-3" />

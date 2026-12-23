@@ -15,6 +15,7 @@ import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import type { Incident } from "../../../types";
 import { priorityTone, stateTone } from "@/utils/incidentTone";
 import { useSourceLabel } from "../../../hooks/useIncidentDisplay";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 interface IncidentListCardProps {
   incident: Incident;
@@ -129,6 +130,10 @@ export function IncidentListCard({
           >
             {stateName}
           </span>
+          <SatisfactionBadge
+            flag={incident.satisfaction_flag}
+            className="shrink-0 px-1.5 text-[9px] leading-none py-0.5"
+          />
           {prio ? (
             <span
               className={cn(

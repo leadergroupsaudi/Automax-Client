@@ -108,6 +108,7 @@ import { RejectionHistoryTab } from "./workspace/RejectionHistoryTab";
 import { LinkedSystemsTab } from "./workspace/LinkedSystemsTab";
 import { NasaqTab } from "./workspace/NasaqTab";
 import { useIncidentWebSocket } from "@/lib/services/incidentWebSocket";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 interface Props {
   /** Hide the "Copy incident URL" action (e.g. inside the dispatcher). */
@@ -909,6 +910,7 @@ export function IncidentDetailsWorkspace({
                 />
                 {stateName}
               </span>
+              <SatisfactionBadge flag={incident.satisfaction_flag} />
               {incident.sla_breached ? (
                 <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-500/10 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold border border-rose-600/40 shadow-sm">
                   <TriangleAlert className="h-2.5 w-2.5 text-rose-700 dark:text-rose-400" />

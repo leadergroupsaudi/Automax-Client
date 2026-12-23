@@ -57,6 +57,8 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
+import { getApiErrorMessage } from "@/utils/apiError";
 
 export const RequestDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -313,6 +315,10 @@ export const RequestDetailPage: React.FC = () => {
         version: request?.version || 1,
       });
     },
+    onError: (error) =>
+      toast.error(
+        getApiErrorMessage(error, t("satisfaction.transitionFailed")),
+      ),
     onSuccess: () => {
       refetch();
       refetchTransitions();
@@ -544,6 +550,7 @@ export const RequestDetailPage: React.FC = () => {
                 {getLocalizedName(request.current_state)}
               </span>
             )}
+            <SatisfactionBadge flag={request.satisfaction_flag} />
             {request.sla_breached && (
               <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
                 <AlertTriangle className="w-3 h-3" />

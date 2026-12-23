@@ -144,6 +144,7 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { localizeDurationLabel } from "@/utils/localizedDurationOptions";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 const ImageEditor = lazy(() => import("@/components/common/ImageEditor"));
 
@@ -2126,6 +2127,7 @@ export const IncidentDetailPage: React.FC = () => {
                 {getLocalizedName(incident.current_state)}
               </span>
             )}
+            <SatisfactionBadge flag={incident.satisfaction_flag} />
             {incident.sla_breached && (
               <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
                 <AlertTriangle className="w-3 h-3" />

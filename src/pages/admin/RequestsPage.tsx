@@ -45,6 +45,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 // Column configuration
 interface ColumnConfig {
@@ -928,6 +929,10 @@ export const RequestsPage: React.FC = () => {
                                 -
                               </span>
                             )}
+                            <SatisfactionBadge
+                              flag={request.satisfaction_flag}
+                              className="mt-1 flex"
+                            />
                           </td>
                         )}
                         {isColumnVisible("priority") && (

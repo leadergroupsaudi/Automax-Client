@@ -109,7 +109,23 @@ export interface WorkflowStateTriggerRequest {
   classification_ids?: string[];
 }
 
-export interface WorkflowTransitionTrigger {
+export type SatisfactionTimerUnit = "minutes" | "hours" | "days";
+
+/** Evaluation rules of a transition trigger; the script sends the message to the citizen. */
+export interface SatisfactionSettingsFields {
+  satisfaction_enabled: boolean;
+  timer_value: number;
+  timer_unit: SatisfactionTimerUnit;
+  max_attempts: number;
+  /** Result applied when the citizen does not reply in time. */
+  default_flag: "satisfied" | "not_satisfied" | "auto_satisfied";
+  /** false: a timeout records the result but leaves the incident where it is. */
+  auto_complete: boolean;
+  final_state_id?: string | null;
+  not_satisfied_state_id?: string | null;
+}
+
+export interface WorkflowTransitionTrigger extends SatisfactionSettingsFields {
   id: string;
   workflow_transition_id: string;
   integration_script_id: string;
@@ -123,7 +139,7 @@ export interface WorkflowTransitionTrigger {
   updated_at: string;
 }
 
-export interface WorkflowTransitionTriggerRequest {
+export interface WorkflowTransitionTriggerRequest extends Partial<SatisfactionSettingsFields> {
   integration_script_id: string;
   field_mappings?: string;
   execution_order?: number;

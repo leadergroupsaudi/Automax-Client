@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { MessageSquare } from "lucide-react";
 import { FeedbackConfigCard } from "@/components/settings/FeedbackConfigCard";
+import { SatisfactionConfigCard } from "@/components/settings/SatisfactionConfigCard";
 
 /** Admin > Feedback module: project-wide feedback settings (config API: feedback/*). */
 export function FeedbackPage() {
@@ -27,6 +28,7 @@ export function FeedbackPage() {
       </div>
       <div className="space-y-8">
         <FeedbackConfigCard />
+        <SatisfactionConfigCard />
       </div>
     </div>
   );

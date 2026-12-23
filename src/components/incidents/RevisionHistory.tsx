@@ -51,6 +51,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
     assignee_changed: t("revisionHistory.actionTypes.assigneeChanged"),
     status_changed: t("revisionHistory.actionTypes.statusChanged"),
     created: t("revisionHistory.actionTypes.created"),
+    satisfaction: t("revisionHistory.actionTypes.satisfaction"),
   };
 
   const { data, isLoading, refetch, isFetching } = useQuery({

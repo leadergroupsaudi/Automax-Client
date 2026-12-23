@@ -22,6 +22,9 @@ import type { Classification } from "../../../types";
 import { classificationApi } from "../../../api/admin";
 import { HierarchicalTreeSelect, type TreeNode } from "../../../components/ui";
 import { t } from "i18next";
+import type { WorkflowState } from "@/types";
+import { getApiErrorMessage } from "@/utils/apiError";
+import { SatisfactionSettings } from "./SatisfactionSettings";
 
 const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
@@ -31,6 +34,8 @@ type TriggerType = "state" | "transition";
 interface Props {
   triggerId: string; // stateId or transitionId
   type: TriggerType;
+  /** The workflow's states, for the satisfaction settings of a transition trigger. */
+  states?: WorkflowState[];
 }
 
 function useClassificationTree() {
@@ -61,6 +66,27 @@ const emptyTransitionTriggerForm = (): WorkflowTransitionTriggerRequest => ({
   is_async: true,
   is_active: true,
   classification_ids: [],
+  satisfaction_enabled: false,
+  timer_value: 24,
+  timer_unit: "hours",
+  max_attempts: 4,
+  default_flag: "auto_satisfied",
+  auto_complete: true,
+  final_state_id: "",
+  not_satisfied_state_id: "",
+});
+
+/** The stored satisfaction settings, with form defaults for anything never set. */
+const savedSatisfaction = (trigger: WorkflowTransitionTrigger) => ({
+  satisfaction_enabled: !!trigger.satisfaction_enabled,
+  timer_value: trigger.timer_value || 24,
+  timer_unit: trigger.timer_unit || "hours",
+  max_attempts: trigger.max_attempts || 4,
+  default_flag: trigger.default_flag || "auto_satisfied",
+  // Triggers saved before this feature have no meaningful value yet.
+  auto_complete: trigger.satisfaction_enabled ? trigger.auto_complete : true,
+  final_state_id: trigger.final_state_id ?? "",
+  not_satisfied_state_id: trigger.not_satisfied_state_id ?? "",
 });
 
 interface TriggerFormProps {
@@ -68,6 +94,8 @@ interface TriggerFormProps {
   triggerId: string;
   editingTrigger?: WorkflowStateTrigger | WorkflowTransitionTrigger | null;
   onDone: () => void;
+  states: WorkflowState[];
+  isSatisfactionTaken: boolean;
 }
 
 const TriggerForm: React.FC<TriggerFormProps> = ({
@@ -75,6 +103,8 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
   triggerId,
   editingTrigger,
   onDone,
+  states,
+  isSatisfactionTaken,
 }) => {
   const queryClient = useQueryClient();
   const isEdit = !!editingTrigger;
@@ -105,6 +135,7 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
           is_active: editingTrigger.is_active,
           classification_ids:
             editingTrigger.classifications?.map((c) => c.id) ?? [],
+          ...savedSatisfaction(editingTrigger as WorkflowTransitionTrigger),
         }
       : emptyTransitionTriggerForm(),
   );
@@ -153,7 +184,8 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
       toast.success("Trigger added");
       onDone();
     },
-    onError: () => toast.error("Failed to add trigger"),
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error, "Failed to add trigger")),
   });
 
   const updateTransMut = useMutation({
@@ -170,7 +202,8 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
       toast.success("Trigger updated");
       onDone();
     },
-    onError: () => toast.error("Failed to update trigger"),
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error, "Failed to update trigger")),
   });
 
   const handleSubmit = () => {
@@ -184,6 +217,16 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
     } else {
       if (!transForm.integration_script_id) {
         toast.error("Select a script");
+        return;
+      }
+      if (
+        transForm.satisfaction_enabled &&
+        (!transForm.final_state_id ||
+          !transForm.not_satisfied_state_id ||
+          !transForm.timer_value ||
+          !transForm.max_attempts)
+      ) {
+        toast.error(t("satisfaction.settings.incomplete"));
         return;
       }
       if (isEdit) updateTransMut.mutate(transForm);
@@ -316,30 +359,41 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
         />
       </div>
 
+      {type === "transition" && (
+        <SatisfactionSettings
+          value={transForm}
+          states={states}
+          isTaken={isSatisfactionTaken}
+          onChange={setTransForm}
+        />
+      )}
+
       {/* Toggles */}
       <div className="flex items-center gap-6">
-        <label className="flex items-center gap-2 cursor-pointer">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={form.is_async}
-            onClick={() => setForm({ ...form, is_async: !form.is_async })}
-            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-              form.is_async
-                ? "bg-[hsl(var(--primary))]"
-                : "bg-[hsl(var(--muted))]"
-            }`}
-          >
-            <span
-              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-sm ${
-                form.is_async ? "translate-x-[18px]" : "translate-x-[3px]"
+        {!(type === "transition" && transForm.satisfaction_enabled) && (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={form.is_async}
+              onClick={() => setForm({ ...form, is_async: !form.is_async })}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                form.is_async
+                  ? "bg-[hsl(var(--primary))]"
+                  : "bg-[hsl(var(--muted))]"
               }`}
-            />
-          </button>
-          <span className="text-sm text-[hsl(var(--foreground))]">
-            Run async
-          </span>
-        </label>
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-sm ${
+                  form.is_async ? "translate-x-[18px]" : "translate-x-[3px]"
+                }`}
+              />
+            </button>
+            <span className="text-sm text-[hsl(var(--foreground))]">
+              Run async
+            </span>
+          </label>
+        )}
         <label className="flex items-center gap-2 cursor-pointer">
           <button
             type="button"
@@ -449,6 +503,11 @@ const TriggerRow: React.FC<TriggerRowProps> = ({
               {(trigger as WorkflowStateTrigger).trigger_on}
             </span>
           )}
+          {(trigger as WorkflowTransitionTrigger).satisfaction_enabled && (
+            <span className="text-xs px-1.5 py-0.5 bg-violet-500/10 text-violet-600 rounded-full">
+              {t("satisfaction.settings.chip")}
+            </span>
+          )}
           {trigger.is_async && (
             <span className="text-xs px-1.5 py-0.5 bg-blue-500/10 text-blue-600 rounded-full">
               async
@@ -508,6 +567,7 @@ const TriggerRow: React.FC<TriggerRowProps> = ({
 export const IntegrationTriggersPanel: React.FC<Props> = ({
   triggerId,
   type,
+  states = [],
 }) => {
   const [addingNew, setAddingNew] = useState(false);
   const [editingTrigger, setEditingTrigger] = useState<
@@ -531,6 +591,13 @@ export const IntegrationTriggersPanel: React.FC<Props> = ({
     type === "state"
       ? (stateTriggersQuery.data?.data?.data ?? [])
       : (transTriggersQuery.data?.data?.data ?? []);
+
+  const isSatisfactionTaken = (exceptId?: string) =>
+    triggers.some(
+      (trigger) =>
+        trigger.id !== exceptId &&
+        (trigger as WorkflowTransitionTrigger).satisfaction_enabled,
+    );
 
   const isLoading =
     type === "state"
@@ -596,6 +663,8 @@ export const IntegrationTriggersPanel: React.FC<Props> = ({
                     type={type}
                     triggerId={triggerId}
                     editingTrigger={t}
+                    states={states}
+                    isSatisfactionTaken={isSatisfactionTaken(t.id)}
                     onDone={() => setEditingTrigger(null)}
                   />
                 ) : (
@@ -618,6 +687,8 @@ export const IntegrationTriggersPanel: React.FC<Props> = ({
             <TriggerForm
               type={type}
               triggerId={triggerId}
+              states={states}
+              isSatisfactionTaken={isSatisfactionTaken()}
               onDone={() => setAddingNew(false)}
             />
           )}

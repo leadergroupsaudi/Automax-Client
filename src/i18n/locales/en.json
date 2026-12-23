@@ -3405,7 +3405,8 @@
       "attachmentRemoved": "Attachments Removed",
       "assigneeChanged": "Assignment Changes",
       "statusChanged": "Status Changes",
-      "created": "Created"
+      "created": "Created",
+      "satisfaction": "Satisfaction Evaluation"
     }
   },
   "softphone": {
@@ -6503,5 +6504,50 @@
     "showingRange": "Showing {{from}}–{{to}} of {{total}}",
     "rowsPerPage": "Rows per page",
     "expandRow": "Show details"
+  },
+  "satisfaction": {
+    "autoComplaint": {
+      "title": "Complaint on Not Satisfied evaluation",
+      "description": "When the citizen replies Not Satisfied, create a complaint and close the incident. No second message is sent."
+    },
+    "transitionFailed": "Failed to execute transition",
+    "flags": {
+      "pending": "Pending",
+      "satisfied": "Satisfied",
+      "not_satisfied": "Not satisfied",
+      "auto_satisfied": "Automatically satisfied"
+    },
+    "units": {
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
+    },
+    "settings": {
+      "chip": "Satisfaction",
+      "enable": "Enable satisfaction evaluation",
+      "enableHint": "The script sends the evaluation to the citizen. The transition happens only if the message is accepted.",
+      "taken": "Another script on this transition already has satisfaction evaluation enabled.",
+      "timer": "Time to reply",
+      "timerUnit": "Time unit",
+      "maxAttempts": "Maximum attempts",
+      "defaultFlag": "Result if no reply",
+      "autoComplete": "Move the incident when time runs out",
+      "finalState": "Final closed state",
+      "notSatisfiedState": "Not satisfied state",
+      "selectState": "Select a state…",
+      "transitionsHint": "The workflow needs active transitions to these states, from the waiting state and from the not satisfied state. Without them the incident does not move.",
+      "incomplete": "Select both states and enter a time and number of attempts greater than zero."
+    },
+    "config": {
+      "title": "Satisfaction evaluation delivery",
+      "description": "Limits for sending the evaluation message to the citizen.",
+      "maxSendFailures": "Failed sends before giving up",
+      "retryDelay": "Delay between retries (seconds)",
+      "sendTimeout": "Wait for the chatbot (seconds, up to 60)",
+      "delayHint": "A retry delay that is not longer than the wait is raised automatically. Retries run about once a minute.",
+      "saved": "Settings saved",
+      "saveFailed": "Failed to save settings",
+      "unavailable": "Settings are not available yet. The server creates them when it starts."
+    }
   }
 }

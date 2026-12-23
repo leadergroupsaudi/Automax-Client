@@ -1225,6 +1225,13 @@ export interface NotificationTemplate {
   updated_at: string;
 }
 
+/** The citizen's answer to the satisfaction evaluation; empty when never evaluated. */
+export type SatisfactionFlag =
+  | "pending"
+  | "satisfied"
+  | "not_satisfied"
+  | "auto_satisfied";
+
 // Incident types
 export interface Incident {
   id: string;
@@ -1306,6 +1313,7 @@ export interface Incident {
   created_by_name?: string;
   created_by_mobile?: string;
   evaluation_count?: number;
+  satisfaction_flag?: SatisfactionFlag;
   custom_fields?: string;
   // The exact External Entities MOMRA declared eligible for this incident at
   // submission time (InsertIncidents' EEList), stored server-side on the dedicated
@@ -1424,7 +1432,8 @@ export type IncidentRevisionActionType =
   | "attachment_removed"
   | "assignee_changed"
   | "status_changed"
-  | "created";
+  | "created"
+  | "satisfaction";
 
 export interface IncidentFieldChange {
   field_name: string;

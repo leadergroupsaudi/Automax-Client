@@ -43,6 +43,7 @@ import { CreateQueryModal } from "@/components/queries/CreateQueryModal";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 // Column configuration
 
@@ -960,6 +961,10 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
                               -
                             </span>
                           )}
+                          <SatisfactionBadge
+                            flag={query.satisfaction_flag}
+                            className="mt-1 flex"
+                          />
                         </td>
                       )}
                       {isColumnVisible("assignee") && (
