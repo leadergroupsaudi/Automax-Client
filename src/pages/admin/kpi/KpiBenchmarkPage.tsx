@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
   Search,
@@ -11,6 +12,7 @@ import {
   ArrowDownRight,
   Pencil,
   Info,
+  FileText,
 } from "lucide-react";
 import {
   useKpiBenchmarks,
@@ -76,6 +78,7 @@ const DEFAULT_FORM: KpiBenchmarkRequest = {
 
 export const KpiBenchmarkPage: React.FC = () => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = useState("");
@@ -454,7 +457,12 @@ export const KpiBenchmarkPage: React.FC = () => {
                 {items.map((b: KpiBenchmark) => (
                   <tr
                     key={b.id}
-                    onClick={() => setSelected(b)}
+                    onClick={() => {
+                      queryClient.invalidateQueries({
+                        queryKey: ["kpi", "benchmarks"],
+                      });
+                      setSelected(b);
+                    }}
                     className="border-b border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
                   >
                     <td className="px-6 py-4 text-sm font-mono text-slate-900 dark:text-white">
@@ -887,6 +895,28 @@ export const KpiBenchmarkPage: React.FC = () => {
                 </div>
               ))}
             </div>
+            {/* Notes section */}
+            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <FileText className="w-4 h-4 text-blue-500" />
+                <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                  {t("kpi.benchmarks.notes")}
+                </span>
+              </div>
+              {selected.notes?.trim() ? (
+                <p
+                  className="text-sm text-slate-700 dark:text-slate-300 overflow-y-auto"
+                  style={{ maxHeight: "6rem", whiteSpace: "pre-wrap" }}
+                >
+                  {selected.notes}
+                </p>
+              ) : (
+                <p className="text-sm italic text-slate-400 dark:text-slate-500">
+                  {t("kpi.benchmarks.noNotes")}
+                </p>
+              )}
+            </div>
+
             <div className="flex justify-end pt-2">
               <Button variant="outline" onClick={() => setSelected(null)}>
                 {t("common.close")}

@@ -21,6 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { permissionApi, roleApi } from "../../api/admin";
+import axios from "axios";
+import { errorLogApi } from "../../api/errorLogs";
 import type { Role } from "../../types";
 import { cn, getLocalizedDescription, getLocalizedName } from "@/lib/utils";
 import { Button, HierarchicalTreeSelect } from "../../components/ui";
@@ -468,6 +470,19 @@ export const RolesPage: React.FC = () => {
         });
       });
 
+      if (errors.length > 0) {
+        void errorLogApi.Report({
+          module: "import",
+          action: "Import roles",
+          error_type: "row_failed",
+          severity: "low",
+          message: `${errors.length} row error(s) in the import file`,
+          details: errors.slice(0, 20).join("\n"),
+          related_type: "import_file",
+          related_label: file.name,
+        });
+      }
+
       if (validPayloads.length === 0) {
         setImportResult({
           imported: 0,
@@ -510,6 +525,21 @@ export const RolesPage: React.FC = () => {
       setImportFile(null);
     } catch (error) {
       console.error("Import failed:", error);
+      // File could not be read/parsed in the browser, so the API never saw it.
+      // (Server-side failures are already logged by the backend.)
+      if (!axios.isAxiosError(error)) {
+        void errorLogApi.Report({
+          module: "import",
+          action: "Import roles",
+          error_type: "invalid_file",
+          message:
+            error instanceof Error
+              ? error.message
+              : "The import file could not be read",
+          related_type: "import_file",
+          related_label: importFile.name,
+        });
+      }
 
       setImportResult({
         imported: 0,

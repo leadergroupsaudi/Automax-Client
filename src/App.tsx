@@ -237,6 +237,16 @@ const FireStationFormPage = lazy(() =>
     default: m.FireStationFormPage,
   })),
 );
+const ShiftsPage = lazy(() =>
+  import("./pages/dispatcher/ShiftsPage").then((m) => ({
+    default: m.ShiftsPage,
+  })),
+);
+const ShiftFormPage = lazy(() =>
+  import("./pages/dispatcher/ShiftFormPage").then((m) => ({
+    default: m.ShiftFormPage,
+  })),
+);
 const IncidentFeedbackPage = lazy(() =>
   import("./pages/IncidentFeedbackPage").then((m) => ({
     default: m.CitizenIncidentFeedbackPage,
@@ -1047,6 +1057,42 @@ function App() {
                           <Route
                             path="/unit-management/fire-stations/:id/edit"
                             element={<FireStationFormPage />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <PermissionRoute
+                              requiredPermissions={[PERMISSIONS.UNITS_VIEW]}
+                            />
+                          }
+                        >
+                          <Route
+                            path="/unit-management/shifts"
+                            element={<ShiftsPage />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <PermissionRoute
+                              requiredPermissions={[PERMISSIONS.UNITS_CREATE]}
+                            />
+                          }
+                        >
+                          <Route
+                            path="/unit-management/shifts/new"
+                            element={<ShiftFormPage />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <PermissionRoute
+                              requiredPermissions={[PERMISSIONS.UNITS_UPDATE]}
+                            />
+                          }
+                        >
+                          <Route
+                            path="/unit-management/shifts/:id/edit"
+                            element={<ShiftFormPage />}
                           />
                         </Route>
                       </Route>

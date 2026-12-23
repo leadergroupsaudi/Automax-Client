@@ -237,6 +237,8 @@ Configuration priority:
 
 ## Development Notes
 
+> **Coding standards:** all frontend code must follow [docs/FRONTEND_STANDARDS.md](docs/FRONTEND_STANDARDS.md) (folders, naming, components, styling, state, data fetching, forms, types, i18n, tests, PR review). In code review, cite the rule number.
+
 ### Adding New Pages
 
 1. Create component in `src/pages/`

@@ -2,15 +2,14 @@
 // special characters; the hyphen is allowed only where a format puts it.
 export const UNIT_FIELD_RULES = {
   name: {
-    // Letters of any language (including Arabic) and digits
-    pattern: /^[\p{L}\p{M}\p{N}]+$/u,
+    // Must start with a letter (any language) or a digit. After that, the
+    // same letters/digits plus common separators and punctuation used in
+    // real unit names: space @ . _ - / ( ) ' &
+    // Blocks names that start with a symbol (e.g. `@foo`, `.bar`, ` Engine`)
+    // and still rejects clearly-broken cases ($%^*#, emoji, control chars).
+    pattern: /^[\p{L}\p{N}][\p{L}\p{M}\p{N}@._\-/()'& ]*$/u,
     key: "unitManagement.nameFormat",
-    message: "Spaces and special characters are not allowed",
-  },
-  unique_id: {
-    pattern: /^\d{5}$/,
-    key: "unitManagement.uniqueIdFormat",
-    message: "Unique ID must be exactly 5 digits",
+    message: "Name must start with a letter or digit",
   },
   chassis_number: {
     pattern: /^[A-Z]{3}-\d{3}$/,

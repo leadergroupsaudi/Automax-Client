@@ -2599,6 +2599,7 @@
     "units": "Units",
     "unitTypes": "Unit Types",
     "fireStations": "Fire Stations",
+    "shifts": "Shifts",
     "actions": "Actions",
     "allIncidents": "All Incidents",
     "newIncident": "New Incident",
@@ -5032,7 +5033,8 @@
       "gap": "gap",
       "municipalityComparison": "Municipality comparison",
       "nameLabel": "Name",
-      "valueLabel": "Achievement (%)"
+      "valueLabel": "Achievement (%)",
+      "noNotes": "No notes added for this benchmark."
     },
     "segmentation": {
       "title": "KPI Segmentation",

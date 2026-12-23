@@ -23,6 +23,7 @@ import {
   Truck,
   Layers,
   Building2,
+  Clock,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { authApi } from "../../api/auth";
@@ -224,6 +225,12 @@ export const DispatcherLayout: React.FC = () => {
                   icon: Building2,
                   label: t("sidebar.fireStations", "Fire Stations"),
                   show: canViewFireStations,
+                },
+                {
+                  to: "/unit-management/shifts",
+                  icon: Clock,
+                  label: t("sidebar.shifts", "Shifts"),
+                  show: canViewUnits,
                 },
               ]
                 .filter((item) => item.show)

@@ -63,10 +63,10 @@ const PAGE_SIZE = 10;
 
 // ─────────────────── Shared Users-style table shell ───────────────────
 
-const Th: React.FC<{ children?: React.ReactNode; actions?: boolean }> = ({
-  children,
-  actions,
-}) => (
+export const Th: React.FC<{
+  children?: React.ReactNode;
+  actions?: boolean;
+}> = ({ children, actions }) => (
   <th
     className={cn(
       "px-6 py-4",
@@ -81,10 +81,10 @@ const Th: React.FC<{ children?: React.ReactNode; actions?: boolean }> = ({
   </th>
 );
 
-type EntityPerm = "UNITS" | "UNIT_TYPES" | "FIRE_STATIONS";
+export type EntityPerm = "UNITS" | "UNIT_TYPES" | "FIRE_STATIONS";
 
 /** Hover "…" button in the sticky actions column, opening an Edit/Delete menu. */
-const RowActions: React.FC<{
+export const RowActions: React.FC<{
   id: string;
   entity: EntityPerm;
   onEdit: () => void;
@@ -187,7 +187,7 @@ const RowActions: React.FC<{
   );
 };
 
-const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
+export const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
   const { t } = useTranslation();
   return active ? (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-full">
@@ -202,7 +202,7 @@ const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
   );
 };
 
-const TableShell: React.FC<{
+export const TableShell: React.FC<{
   icon: LucideIcon;
   entity: EntityPerm;
   title: string;
@@ -435,9 +435,10 @@ const TableShell: React.FC<{
   );
 };
 
-const cell = "px-6 py-4 text-sm text-[hsl(var(--foreground))]";
+export const cell = "px-6 py-4 text-sm text-[hsl(var(--foreground))]";
 const mutedCell = "px-6 py-4 text-sm text-[hsl(var(--muted-foreground))]";
-const rowCls = "hover:bg-[hsl(var(--muted)/0.5)] transition-colors group";
+export const rowCls =
+  "hover:bg-[hsl(var(--muted)/0.5)] transition-colors group";
 
 const useDebouncedValue = <T,>(value: T, ms: number): T => {
   const [v, setV] = useState(value);
