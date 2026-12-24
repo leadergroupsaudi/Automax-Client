@@ -69,6 +69,7 @@ export const eoKeys = {
   commentsOf: (id: string) => [...eoKeys.comments(), id] as const,
   linked: (id: string, linkTypeKey: string) =>
     [...eoKeys.all, "linked", id, linkTypeKey] as const,
+  escalationsOf: (id: string) => [...eoKeys.all, "escalations", id] as const,
   documenta: () => [...eoKeys.all, "documenta-status"] as const,
   files: (recordId: string) => [...eoKeys.all, "files", recordId] as const,
   fileImage: (recordId: string, fileId: string) =>
@@ -377,6 +378,15 @@ export function useAddEoComment(id: string) {
     mutationFn: (body: string) => eoRecordApi.addComment(id, body),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: eoKeys.comments() }),
+  });
+}
+
+export function useEoRecordEscalations(id: string) {
+  return useQuery({
+    queryKey: eoKeys.escalationsOf(id),
+    ...eoLiveQuery,
+    queryFn: () => eoRecordApi.getEscalations(id),
+    enabled: !!id,
   });
 }
 

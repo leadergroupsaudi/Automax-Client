@@ -6766,7 +6766,12 @@
         "history": "History",
         "tracker": "Executive Tracker",
         "attachments": "Attachments",
-        "comments": "Comments"
+        "comments": "Comments",
+        "escalations": "Escalation Log"
+      },
+      "escalations": {
+        "inApp": "In-app",
+        "refreshed": "Escalation log refreshed"
       },
       "comments": {
         "placeholder": "Write a comment…",

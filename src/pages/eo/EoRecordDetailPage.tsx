@@ -35,6 +35,7 @@ import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoRecordFacts } from "../../components/eo/EoRecordFacts";
 import { EoProgressSummary } from "../../components/eo/EoProgressSummary";
 import { EoRecordComments } from "../../components/eo/EoRecordComments";
+import { EoRecordEscalations } from "../../components/eo/EoRecordEscalations";
 import { EoRecordHistory } from "../../components/eo/EoRecordHistory";
 import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
@@ -84,6 +85,7 @@ type TabKey =
   | "hierarchy"
   | "history"
   | "comments"
+  | "escalations"
   | "tracker"
   | "closure"
   // One tab per child type this record can take: `child:<record type id>`.
@@ -848,6 +850,12 @@ export const EoRecordDetailPage: React.FC = () => {
             {t("eo.detail.tabs.comments", "Comments")}
           </button>
           <button
+            onClick={() => setTab("escalations")}
+            className={tabClass("escalations")}
+          >
+            {t("eo.detail.tabs.escalations", "Escalation Log")}
+          </button>
+          <button
             onClick={() => setTab("tracker")}
             className={tabClass("tracker")}
           >
@@ -908,6 +916,11 @@ export const EoRecordDetailPage: React.FC = () => {
               typeById={typeById}
             />
           </div>
+        ) : tab === "escalations" ? (
+          <EoRecordEscalations
+            recordId={record.id}
+            reference={record.reference}
+          />
         ) : tab === "history" ? (
           <div className="p-5">
             <EoRecordHistory
