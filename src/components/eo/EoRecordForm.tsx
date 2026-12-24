@@ -90,10 +90,8 @@ const EO_PLAN_HEADER_KEYS = [
   "plan_submission_date",
   "key_deliverables",
   "targets",
-  "monitoring_indicators",
   "key_risks",
   "milestones",
-  "approving_body",
   "approved_by",
   "approval_date",
 ];

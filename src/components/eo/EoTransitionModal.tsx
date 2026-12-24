@@ -715,7 +715,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
               )}
 
               {/* Comment */}
-              {selectedTransition && (
+              {selectedTransition && !selectedTransition.no_comment && (
                 <div>
                   <label
                     htmlFor="eo-transition-comment"

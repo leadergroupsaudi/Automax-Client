@@ -7330,6 +7330,13 @@
       "always": "Always",
       "conditional": "Conditional",
       "at_state": "At states"
+    },
+    "linked": {
+      "relation": "Relation",
+      "outgoing": "Previous decision / directive",
+      "incoming": "Follows this record",
+      "empty": "No linked decisions or directives yet.",
+      "loadFailed": "The linked records could not be loaded."
     }
   },
   "calendar": {

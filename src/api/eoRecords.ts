@@ -14,6 +14,7 @@ import type {
   EoRecordUpdateRequest,
   EoTransitionRequest,
   EoAvailableTransition,
+  EoLinkedRecord,
   EoWorkflowState,
 } from "../types/eoRecord";
 
@@ -212,6 +213,15 @@ export const eoRecordApi = {
     return res.data;
   },
 
+  getLinked: async (
+    id: string,
+    linkTypeKey?: string,
+  ): Promise<ApiResponse<EoLinkedRecord[]>> => {
+    const res = await apiClient.get(`/eo-records/${id}/linked`, {
+      params: linkTypeKey ? { link_type_key: linkTypeKey } : undefined,
+    });
+    return res.data;
+  },
   getComments: async (
     id: string,
     includeDescendants = true,

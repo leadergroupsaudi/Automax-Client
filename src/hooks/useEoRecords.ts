@@ -67,6 +67,8 @@ export const eoKeys = {
     [...eoKeys.historyOf(id), page] as const,
   comments: () => [...eoKeys.all, "comments"] as const,
   commentsOf: (id: string) => [...eoKeys.comments(), id] as const,
+  linked: (id: string, linkTypeKey: string) =>
+    [...eoKeys.all, "linked", id, linkTypeKey] as const,
   documenta: () => [...eoKeys.all, "documenta-status"] as const,
   files: (recordId: string) => [...eoKeys.all, "files", recordId] as const,
   fileImage: (recordId: string, fileId: string) =>
@@ -349,6 +351,15 @@ export function useEoDirectiveWindow(
     start: eoDay(directive?.values?.origin_date),
     end: eoDay(directive?.due_date),
   };
+}
+
+export function useEoLinkedRecords(id: string, linkTypeKey: string) {
+  return useQuery({
+    queryKey: eoKeys.linked(id, linkTypeKey),
+    ...eoLiveQuery,
+    queryFn: () => eoRecordApi.getLinked(id, linkTypeKey),
+    enabled: !!id,
+  });
 }
 
 export function useEoRecordComments(id: string) {

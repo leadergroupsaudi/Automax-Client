@@ -171,6 +171,12 @@ export interface EoRecord {
   updated_at: string;
 }
 
+export interface EoLinkedRecord {
+  link_type_key: string;
+  direction: "outgoing" | "incoming";
+  record: EoRecord;
+}
+
 export interface EoRecordFilter {
   page?: number;
   limit?: number;
@@ -356,6 +362,7 @@ export interface EoAvailableTransition extends WorkflowTransition {
   comment_min_length?: number;
   comment_field_key?: string;
   auto_field_keys?: string[];
+  no_comment?: boolean;
 }
 
 export type EoWorkflowState = WorkflowState;

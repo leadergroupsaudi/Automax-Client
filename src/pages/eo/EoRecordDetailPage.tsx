@@ -39,6 +39,7 @@ import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
 import { EoClosureReview } from "../../components/eo/EoClosureReview";
 import { EoChildTypePanel } from "../../components/eo/EoChildTypePanel";
+import { EoLinkedRecordsPanel } from "../../components/eo/EoLinkedRecordsPanel";
 import { EoChildTabButton } from "../../components/eo/EoChildTabButton";
 import { useEoLinkTypes } from "../../hooks/useEoTypes";
 import { EO_PLAN_POINT_KEYS } from "../../lib/eoPlanStages";
@@ -1021,6 +1022,14 @@ export const EoRecordDetailPage: React.FC = () => {
               </button>
             )}
           </div>
+        ) : activeChild?.linkType.key === "eo_directive_previous" ? (
+          <EoLinkedRecordsPanel
+            key={`${record.id}:linked`}
+            recordId={record.id}
+            linkTypeKey={activeChild.linkType.key}
+            typeKey={activeChild.childType.key}
+            stateMap={stateMap}
+          />
         ) : activeChild ? (
           <EoChildTypePanel
             taskScope={taskScope}
