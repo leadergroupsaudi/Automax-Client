@@ -858,6 +858,7 @@ export function useEoTaskPlanOnlyKeys(
   const top = parentIsAssignment ? grand : parent;
   const values = top?.values ?? {};
   const planned =
+    parent?.plan_needed === true ||
     Object.hasOwn(values, "plan_end") ||
     Object.hasOwn(values, "plan_name") ||
     values.plan_required === "plan";
