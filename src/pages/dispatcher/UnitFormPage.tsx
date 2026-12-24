@@ -26,6 +26,7 @@ import {
   type ResourceInput,
   type ResourceStatus,
   type ShiftAssignment,
+  type ShiftAssignmentInput,
 } from "../../api/dispatcher";
 import {
   Button,
@@ -621,9 +622,34 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     // Phase 1: clear the stale previous-shift rows BEFORE creating the new
     // ones. Running these concurrently with POST would race against the
     // "one active duty per driver per day" rule and 409 the POST.
+    // A 404 means the row is already gone (race with another writer) — treat
+    // as success. Any other failure propagates so the caller can compensate.
+    //
+    // Remember the body of each row we delete so we can RECREATE them if
+    // Phase 2 fails. Without this, a failed Phase 2 POST would leave the
+    // unit with no duty at all (Phase 1 already removed ShiftA).
+    const deletedStaleSnapshots: ShiftAssignmentInput[] = [];
     if (staleOtherShift.length > 0) {
       await Promise.all(
-        staleOtherShift.map((row) => shiftAssignmentApi.remove(row.id)),
+        staleOtherShift.map(async (row) => {
+          try {
+            await shiftAssignmentApi.remove(row.id);
+            deletedStaleSnapshots.push({
+              resource_id: row.resource_id,
+              user_id: (firstUserId(row.user_id) as string) ?? "",
+              partner_user_id:
+                (firstUserId(row.partner_user_id) as string | null) ?? null,
+              shift_id: row.shift_id ?? null,
+              start_at: row.start_at ?? null,
+              end_at: row.end_at ?? null,
+              status: row.status,
+            });
+          } catch (e) {
+            const status = (e as { response?: { status?: number } })?.response
+              ?.status;
+            if (status !== 404) throw e;
+          }
+        }),
       );
     }
 
@@ -645,11 +671,45 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       }
     }
 
-    await Promise.all(ops);
+    try {
+      await Promise.all(ops);
+    } catch (phase2Error) {
+      // Phase 2 failed, but Phase 1 may have already deleted the original
+      // shift's duties. Best-effort recreate them so the user's unit doesn't
+      // end up with no assignment at all. If any recreate itself fails
+      // (409 because another process raced, 400 for schema drift, etc.) we
+      // swallow it and let the caller surface the top-level failure — the
+      // alternative is losing the top-level context entirely.
+      for (const snap of deletedStaleSnapshots) {
+        try {
+          await shiftAssignmentApi.create(snap);
+        } catch {
+          // best-effort — keep going so we don't mask the original error
+        }
+      }
+      throw phase2Error;
+    }
   };
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      // Snapshot the pre-save shift/crew so we can compensate if the
+      // follow-up assignment sync fails after the resource PUT has landed.
+      // Only meaningful on edit — on create there's nothing to revert to.
+      const preSave = existing
+        ? {
+            shift_id: existing.shift_id ?? null,
+            driver_user_ids: toIdArray(
+              existing.driver_user_ids,
+              existing.driver_user_id,
+            ),
+            partner_user_ids: toIdArray(
+              existing.partner_user_ids,
+              existing.partner_user_id,
+            ),
+          }
+        : null;
+
       const saved = isEdit
         ? await resourceApi.update(id!, buildPayload())
         : await resourceApi.create(buildPayload());
@@ -657,13 +717,39 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         await syncAssignment(saved.id);
       } catch (assignmentError) {
         // Resource was persisted but the follow-up assignment write failed.
+        // On EDIT: best-effort compensating PUT to restore the pre-save
+        // shift and crew so the unit doesn't drift into an inconsistent
+        // state (frontend shows new ShiftB, assignment rows still ShiftA).
+        // Other edited fields (name, plate, etc.) are kept — user only
+        // loses the change that couldn't be fully committed.
+        let revertFailed = false;
+        if (isEdit && preSave) {
+          try {
+            const revertPayload = {
+              ...buildPayload(),
+              shift_id: preSave.shift_id,
+              driver_user_id: preSave.driver_user_ids,
+              partner_user_id: preSave.partner_user_ids,
+              driver_user_ids: preSave.driver_user_ids,
+              partner_user_ids: preSave.partner_user_ids,
+            };
+            await resourceApi.update(saved.id, revertPayload);
+          } catch {
+            revertFailed = true;
+          }
+        }
         // Return a tagged error so onError can keep the user on the page and
         // redirect to the edit URL — otherwise a retry would re-POST /resources
         // and duplicate the unit.
-        throw Object.assign(new Error("assignment_failed"), {
-          cause: assignmentError,
-          savedId: saved.id,
-        });
+        throw Object.assign(
+          new Error(
+            revertFailed ? "assignment_failed_dirty" : "assignment_failed",
+          ),
+          {
+            cause: assignmentError,
+            savedId: saved.id,
+          },
+        );
       }
       return saved;
     },
@@ -673,10 +759,11 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       goBack();
     },
     onError: (e: unknown) => {
-      // Partial success: the unit WAS saved; only the shift-assignment write
-      // failed. Switch to the unit's edit URL (so a retry becomes a PUT, not
-      // another POST) and invalidate so the list sees the new row.
       const partial = e as { message?: string; savedId?: string };
+
+      // Partial failure where the shift was successfully reverted on the
+      // resource: the user's unit now matches the pre-save state for shift
+      // and crew, so we tell them the save didn't go through.
       if (partial?.message === "assignment_failed" && partial.savedId) {
         queryClient.invalidateQueries({ queryKey: ["dispatcher"] });
         const { message } = parseApiError(partial);
@@ -684,8 +771,27 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           message ||
             t(
               "unitManagement.assignmentSyncFailed",
-              "Unit saved, but the shift assignment could not be updated. Try again.",
+              "Could not update the shift assignment. The unit's shift was kept as-is. Please try again.",
             ),
+        );
+        if (!isEdit) {
+          navigate(`/unit-management/units/${partial.savedId}/edit`, {
+            replace: true,
+          });
+        }
+        return;
+      }
+
+      // Worse case: the sync failed AND we couldn't revert the resource.
+      // Resource and assignment are now out of sync. Tell the user clearly
+      // and force a reload so they see the actual backend state.
+      if (partial?.message === "assignment_failed_dirty" && partial.savedId) {
+        queryClient.invalidateQueries({ queryKey: ["dispatcher"] });
+        toast.error(
+          t(
+            "unitManagement.assignmentSyncDirty",
+            "The unit is in an inconsistent state. Please refresh and check the shift assignment manually.",
+          ),
         );
         if (!isEdit) {
           navigate(`/unit-management/units/${partial.savedId}/edit`, {
