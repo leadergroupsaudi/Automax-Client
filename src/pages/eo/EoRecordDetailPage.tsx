@@ -25,6 +25,7 @@ import {
   useEoEffectiveFields,
   useEoTransitions,
   useEoStateMap,
+  useEoLinkedRecords,
 } from "../../hooks/useEoRecords";
 import { useEoHistory } from "../../hooks/useEoHistory";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -98,6 +99,8 @@ const childTabRank = (key: string) => {
   const i = CHILD_TAB_ORDER.indexOf(key);
   return i === -1 ? CHILD_TAB_ORDER.length : i;
 };
+
+const EO_PREVIOUS_LINK_KEY = "eo_directive_previous";
 
 export const EoRecordDetailPage: React.FC = () => {
   const { t } = useTranslation();
@@ -422,6 +425,10 @@ export const EoRecordDetailPage: React.FC = () => {
   ).data?.total_items;
   const obstacleCount =
     obstaclesAcross.tasks.length + (isDirective ? (directObstacles ?? 0) : 0);
+  const previousLinked = useEoLinkedRecords(
+    isDirective ? (id ?? "") : "",
+    EO_PREVIOUS_LINK_KEY,
+  ).data?.data;
   const openAssignments = obstaclesAcross.assignments.filter((a) =>
     eoTakesObstacle(a.state_id ? stateMap.get(a.state_id)?.code : undefined),
   );
@@ -783,7 +790,9 @@ export const EoRecordDetailPage: React.FC = () => {
                       ? scopedTaskCount
                       : isDirective && c.childType.key === EO_OBSTACLE_TYPE_KEY
                         ? obstacleCount
-                        : undefined
+                        : c.linkType.key === EO_PREVIOUS_LINK_KEY
+                          ? previousLinked?.length
+                          : undefined
                   }
                   label={
                     c.childType.key === EO_OBSTACLE_TYPE_KEY
@@ -1022,7 +1031,7 @@ export const EoRecordDetailPage: React.FC = () => {
               </button>
             )}
           </div>
-        ) : activeChild?.linkType.key === "eo_directive_previous" ? (
+        ) : activeChild?.linkType.key === EO_PREVIOUS_LINK_KEY ? (
           <EoLinkedRecordsPanel
             key={`${record.id}:linked`}
             recordId={record.id}
