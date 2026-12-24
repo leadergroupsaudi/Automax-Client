@@ -87,10 +87,6 @@ const EO_PLAN_HEADER_KEYS = [
   "approved_by",
   "approval_date",
 ];
-const EO_TASK_PLAN_REQUIRED_KEYS = new Set([
-  "time_standard_days",
-  "planned_percent",
-]);
 
 const isInherited = (
   f: Pick<EoFieldDefinition, "key" | "provenance" | "formula">,
@@ -196,17 +192,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     record?.parent_record_id ?? parentRecord?.id,
   );
   const planTask = recordType.key === "eo_task" && taskPlanOnly.size === 0;
-  const fields = useMemo(
-    () =>
-      planTask
-        ? typeFields.map((f) =>
-            EO_TASK_PLAN_REQUIRED_KEYS.has(f.key)
-              ? { ...f, required_mode: "always" as const }
-              : f,
-          )
-        : typeFields,
-    [typeFields, planTask],
-  );
+  const fields = typeFields;
 
   const [form, setForm] = useState<EoValues | null>(null);
   const [staged, setStaged] = useState<Record<string, File[]>>({});
