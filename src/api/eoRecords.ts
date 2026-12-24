@@ -10,6 +10,7 @@ import type {
   EoRecordListResponse,
   EoRecordHistoryResponse,
   EoRecordComment,
+  EoRecordEscalation,
   EoRecordCreateRequest,
   EoRecordUpdateRequest,
   EoTransitionRequest,
@@ -237,6 +238,21 @@ export const eoRecordApi = {
     body: string,
   ): Promise<ApiResponse<EoRecordComment>> => {
     const res = await apiClient.post(`/eo-records/${id}/comments`, { body });
+    return res.data;
+  },
+
+  getEscalations: async (
+    id: string,
+  ): Promise<ApiResponse<EoRecordEscalation[]>> => {
+    const res = await apiClient.get(`/eo-records/${id}/escalations`);
+    return res.data;
+  },
+
+  exportEscalations: async (id: string): Promise<Blob> => {
+    const res = await apiClient.get(`/eo-records/${id}/escalations/export`, {
+      params: { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      responseType: "blob",
+    });
     return res.data;
   },
 

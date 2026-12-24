@@ -303,6 +303,19 @@ export interface EoRecordComment {
   created_at: string;
 }
 
+export interface EoRecordEscalation {
+  id: string;
+  escalated_at: string;
+  due_date: string;
+  days_late: number;
+  from_level: number | null;
+  to_level: number;
+  recipient_id: string | null;
+  recipient_name: string;
+  channel: string;
+  status: string;
+}
+
 export interface EoRecordHistoryResponse {
   success: boolean;
   data: EoRecordHistoryEntry[];

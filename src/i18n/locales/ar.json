@@ -6803,7 +6803,12 @@
         "history": "السجل الزمني",
         "tracker": "المتابع التنفيذي",
         "attachments": "المرفقات",
-        "comments": "التعليقات"
+        "comments": "التعليقات",
+        "escalations": "سجل التصعيد"
+      },
+      "escalations": {
+        "inApp": "داخل التطبيق",
+        "refreshed": "تم تحديث سجل التصعيد"
       },
       "comments": {
         "placeholder": "اكتب تعليقًا…",
