@@ -174,6 +174,15 @@ export const EoRecordsPage: React.FC = () => {
     [selectableTypes],
   );
   const stateMap = useEoStateMap(workflowIds);
+  const filterStates = useMemo(() => {
+    const scope = routeType
+      ? [routeType]
+      : filters.record_type_id?.length
+        ? viewableTypes.filter((rt) => filters.record_type_id?.includes(rt.id))
+        : viewableTypes;
+    const flows = new Set(scope.map((rt) => rt.workflow_id).filter(Boolean));
+    return [...stateMap.values()].filter((st) => flows.has(st.workflow_id));
+  }, [stateMap, routeType, filters.record_type_id, viewableTypes]);
 
   const typeById = useMemo(
     () => new Map(allTypes.map((rt) => [rt.id, rt])),
@@ -416,6 +425,7 @@ export const EoRecordsPage: React.FC = () => {
         onChange={setFilters}
         recordTypes={viewableTypes}
         showTypeFilter={!routeType}
+        states={filterStates}
       />
 
       {/* Table card */}

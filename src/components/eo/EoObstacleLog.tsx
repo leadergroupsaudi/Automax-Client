@@ -77,7 +77,7 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
               {t("eo.obstacle.raisedOn", "Raised on")}
             </th>
             <th className={headerCell}>
-              {t("eo.obstacle.actionTaken", "Action Taken")}
+              {t("eo.obstacle.actionDate", "Action Date")}
             </th>
           </tr>
         </thead>
@@ -141,10 +141,7 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
                   {show(obstacle, values, "raised_on") ?? "-"}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  {show(obstacle, values, "action_taken") ?? "-"}
-                  <div className={`mt-0.5 ${secondLine}`}>
-                    {show(obstacle, values, "actioned_on")}
-                  </div>
+                  {show(obstacle, values, "actioned_on") ?? "-"}
                 </td>
               </tr>
             );

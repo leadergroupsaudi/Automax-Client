@@ -31,6 +31,7 @@ const buildEoFilterParams = (f: EoRecordFilter): URLSearchParams => {
   repeat("record_type_id", f.record_type_id);
   repeat("state_id", f.state_id);
   repeat("owning_body_id", f.owning_body_id);
+  repeat("department_id", f.department_id);
   repeat("assigned_user_id", f.assigned_user_id);
   repeat("priority", f.priority);
   repeat("sensitivity", f.sensitivity);

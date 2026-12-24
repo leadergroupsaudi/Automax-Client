@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePermissions } from "../../hooks/usePermissions";
 import { EoMilestonesEditor } from "./EoMilestonesEditor";
 import { EoPointsEditor } from "./EoPointsEditor";
+import { EoRisksEditor } from "./EoRisksEditor";
 import { EO_PLAN_POINT_KEYS } from "../../lib/eoPlanStages";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
@@ -243,6 +244,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const editable = useMemo(() => writableFields(fields), [fields]);
   const planHidden =
     recordType.key === "eo_directive" && form?.record_kind !== "decision";
+  const decisionPoints =
+    recordType.key === "eo_directive" &&
+    !planHidden &&
+    form?.plan_required === "plan";
   const milestonePlanId =
     recordType.key === "eo_task" && typeof form?.parent_plan === "string"
       ? form.parent_plan
@@ -278,6 +283,12 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 LATE_REASON_KEYS.has(f.key))
             ) &&
             !(f.key === "plan_required" && planHidden) &&
+            !(recordType.key === "eo_task" && f.key === "attachments") &&
+            !(
+              recordType.key === "eo_directive" &&
+              EO_PLAN_POINT_KEYS.has(f.key) &&
+              !decisionPoints
+            ) &&
             !(recordType.key === "eo_assignment" && f.key === "role") &&
             !(
               recordType.key === "eo_task" &&
@@ -292,7 +303,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             ),
         ),
       ),
-    [fields, record, planHidden, taskPlanOnly, errors, recordType.key],
+    [
+      fields,
+      record,
+      planHidden,
+      decisionPoints,
+      taskPlanOnly,
+      errors,
+      recordType.key,
+    ],
   );
   const ordered = useMemo(() => {
     const leadKey = EO_LEAD_FIELD[recordType.key];
@@ -329,6 +348,28 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     () => (parentRecord ? flattenRecordValues(parentRecord) : {}),
     [parentRecord],
   );
+  const [pointsFrom, setPointsFrom] = useState<string | null>(null);
+  if (
+    !record &&
+    form &&
+    recordType.key === "eo_execution_plan" &&
+    parentRecord &&
+    pointsFrom !== `${seedKey}:${parentRecord.id}`
+  ) {
+    setPointsFrom(`${seedKey}:${parentRecord.id}`);
+    const fromDecision = Object.fromEntries(
+      ["subject_ar", ...EO_PLAN_POINT_KEYS]
+        .filter(
+          (key) =>
+            isEmptyValue(form[key]) &&
+            typeof parentValues[key] === "string" &&
+            !isEmptyValue(parentValues[key]),
+        )
+        .map((key) => [key, parentValues[key]]),
+    );
+    if (Object.keys(fromDecision).length > 0)
+      setForm({ ...form, ...fromDecision });
+  }
   const parentBody =
     recordType.key === "eo_task" && !record && form
       ? (parentValues.assigned_body as string | undefined)
@@ -378,6 +419,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   ).data?.data;
   const planCodeOf = (stateId: string | null | undefined) =>
     planStates?.find((st) => st.id === stateId)?.code;
+  const directiveStates = useEoWorkflowStates(
+    record && recordType.key === "eo_directive"
+      ? recordType.workflow_id
+      : undefined,
+  ).data?.data;
   const taskPlan = useEoTaskPlanState(
     record && recordType.key === "eo_task" ? record : undefined,
   );
@@ -543,6 +589,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       recordType.key === "eo_directive" &&
       key === "record_kind" &&
       value !== "decision";
+    const clearsPoints =
+      clearsPlan ||
+      (recordType.key === "eo_directive" &&
+        key === "plan_required" &&
+        value !== "plan");
     const clearsDelegate =
       delegatesByBody &&
       key === "owning_body_id" &&
@@ -558,6 +609,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       [key]: value,
       ...(headKey ? { [headKey]: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
+      ...(clearsPoints ? { key_deliverables: "", targets: "" } : {}),
     }));
     setErrors((prev) => ({
       ...prev,
@@ -574,7 +626,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const validateForm = (): Record<string, string> => {
     const next: Record<string, string> = {};
     for (const field of editable) {
-      if (field.required_mode !== "always") continue;
+      const pointRequired =
+        !record && decisionPoints && EO_PLAN_POINT_KEYS.has(field.key);
+      if (field.required_mode !== "always" && !pointRequired) continue;
       if (isEmptyValue(form?.[field.key])) {
         const label =
           localize(field as unknown as Record<string, unknown>, "label") ||
@@ -641,8 +695,18 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return next;
   };
 
+  const draftCode =
+    recordType.key === "eo_directive"
+      ? directiveStates?.find((st) => st.id === record?.state_id)?.code
+      : recordType.key === "eo_execution_plan"
+        ? planCodeOf(record?.state_id)
+        : recordType.key === "eo_task"
+          ? taskPlan.code
+          : undefined;
   const asksReason =
-    !!record && editable.some((f) => f.key === "change_reason");
+    !!record &&
+    draftCode !== "draft" &&
+    editable.some((f) => f.key === "change_reason");
   const [pending, setPending] = useState<EoPendingChange[] | null>(null);
   const [pendingPayload, setPendingPayload] = useState<EoValues | null>(null);
   const [reason, setReason] = useState("");
@@ -768,6 +832,25 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     field: EoFieldDefinition,
     wide: boolean = WIDE_KINDS.has(field.kind),
   ) => {
+    if (recordType.key === "eo_execution_plan" && field.key === "key_risks") {
+      return (
+        <div key={field.key} className="md:col-span-2">
+          <EoRisksEditor
+            label={
+              localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key
+            }
+            value={form[field.key]}
+            onChange={(v) => handleChange(field.key, v)}
+            error={errors[field.key]}
+            disabled={isSubmitting || isDisabledKey(field.key)}
+            required={
+              !isDisabledKey(field.key) && field.required_mode !== "never"
+            }
+          />
+        </div>
+      );
+    }
     if (recordType.key === "eo_execution_plan" && field.key === "milestones") {
       return (
         <div key={field.key} className="md:col-span-2">
@@ -788,12 +871,18 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       );
     }
     if (
-      recordType.key === "eo_execution_plan" &&
+      (recordType.key === "eo_execution_plan" ||
+        recordType.key === "eo_directive") &&
       EO_PLAN_POINT_KEYS.has(field.key)
     ) {
+      const pointRequired =
+        recordType.key === "eo_directive"
+          ? !record
+          : field.required_mode !== "never";
       return (
         <div key={field.key} className="md:col-span-2">
           <EoPointsEditor
+            key={`${field.key}:${pointsFrom ?? ""}`}
             label={
               localize(field as unknown as Record<string, unknown>, "label") ||
               field.key
@@ -802,9 +891,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             onChange={(v) => handleChange(field.key, v)}
             error={errors[field.key]}
             disabled={isSubmitting || isDisabledKey(field.key)}
-            required={
-              !isDisabledKey(field.key) && field.required_mode !== "never"
-            }
+            required={!isDisabledKey(field.key) && pointRequired}
           />
         </div>
       );

@@ -41,6 +41,7 @@ import { EoClosureReview } from "../../components/eo/EoClosureReview";
 import { EoChildTypePanel } from "../../components/eo/EoChildTypePanel";
 import { EoChildTabButton } from "../../components/eo/EoChildTabButton";
 import { useEoLinkTypes } from "../../hooks/useEoTypes";
+import { EO_PLAN_POINT_KEYS } from "../../lib/eoPlanStages";
 import { eoChildLinkOptions } from "../../lib/eoLinks";
 import { EoParentLink } from "../../components/eo/EoParentLink";
 import { EoRecordAttachments } from "../../components/eo/EoRecordAttachments";
@@ -341,7 +342,12 @@ export const EoRecordDetailPage: React.FC = () => {
         ) &&
         !(taskPlanOnly.has(f.key) && !values.parent_plan) &&
         !progressKeys.has(f.key) &&
-        !(isDirective && EO_CLOSURE_KEYS.has(f.key)),
+        !(isDirective && EO_CLOSURE_KEYS.has(f.key)) &&
+        !(
+          isDirective &&
+          EO_PLAN_POINT_KEYS.has(f.key) &&
+          values.plan_required !== "plan"
+        ),
     );
     const lead = isDirective
       ? EO_DIRECTIVE_PEOPLE_KEYS
@@ -606,7 +612,7 @@ export const EoRecordDetailPage: React.FC = () => {
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-slate-500 dark:border-slate-500 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-not-allowed"
                   >
                     <GitBranch className="w-4 h-4" aria-hidden="true" />
-                    {t("eo.detail.move", "Move")}
+                    {t("eo.detail.move", "Send")}
                   </button>
                 ) : (
                   <button
@@ -622,7 +628,7 @@ export const EoRecordDetailPage: React.FC = () => {
                     }`}
                   >
                     <GitBranch className="w-4 h-4" aria-hidden="true" />
-                    {t("eo.detail.move", "Move")}
+                    {t("eo.detail.move", "Send")}
                     {runnableCount > 0 && (
                       <span className="ms-1 inline-flex items-center px-1.5 rounded-full bg-white/20 text-xs tabular-nums">
                         {runnableCount}
