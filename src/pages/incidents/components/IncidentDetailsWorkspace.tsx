@@ -606,6 +606,8 @@ export function IncidentDetailsWorkspace({
         : incident?.assignee
           ? [incident.assignee]
           : [];
+  const linkedComplaint =
+    incident?.complaint ?? assigneeDetailData?.data?.complaint ?? null;
   const [assigneeDropdownOpen, setAssigneeDropdownOpen] = useState(false);
   const assigneeBoxRef = useRef<HTMLDivElement>(null);
 
@@ -942,15 +944,14 @@ export function IncidentDetailsWorkspace({
                     t("incidents.viewRequest", "View Request")}
                 </Link>
               ) : null}
-              {incident.complaint?.id ? (
+              {linkedComplaint?.id ? (
                 <Link
-                  to={`/complaints/${incident.complaint.id}`}
-                  title={`${t("incidents.linkedComplaint", "Linked Complaint")}${incident.complaint.title ? `: ${incident.complaint.title}` : ""}`}
+                  to={`/complaints/${linkedComplaint.id}`}
+                  title={`${t("incidents.linkedComplaint", "Linked Complaint")}${linkedComplaint.title ? `: ${linkedComplaint.title}` : ""}`}
                   className="flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:text-emerald-300 hover:underline ms-1"
                 >
                   <ExternalLink className="h-3 w-3" />
-                  {incident.complaint.incident_number ||
-                    t("incidents.viewComplaint", "View Complaint")}
+                  {t("incidents.viewComplaint", "View Complaint")}
                 </Link>
               ) : null}
             </div>
