@@ -69,7 +69,8 @@ import {
 } from "../../types";
 import { NAZAHA_LOOKUP_CATEGORIES, isNazahaClient } from "../../utils/nazaha";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { WorkflowCanvas } from "../../components/workflow";
 import { IntegrationTriggersPanel } from "./components/IntegrationTriggersPanel";
 import {
@@ -620,6 +621,7 @@ const TemplateModalBody: React.FC<{
           className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
         />
         <Button
+          size="xl"
           onClick={() => {
             const value = newText.trim();
             if (!value) return;
@@ -642,8 +644,8 @@ const TemplateModalBody: React.FC<{
             createMutation.mutate(value);
           }}
           disabled={!newText.trim()}
-          isLoading={createMutation.isPending}
-          leftIcon={
+          loading={createMutation.isPending}
+          icon={
             !createMutation.isPending ? <Plus className="w-4 h-4" /> : undefined
           }
         >
@@ -2062,8 +2064,9 @@ export const WorkflowDesignerPage: React.FC = () => {
           {t("workflows.noWorkflowsDesc")}
         </p>
         <Button
+          size="xl"
           onClick={() => navigate("/workflows")}
-          leftIcon={<ArrowLeft className="w-4 h-4" />}
+          icon={<ArrowLeft className="w-4 h-4" />}
         >
           {t("workflows.allWorkflows")}
         </Button>
@@ -2099,9 +2102,10 @@ export const WorkflowDesignerPage: React.FC = () => {
           </div>
         </div>
         <Button
+          size="xl"
           variant="outline"
           onClick={handleExport}
-          leftIcon={<Download className="w-4 h-4" />}
+          icon={<Download className="w-4 h-4" />}
         >
           {t("workflows.exportWorkflow")}
         </Button>
@@ -2196,8 +2200,9 @@ export const WorkflowDesignerPage: React.FC = () => {
             <div className="space-y-4">
               <div className="flex justify-end">
                 <Button
+                  size="xl"
                   onClick={openCreateStateModal}
-                  leftIcon={<Plus className="w-4 h-4" />}
+                  icon={<Plus className="w-4 h-4" />}
                 >
                   {t("workflows.addState")}
                 </Button>
@@ -2213,8 +2218,9 @@ export const WorkflowDesignerPage: React.FC = () => {
                     {t("workflows.noStatesDesc")}
                   </p>
                   <Button
+                    size="xl"
                     onClick={openCreateStateModal}
-                    leftIcon={<Plus className="w-4 h-4" />}
+                    icon={<Plus className="w-4 h-4" />}
                   >
                     {t("workflows.addState")}
                   </Button>
@@ -2406,8 +2412,9 @@ export const WorkflowDesignerPage: React.FC = () => {
             <div className="space-y-4">
               <div className="flex justify-end">
                 <Button
+                  size="xl"
                   onClick={openCreateTransitionModal}
-                  leftIcon={<Plus className="w-4 h-4" />}
+                  icon={<Plus className="w-4 h-4" />}
                   disabled={states.length < 2}
                 >
                   {t("workflows.addTransition")}
@@ -3082,9 +3089,10 @@ export const WorkflowDesignerPage: React.FC = () => {
               {/* Save Button */}
               <div className="flex justify-end">
                 <Button
+                  size="xl"
                   onClick={() => updateMatchingMutation.mutate(matchingConfig)}
-                  isLoading={updateMatchingMutation.isPending}
-                  leftIcon={<Check className="w-4 h-4" />}
+                  loading={updateMatchingMutation.isPending}
+                  icon={<Check className="w-4 h-4" />}
                 >
                   {t("workflows.saveMatchingRules")}
                 </Button>
@@ -3285,14 +3293,15 @@ export const WorkflowDesignerPage: React.FC = () => {
               {/* Save Button */}
               <div className="flex justify-end">
                 <Button
+                  size="xl"
                   onClick={() =>
                     updateRequiredFieldsMutation.mutate({
                       required: requiredFields,
                       optional: optionalFields,
                     })
                   }
-                  isLoading={updateRequiredFieldsMutation.isPending}
-                  leftIcon={<Check className="w-4 h-4" />}
+                  loading={updateRequiredFieldsMutation.isPending}
+                  icon={<Check className="w-4 h-4" />}
                 >
                   {t("workflows.saveRequiredFields")}
                 </Button>
@@ -3385,13 +3394,14 @@ export const WorkflowDesignerPage: React.FC = () => {
                 {/* Save Button */}
                 <div className="flex justify-end mt-4">
                   <Button
+                    size="xl"
                     onClick={() =>
                       updateConvertToRequestRolesMutation.mutate(
                         convertToRequestRoleIds,
                       )
                     }
-                    isLoading={updateConvertToRequestRolesMutation.isPending}
-                    leftIcon={<Check className="w-4 h-4" />}
+                    loading={updateConvertToRequestRolesMutation.isPending}
+                    icon={<Check className="w-4 h-4" />}
                   >
                     {t("workflows.saveConvertToRequestPermissions")}
                   </Button>
@@ -3485,13 +3495,14 @@ export const WorkflowDesignerPage: React.FC = () => {
                 {/* Save Button */}
                 <div className="flex justify-end mt-4">
                   <Button
+                    size="xl"
                     onClick={() =>
                       updateMergeAllowedRolesMutation.mutate(
                         mergeAllowedRoleIds,
                       )
                     }
-                    isLoading={updateMergeAllowedRolesMutation.isPending}
-                    leftIcon={<Check className="w-4 h-4" />}
+                    loading={updateMergeAllowedRolesMutation.isPending}
+                    icon={<Check className="w-4 h-4" />}
                   >
                     {t("workflows.saveMergePermissions")}
                   </Button>
@@ -3676,24 +3687,26 @@ export const WorkflowDesignerPage: React.FC = () => {
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("common.stateType")}
                   </label>
-                  <select
+                  <Select
                     value={stateFormData.state_type}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setStateFormData({
                         ...stateFormData,
-                        state_type: e.target.value as any,
+                        state_type: v as any,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                  >
-                    <option value="initial">
-                      {t("workflows.initialStartingState")}
-                    </option>
-                    <option value="normal">{t("common.normal")}</option>
-                    <option value="terminal">
-                      {t("workflows.terminalEndState")}
-                    </option>
-                  </select>
+                    options={[
+                      {
+                        value: "initial",
+                        label: t("workflows.initialStartingState"),
+                      },
+                      { value: "normal", label: t("common.normal") },
+                      {
+                        value: "terminal",
+                        label: t("workflows.terminalEndState"),
+                      },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
@@ -3761,25 +3774,25 @@ export const WorkflowDesignerPage: React.FC = () => {
                       min="1"
                       placeholder={t("workflows.escalationHoursExample")}
                     />
-                    <select
+                    <Select
                       value={stateFormData.sla_unit}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setStateFormData({
                           ...stateFormData,
-                          sla_unit: e.target.value,
+                          sla_unit: v,
                         })
                       }
-                      className="px-3 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                    >
-                      <option value="minutes">
-                        {t("classifications.minutes")}
-                      </option>
-                      <option value="hours">
-                        {t("classifications.hours")}
-                      </option>
-                      <option value="days">{t("workflows.days")}</option>
-                      <option value="months">{t("workflows.months")}</option>
-                    </select>
+                      className="w-36 shrink-0"
+                      options={[
+                        {
+                          value: "minutes",
+                          label: t("classifications.minutes"),
+                        },
+                        { value: "hours", label: t("classifications.hours") },
+                        { value: "days", label: t("workflows.days") },
+                        { value: "months", label: t("workflows.months") },
+                      ]}
+                    />
                   </div>
                   <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
                     {t("workflows.maximumTimeAnIncidentShouldRemainIn")}
@@ -3789,25 +3802,21 @@ export const WorkflowDesignerPage: React.FC = () => {
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("workflows.escalationPolicyOptional")}
                   </label>
-                  <select
+                  <Select
                     value={stateFormData.escalation_policy_id || ""}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setStateFormData({
                         ...stateFormData,
-                        escalation_policy_id: e.target.value || "",
+                        escalation_policy_id: v || "",
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                  >
-                    <option value="">{t("common.none")}</option>
-                    {escalationPolicies
-                      .filter((p) => p.is_active)
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                  </select>
+                    options={[
+                      { value: "", label: t("common.none") },
+                      ...escalationPolicies
+                        .filter((p) => p.is_active)
+                        .map((p) => ({ value: String(p.id), label: p.name })),
+                    ]}
+                  />
                   <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
                     {t("workflows.policyToFireWhenThisStateS")}
                   </p>
@@ -3931,27 +3940,26 @@ export const WorkflowDesignerPage: React.FC = () => {
                             placeholder={t("workflows.escalationHoursExample")}
                             className="flex-1 px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
                           />
-                          <select
+                          <Select
                             value={opt.unit}
-                            onChange={(e) => {
+                            onChange={(v) => {
                               const next = [...stateFormData.duration_options];
                               next[index] = {
                                 ...next[index],
-                                unit: e.target.value,
+                                unit: v,
                               };
                               setStateFormData({
                                 ...stateFormData,
                                 duration_options: next,
                               });
                             }}
-                            className="px-3 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                          >
-                            <option value="Day">{t("workflows.days")}</option>
-                            <option value="Week">{t("workflows.weeks")}</option>
-                            <option value="Month">
-                              {t("workflows.months")}
-                            </option>
-                          </select>
+                            className="w-32 shrink-0"
+                            options={[
+                              { value: "Day", label: t("workflows.days") },
+                              { value: "Week", label: t("workflows.weeks") },
+                              { value: "Month", label: t("workflows.months") },
+                            ]}
+                          />
                           <button
                             type="button"
                             onClick={() =>
@@ -4245,27 +4253,25 @@ export const WorkflowDesignerPage: React.FC = () => {
                             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                               {t("incidents.selectUser")}
                             </label>
-                            <select
+                            <Select
                               value={stateFormData.assign_user_id}
-                              onChange={(e) =>
+                              onChange={(v) =>
                                 setStateFormData({
                                   ...stateFormData,
-                                  assign_user_id: e.target.value,
+                                  assign_user_id: v,
                                 })
                               }
-                              className="w-full border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
-                            >
-                              <option value="">
-                                {t("common.none")} (
-                                {t("common.noUserAssignment")})
-                              </option>
-                              {users.map((user) => (
-                                <option key={user.id} value={user.id}>
-                                  {user.first_name} {user.last_name}
-                                  {user.email ? ` (${user.email})` : ""}
-                                </option>
-                              ))}
-                            </select>
+                              options={[
+                                {
+                                  value: "",
+                                  label: `${t("common.none")} (${t("common.noUserAssignment")})`,
+                                },
+                                ...users.map((user) => ({
+                                  value: String(user.id),
+                                  label: `${user.first_name} ${user.last_name}${user.email ? ` (${user.email})` : ""}`,
+                                })),
+                              ]}
+                            />
                           </div>
                         )}
                     </div>
@@ -4294,64 +4300,67 @@ export const WorkflowDesignerPage: React.FC = () => {
                       <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
                         {t("workflows.emailTemplate")}
                       </label>
-                      <select
+                      <Select
                         value={stateFormData.new_incident_email_template_code}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           setStateFormData({
                             ...stateFormData,
-                            new_incident_email_template_code: e.target.value,
+                            new_incident_email_template_code: v,
                           })
                         }
-                        className="w-full border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
-                      >
-                        <option value="">{t("workflows.none")}</option>
-                        {emailTemplates.map((tpl) => (
-                          <option key={tpl.id} value={tpl.code}>
-                            {tpl.name} ({tpl.code})
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          { value: "", label: t("workflows.none") },
+                          ...emailTemplates.map((tpl) => ({
+                            value: tpl.code,
+                            label: `${tpl.name} (${tpl.code})`,
+                          })),
+                        ]}
+                      />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
                         {t("workflows.smsTemplate")}
                       </label>
-                      <select
+                      <Select
                         value={stateFormData.new_incident_sms_template_code}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           setStateFormData({
                             ...stateFormData,
-                            new_incident_sms_template_code: e.target.value,
+                            new_incident_sms_template_code: v,
                           })
                         }
-                        className="w-full border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
-                      >
-                        <option value="">
-                          {/* {t("goals.create.fields.noneCategory")} */}
-                          {t("workflows.none")}
-                        </option>
-                        {smsTemplates.map((tpl) => (
-                          <option key={tpl.id} value={tpl.code}>
-                            {tpl.name} ({tpl.code})
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          // {t("goals.create.fields.noneCategory")}
+                          { value: "", label: t("workflows.none") },
+                          ...smsTemplates.map((tpl) => ({
+                            value: tpl.code,
+                            label: `${tpl.name} (${tpl.code})`,
+                          })),
+                        ]}
+                      />
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" type="button" onClick={closeStateModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeStateModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
+                  loading={
                     createStateMutation.isPending ||
                     updateStateMutation.isPending
                   }
-                  leftIcon={
+                  icon={
                     !(
                       createStateMutation.isPending ||
                       updateStateMutation.isPending
@@ -4554,12 +4563,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                         *
                       </span>
                     </label>
-                    <select
+                    <Select
+                      invalid={!!transitionErrors.fromState}
                       value={transitionFormData.from_state_id}
-                      onChange={(e) => {
+                      onChange={(v) => {
                         setTransitionFormData({
                           ...transitionFormData,
-                          from_state_id: e.target.value,
+                          from_state_id: v,
                         });
 
                         if (transitionErrors.fromState) {
@@ -4569,22 +4579,16 @@ export const WorkflowDesignerPage: React.FC = () => {
                           }));
                         }
                       }}
-                      className={`w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] ${
-                        transitionErrors.fromState
-                          ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                          : "border border-[hsl(var(--border))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                      }`}
                       required
-                    >
-                      <option value="">{t("workflows.selectState")}</option>
-                      {states.map((state) => (
-                        <option key={state.id} value={state.id}>
-                          {i18n.language === "ar" && state.name_ar
+                      placeholder={t("workflows.selectState")}
+                      options={states.map((state) => ({
+                        value: String(state.id),
+                        label:
+                          i18n.language === "ar" && state.name_ar
                             ? state.name_ar
-                            : state.name}
-                        </option>
-                      ))}
-                    </select>
+                            : state.name,
+                      }))}
+                    />
                     {renderFieldError(transitionErrors.fromState)}
                   </div>
                   <div>
@@ -4594,12 +4598,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                         *
                       </span>
                     </label>
-                    <select
+                    <Select
+                      invalid={!!transitionErrors.toState}
                       value={transitionFormData.to_state_id}
-                      onChange={(e) => {
+                      onChange={(v) => {
                         setTransitionFormData({
                           ...transitionFormData,
-                          to_state_id: e.target.value,
+                          to_state_id: v,
                         });
 
                         if (transitionErrors.toState) {
@@ -4609,22 +4614,16 @@ export const WorkflowDesignerPage: React.FC = () => {
                           }));
                         }
                       }}
-                      className={`w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] ${
-                        transitionErrors.toState
-                          ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                          : "border border-[hsl(var(--border))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                      }`}
                       required
-                    >
-                      <option value="">{t("workflows.selectState")}</option>
-                      {states.map((state) => (
-                        <option key={state.id} value={state.id}>
-                          {i18n.language === "ar" && state.name_ar
+                      placeholder={t("workflows.selectState")}
+                      options={states.map((state) => ({
+                        value: String(state.id),
+                        label:
+                          i18n.language === "ar" && state.name_ar
                             ? state.name_ar
-                            : state.name}
-                        </option>
-                      ))}
-                    </select>
+                            : state.name,
+                      }))}
+                    />
                     {renderFieldError(transitionErrors.toState)}
                   </div>
                 </div>
@@ -4806,25 +4805,25 @@ export const WorkflowDesignerPage: React.FC = () => {
                         <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                           {t("workflows.orSelectSpecificDepartment")}
                         </label>
-                        <select
+                        <Select
                           value={transitionFormData.assign_department_id}
-                          onChange={(e) =>
+                          onChange={(v) =>
                             setTransitionFormData({
                               ...transitionFormData,
-                              assign_department_id: e.target.value,
+                              assign_department_id: v,
                             })
                           }
-                          className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                        >
-                          <option value="">
-                            {t("common.noDepartmentAssignment")}
-                          </option>
-                          {departments.map((dept) => (
-                            <option key={dept.id} value={dept.id}>
-                              {dept.name} ({dept.type || "internal"})
-                            </option>
-                          ))}
-                        </select>
+                          options={[
+                            {
+                              value: "",
+                              label: t("common.noDepartmentAssignment"),
+                            },
+                            ...departments.map((dept) => ({
+                              value: String(dept.id),
+                              label: `${dept.name} (${dept.type || "internal"})`,
+                            })),
+                          ]}
+                        />
                       </div>
                     )}
                   </div>
@@ -5053,12 +5052,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                           {t("workflows.selectUser")}
                           <span className="text-red-500 ml-0.5">*</span>
                         </label>
-                        <select
+                        <Select
+                          invalid={!!transitionErrors.assignUser}
                           value={transitionFormData.assign_user_id}
-                          onChange={(e) => {
+                          onChange={(v) => {
                             setTransitionFormData({
                               ...transitionFormData,
-                              assign_user_id: e.target.value,
+                              assign_user_id: v,
                             });
                             if (transitionErrors.assignUser) {
                               setTransitionErrors((prev) => ({
@@ -5067,21 +5067,12 @@ export const WorkflowDesignerPage: React.FC = () => {
                               }));
                             }
                           }}
-                          className={`w-full px-4 py-2.5 bg-[hsl(var(--background))] rounded-xl text-sm focus:outline-none ${
-                            transitionErrors.assignUser
-                              ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                              : "border border-[hsl(var(--border))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                          }`}
-                        >
-                          <option value="" disabled>
-                            {t("workflows.selectUser")}
-                          </option>
-                          {users.map((user) => (
-                            <option key={user.id} value={user.id}>
-                              {user.first_name} {user.last_name} ({user.email})
-                            </option>
-                          ))}
-                        </select>
+                          placeholder={t("workflows.selectUser")}
+                          options={users.map((user) => ({
+                            value: String(user.id),
+                            label: `${user.first_name} ${user.last_name} (${user.email})`,
+                          }))}
+                        />
                         {renderFieldError(transitionErrors.assignUser)}
                       </div>
                     )}
@@ -5254,6 +5245,8 @@ export const WorkflowDesignerPage: React.FC = () => {
 
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   type="button"
                   onClick={closeTransitionModal}
@@ -5261,12 +5254,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
+                  loading={
                     createTransitionMutation.isPending ||
                     updateTransitionMutation.isPending
                   }
-                  leftIcon={
+                  icon={
                     !(
                       createTransitionMutation.isPending ||
                       updateTransitionMutation.isPending
@@ -5325,10 +5319,11 @@ export const WorkflowDesignerPage: React.FC = () => {
                       </label>
                     </div>
                     <Button
+                      className="text-muted-foreground"
                       variant="ghost"
-                      size="sm"
+                      size="lg"
                       onClick={addRequirement}
-                      leftIcon={<Plus className="w-4 h-4" />}
+                      icon={<Plus className="w-4 h-4" />}
                     >
                       {t("common.add")}
                     </Button>
@@ -5345,33 +5340,36 @@ export const WorkflowDesignerPage: React.FC = () => {
                           className="p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl space-y-3"
                         >
                           <div className="flex items-center justify-between">
-                            <select
+                            <Select
                               value={req.requirement_type}
-                              onChange={(e) =>
-                                updateRequirement(
-                                  index,
-                                  "requirement_type",
-                                  e.target.value,
-                                )
+                              onChange={(v) =>
+                                updateRequirement(index, "requirement_type", v)
                               }
-                              className="px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                            >
-                              <option value="comment">
-                                {t("workflows.commentRequired")}
-                              </option>
-                              <option value="attachment">
-                                {t("workflows.attachmentRequired")}
-                              </option>
-                              <option value="feedback">
-                                {t("workflows.feedbackRequired")}
-                              </option>
-                              <option value="rating">
-                                {t("workflows.ratingRequired")}
-                              </option>
-                              <option value="field_value">
-                                {t("workflows.fieldValueRequired")}
-                              </option>
-                            </select>
+                              size="default"
+                              className="w-56"
+                              options={[
+                                {
+                                  value: "comment",
+                                  label: t("workflows.commentRequired"),
+                                },
+                                {
+                                  value: "attachment",
+                                  label: t("workflows.attachmentRequired"),
+                                },
+                                {
+                                  value: "feedback",
+                                  label: t("workflows.feedbackRequired"),
+                                },
+                                {
+                                  value: "rating",
+                                  label: t("workflows.ratingRequired"),
+                                },
+                                {
+                                  value: "field_value",
+                                  label: t("workflows.fieldValueRequired"),
+                                },
+                              ]}
+                            />
                             <button
                               onClick={() => removeRequirement(index)}
                               className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] rounded-lg"
@@ -5479,10 +5477,11 @@ export const WorkflowDesignerPage: React.FC = () => {
                       </span>
                     </div>
                     <Button
+                      className="text-muted-foreground"
                       variant="ghost"
-                      size="sm"
+                      size="lg"
                       onClick={addFieldChange}
-                      leftIcon={<Plus className="w-4 h-4" />}
+                      icon={<Plus className="w-4 h-4" />}
                     >
                       {t("common.add")}
                     </Button>
@@ -5499,10 +5498,10 @@ export const WorkflowDesignerPage: React.FC = () => {
                           className="p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl space-y-3"
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <select
+                            <Select
                               value={fc.field_name}
-                              onChange={(e) => {
-                                const field = e.target.value;
+                              onChange={(v) => {
+                                const field = v;
                                 const defaultLabels: Record<string, string> = {
                                   priority: "Priority",
                                   department_id: "Department",
@@ -5530,52 +5529,50 @@ export const WorkflowDesignerPage: React.FC = () => {
                                 };
                                 setFieldChanges(updated);
                               }}
-                              className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                            >
-                              <optgroup
-                                label={t("IncidentFields") || "Incident Fields"}
-                              >
-                                <option value="priority">
-                                  {t("common.priority")}
-                                </option>
-                                <option value="department_id">
-                                  {t("common.department")}
-                                </option>
-                                <option value="location_id">
-                                  {t("common.location")}
-                                </option>
-                                <option value="classification_id">
-                                  {t("common.classification")}
-                                </option>
-                                <option value="title">
-                                  {t("incidents.incidentTitle")}
-                                </option>
-                                <option value="description">
-                                  {t("common.description")}
-                                </option>
-                              </optgroup>
-                              {allLookupCategories.filter(
-                                (cat) => cat.is_active,
-                              ).length > 0 && (
-                                <optgroup
-                                  label={
-                                    t("MasterDataFields") ||
-                                    "Master Data Fields"
-                                  }
-                                >
-                                  {allLookupCategories
-                                    .filter((cat) => cat.is_active)
-                                    .map((cat) => (
-                                      <option
-                                        key={cat.id}
-                                        value={`lookup:${cat.code}`}
-                                      >
-                                        {cat.name}
-                                      </option>
-                                    ))}
-                                </optgroup>
-                              )}
-                            </select>
+                              size="default"
+                              className="flex-1"
+                              options={[
+                                ...[
+                                  {
+                                    value: "priority",
+                                    label: t("common.priority"),
+                                  },
+                                  {
+                                    value: "department_id",
+                                    label: t("common.department"),
+                                  },
+                                  {
+                                    value: "location_id",
+                                    label: t("common.location"),
+                                  },
+                                  {
+                                    value: "classification_id",
+                                    label: t("common.classification"),
+                                  },
+                                  {
+                                    value: "title",
+                                    label: t("incidents.incidentTitle"),
+                                  },
+                                  {
+                                    value: "description",
+                                    label: t("common.description"),
+                                  },
+                                ].map((o) => ({
+                                  ...o,
+                                  group:
+                                    t("IncidentFields") || "Incident Fields",
+                                })),
+                                ...allLookupCategories
+                                  .filter((cat) => cat.is_active)
+                                  .map((cat) => ({
+                                    value: `lookup:${cat.code}`,
+                                    label: cat.name,
+                                    group:
+                                      t("MasterDataFields") ||
+                                      "Master Data Fields",
+                                  })),
+                              ]}
+                            />
                             <button
                               onClick={() => removeFieldChange(index)}
                               className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] rounded-lg flex-shrink-0"
@@ -5677,10 +5674,11 @@ export const WorkflowDesignerPage: React.FC = () => {
                       </label>
                     </div>
                     <Button
+                      className="text-muted-foreground"
                       variant="ghost"
-                      size="sm"
+                      size="lg"
                       onClick={addAction}
-                      leftIcon={<Plus className="w-4 h-4" />}
+                      icon={<Plus className="w-4 h-4" />}
                     >
                       {t("common.add")}
                     </Button>
@@ -5791,10 +5789,10 @@ export const WorkflowDesignerPage: React.FC = () => {
                             className="p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl space-y-3"
                           >
                             <div className="flex items-center justify-between">
-                              <select
+                              <Select
                                 value={action.action_type}
-                                onChange={(e) => {
-                                  const newType = e.target.value;
+                                onChange={(v) => {
+                                  const newType = v;
                                   const updated = [...actions];
                                   updated[index] = {
                                     ...updated[index],
@@ -5818,22 +5816,28 @@ export const WorkflowDesignerPage: React.FC = () => {
                                     });
                                   }
                                 }}
-                                className="px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                              >
-                                <option value="notification">
-                                  {t("workflows.sendNotification")}
-                                </option>
-                                <option value="email">
-                                  {t("workflows.sendEmail")}
-                                </option>
-                                <option value="sms">Send SMS</option>
-                                <option value="webhook">
-                                  {t("workflows.callWebhook")}
-                                </option>
-                                <option value="field_update">
-                                  {t("workflows.updateField")}
-                                </option>
-                              </select>
+                                size="default"
+                                className="w-56"
+                                options={[
+                                  {
+                                    value: "notification",
+                                    label: t("workflows.sendNotification"),
+                                  },
+                                  {
+                                    value: "email",
+                                    label: t("workflows.sendEmail"),
+                                  },
+                                  { value: "sms", label: "Send SMS" },
+                                  {
+                                    value: "webhook",
+                                    label: t("workflows.callWebhook"),
+                                  },
+                                  {
+                                    value: "field_update",
+                                    label: t("workflows.updateField"),
+                                  },
+                                ]}
+                              />
                               <button
                                 onClick={() => removeAction(index)}
                                 className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] rounded-lg"
@@ -5948,30 +5952,26 @@ export const WorkflowDesignerPage: React.FC = () => {
                                         Email Template
                                       </label>
                                       <div className="flex gap-2">
-                                        <select
+                                        <Select
                                           value={
                                             emailConfig.template_code || ""
                                           }
-                                          onChange={(e) =>
+                                          onChange={(v) =>
                                             updateEmailConfig({
-                                              template_code: e.target.value,
+                                              template_code: v,
                                             })
                                           }
-                                          className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                                        >
-                                          <option value="">
-                                            — Select a template —
-                                          </option>
-                                          {emailTemplates.map((tpl) => (
-                                            <option
-                                              key={tpl.id}
-                                              value={tpl.code}
-                                            >
-                                              [{tpl.action_type}] {tpl.name} (
-                                              {tpl.code})
-                                            </option>
-                                          ))}
-                                        </select>
+                                          size="default"
+                                          className="flex-1"
+                                          placeholder="— Select a template —"
+                                          clearable
+                                          options={emailTemplates.map(
+                                            (tpl) => ({
+                                              value: tpl.code,
+                                              label: `[${tpl.action_type}] ${tpl.name} (${tpl.code})`,
+                                            }),
+                                          )}
+                                        />
                                         <button
                                           type="button"
                                           disabled={!emailConfig.template_code}
@@ -6238,24 +6238,21 @@ export const WorkflowDesignerPage: React.FC = () => {
                                   <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
                                     SMS Template
                                   </label>
-                                  <select
+                                  <Select
                                     value={smsConfig.template_code || ""}
-                                    onChange={(e) =>
+                                    onChange={(v) =>
                                       updateSmsConfig({
-                                        template_code: e.target.value,
+                                        template_code: v,
                                       })
                                     }
-                                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                                  >
-                                    <option value="">
-                                      — Select a template —
-                                    </option>
-                                    {smsTemplates.map((tpl) => (
-                                      <option key={tpl.id} value={tpl.code}>
-                                        {tpl.name} ({tpl.code})
-                                      </option>
-                                    ))}
-                                  </select>
+                                    size="default"
+                                    placeholder="— Select a template —"
+                                    clearable
+                                    options={smsTemplates.map((tpl) => ({
+                                      value: tpl.code,
+                                      label: `${tpl.name} (${tpl.code})`,
+                                    }))}
+                                  />
                                 </div>
                               </div>
                             ) : (
@@ -6317,6 +6314,8 @@ export const WorkflowDesignerPage: React.FC = () => {
 
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   type="button"
                   onClick={closeConfigModal}
@@ -6324,13 +6323,14 @@ export const WorkflowDesignerPage: React.FC = () => {
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   onClick={handleSaveConfig}
-                  isLoading={
+                  loading={
                     setRequirementsMutation.isPending ||
                     setActionsMutation.isPending ||
                     setFieldChangesMutation.isPending
                   }
-                  leftIcon={
+                  icon={
                     !(
                       setRequirementsMutation.isPending ||
                       setActionsMutation.isPending ||
@@ -6368,15 +6368,18 @@ export const WorkflowDesignerPage: React.FC = () => {
               </div>
               <div className="flex justify-end gap-3">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   onClick={() => setDeleteStateConfirm(null)}
                 >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={() => deleteStateMutation.mutate(deleteStateConfirm)}
-                  isLoading={deleteStateMutation.isPending}
+                  loading={deleteStateMutation.isPending}
                 >
                   {t("workflows.deleteState")}
                 </Button>
@@ -6406,17 +6409,20 @@ export const WorkflowDesignerPage: React.FC = () => {
               </div>
               <div className="flex justify-end gap-3">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   onClick={() => setDeleteTransitionConfirm(null)}
                 >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={() =>
                     deleteTransitionMutation.mutate(deleteTransitionConfirm)
                   }
-                  isLoading={deleteTransitionMutation.isPending}
+                  loading={deleteTransitionMutation.isPending}
                 >
                   {t("workflows.deleteTransition")}
                 </Button>
@@ -6474,6 +6480,8 @@ export const WorkflowDesignerPage: React.FC = () => {
             </div>
             <div className="p-6 border-t border-[hsl(var(--border))] shrink-0 flex justify-end">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => setSlaViolationDetails(null)}
               >

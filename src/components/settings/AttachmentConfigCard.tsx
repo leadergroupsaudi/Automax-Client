@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Input, Switch } from "@/components/form";
+import { Checkbox as BaseCheckbox } from "@/ui/checkbox";
 import {
   AlertTriangle,
   Archive,
@@ -68,9 +70,6 @@ const badgeOn =
   "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30";
 const badgeOff =
   "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))]";
-const inputClass =
-  "w-full px-4 py-3 rounded-lg border border-transparent bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none";
-
 export const AttachmentConfigCard: React.FC<AttachmentConfigCardProps> = ({
   value,
   onChange,
@@ -203,25 +202,10 @@ export const AttachmentConfigCard: React.FC<AttachmentConfigCardProps> = ({
                   })}
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={current.enabled}
-            onClick={() => update({ enabled: !current.enabled })}
-            className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 ${
-              current.enabled
-                ? "bg-emerald-600"
-                : "bg-gray-300 dark:bg-gray-600"
-            }`}
-          >
-            <span
-              className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                current.enabled
-                  ? "translate-x-6 rtl:-translate-x-6"
-                  : "translate-x-1 rtl:-translate-x-1"
-              }`}
-            />
-          </button>
+          <Switch
+            checked={current.enabled}
+            onChange={(enabled) => update({ enabled })}
+          />
         </div>
       </div>
 
@@ -285,40 +269,33 @@ export const AttachmentConfigCard: React.FC<AttachmentConfigCardProps> = ({
         {/* Limits + selection mode */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] gap-4 items-start">
           <div>
-            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-              {t("settings.attachments.maxFileSize", "Max File Size (MB)")}
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min={1}
-                value={current.max_file_size_mb}
-                onChange={(e) =>
-                  update({ max_file_size_mb: Number(e.target.value) })
-                }
-                className={`${inputClass} pe-12`}
-              />
-              <span className="absolute end-4 top-1/2 -translate-y-1/2 text-sm text-[hsl(var(--muted-foreground))] pointer-events-none">
-                MB
-              </span>
-            </div>
+            <Input
+              label={t(
+                "settings.attachments.maxFileSize",
+                "Max File Size (MB)",
+              )}
+              type="number"
+              min={1}
+              value={current.max_file_size_mb}
+              onChange={(e) =>
+                update({ max_file_size_mb: Number(e.target.value) })
+              }
+              rightIcon="MB"
+            />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-              {t(
+            <Input
+              label={t(
                 "settings.attachments.maxFilesPerUpload",
                 "Max Files per Upload",
               )}
-            </label>
-            <input
               type="number"
               min={1}
               value={current.max_files_per_upload}
               onChange={(e) =>
                 update({ max_files_per_upload: Number(e.target.value) })
               }
-              className={inputClass}
             />
           </div>
 
@@ -371,19 +348,20 @@ export const AttachmentConfigCard: React.FC<AttachmentConfigCardProps> = ({
                 className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
               >
                 <div className="flex items-center gap-3 sm:w-72 shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={hasAny && allActive}
+                  <BaseCheckbox
                     // Partial (–) state when only some extensions are ticked.
-                    ref={(el) => {
-                      if (el) el.indeterminate = hasAny && !allActive;
-                    }}
-                    onChange={() => toggleType(fileType.type, !allActive)}
+                    checked={
+                      hasAny && !allActive
+                        ? "indeterminate"
+                        : hasAny && allActive
+                    }
+                    onCheckedChange={() =>
+                      toggleType(fileType.type, !allActive)
+                    }
                     aria-label={t(
                       `settings.attachments.categories.${fileType.type}`,
                       label,
                     )}
-                    className="h-4 w-4 rounded accent-emerald-600 cursor-pointer"
                   />
                   <div
                     className={`p-1.5 rounded-lg ${

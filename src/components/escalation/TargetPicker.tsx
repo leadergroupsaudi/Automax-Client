@@ -5,6 +5,7 @@ import { Plus, X, Users, Loader2 } from "lucide-react";
 import { departmentApi, escalationPolicyApi, roleApi } from "@/api/admin";
 import type { Department, Role, User } from "@/types";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { TreeSelect } from "@/components/ui";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 
@@ -375,24 +376,19 @@ const TargetPicker: React.FC<TargetPickerProps> = ({
                   )
                 </span>
               </label>
-              <select
+              <Select
+                size="default"
                 value={draftRoleId}
-                onChange={(e) => setDraftRoleId(e.target.value)}
+                onChange={(v) => setDraftRoleId(v)}
                 disabled={rolesLoading}
-                className={cn(
-                  "w-full h-9 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))]",
-                  "px-3 text-sm text-[hsl(var(--foreground))]",
-                  "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]",
-                  "disabled:opacity-50 disabled:cursor-not-allowed",
-                )}
-              >
-                <option value="">{t("common.anyRole", "Any role")}</option>
-                {roleOptions.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: t("common.anyRole", "Any role") },
+                  ...roleOptions.map((r) => ({
+                    value: String(r.id),
+                    label: r.name,
+                  })),
+                ]}
+              />
             </div>
           </div>
 

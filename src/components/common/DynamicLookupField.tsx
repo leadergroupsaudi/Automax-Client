@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { LookupCategory, ValidationRules } from "../../types";
 import { useTranslation } from "react-i18next";
 import { getLocalizedName } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface MultiValueFieldProps {
@@ -271,23 +272,22 @@ export const DynamicLookupField: React.FC<DynamicLookupFieldProps> = ({
           <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
             {fieldLabel} {required && <span className="text-red-500">*</span>}
           </label>
-          <select
+          <Select
+            invalid={!!error}
             value={value || ""}
-            onChange={(e) => handleChange(e.target.value)}
+            onChange={(v) => handleChange(v)}
             required={required || validationRules.required}
-            className={`${commonClasses} ${errorClasses}`}
-          >
-            <option value="">
-              {t("common.select")} {fieldLabel}
-            </option>
-            {category.values
-              ?.filter((v) => v.is_active)
-              .map((lookupValue) => (
-                <option key={lookupValue.id} value={lookupValue.id}>
-                  {getLocalizedName(lookupValue)}
-                </option>
-              ))}
-          </select>
+            className="w-full"
+            options={[
+              { value: "", label: `${t("common.select")} ${fieldLabel}` },
+              ...(category.values
+                ?.filter((v) => v.is_active)
+                .map((lookupValue) => ({
+                  value: String(lookupValue.id),
+                  label: getLocalizedName(lookupValue),
+                })) ?? []),
+            ]}
+          />
           {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
         </div>
       );

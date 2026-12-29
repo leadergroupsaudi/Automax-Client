@@ -11,13 +11,15 @@ import {
   Send,
   MapPin,
 } from "lucide-react";
-import { Button, Card, Textarea, type LocationData } from "@/components/ui";
+import { Card, type LocationData } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { LocationPicker } from "@/components/ui/LocationPicker";
 import { LocationPickerModal } from "@/components/ui/LocationPickerModal";
 import { incidentApi } from "@/api/admin";
 import IncidentDetailsCard from "@/components/incidents/IncidentDetailsCard";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";
 import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
+import { Textarea } from "@/components/form";
 
 export function CitizenIncidentUpdatePage() {
   const { t } = useTranslation();
@@ -326,10 +328,11 @@ export function CitizenIncidentUpdatePage() {
         {/* ── Actions ── */}
         <div className="space-y-3 pb-8">
           <Button
+            size="xl"
             type="submit"
             className="w-full"
-            leftIcon={<Send className="w-4 h-4" />}
-            isLoading={submitMutation.isPending}
+            icon={<Send className="w-4 h-4" />}
+            loading={submitMutation.isPending}
             disabled={submitMutation.isPending}
           >
             {t("citizen.submitUpdate")}

@@ -27,6 +27,7 @@ import {
   userApi,
 } from "../../api/admin";
 import { TreeSelect } from "../ui/TreeSelect";
+import { Select } from "@/components/form";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import { IncidentMentionTextarea } from "../common/IncidentMentionTextarea";
 import {
@@ -1006,22 +1007,23 @@ export function IncidentTransitionDialog({
                   "The incident will automatically revert if not closed within the selected period.",
                 )}
               </p>
-              <select
+              <Select
+                invalid={!!transitionErrors.duration}
                 value={readyToCloseDuration}
-                onChange={(e) => {
-                  setReadyToCloseDuration(e.target.value);
+                onChange={(v) => {
+                  setReadyToCloseDuration(v);
                   if (transitionErrors.duration)
                     setTransitionErrors((prev) => ({ ...prev, duration: "" }));
                 }}
-                className={`w-full px-3 py-2 text-sm bg-[hsl(var(--background))] border rounded-lg text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] ${transitionErrors.duration ? "border-red-500" : "border-[hsl(var(--border))]"}`}
-              >
-                <option value="">{t("incidents.selectDuration")}</option>
-                {readyToCloseDurationOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {localizeDurationLabel(opt, t)}
-                  </option>
-                ))}
-              </select>
+                className="w-full"
+                options={[
+                  { value: "", label: t("incidents.selectDuration") },
+                  ...readyToCloseDurationOptions.map((opt) => ({
+                    value: opt,
+                    label: localizeDurationLabel(opt, t),
+                  })),
+                ]}
+              />
               {transitionErrors.duration && (
                 <p className="text-xs text-red-500 mt-1">
                   {transitionErrors.duration}
@@ -1034,25 +1036,34 @@ export function IncidentTransitionDialog({
             <>
               {!!commentTemplates?.length && (
                 <div className="mb-3">
-                  <select
-                    value={transitionComment}
-                    onChange={(e) => {
-                      setTransitionComment(e.target.value);
+                  <Select
+                    value={
+                      commentTemplates.some(
+                        (tpl) => tpl.comment_text === transitionComment,
+                      )
+                        ? transitionComment
+                        : ""
+                    }
+                    onChange={(v) => {
+                      setTransitionComment(v);
                       if (transitionErrors.comment)
                         setTransitionErrors((prev) => ({
                           ...prev,
                           comment: "",
                         }));
                     }}
-                    className="w-full px-4 py-3 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                  >
-                    <option value="">{t("common.selectComment")}</option>
-                    {commentTemplates.map((tpl) => (
-                      <option key={tpl.id} value={tpl.comment_text}>
-                        {tpl.comment_text}
-                      </option>
-                    ))}
-                  </select>
+                    className="w-full"
+                    options={[
+                      { value: "", label: t("common.selectComment") },
+                      // Templates without text would duplicate the placeholder.
+                      ...commentTemplates
+                        .filter((tpl) => tpl.comment_text)
+                        .map((tpl) => ({
+                          value: tpl.comment_text as string,
+                          label: tpl.comment_text,
+                        })),
+                    ]}
+                  />
                 </div>
               )}
               <textarea
@@ -1286,7 +1297,7 @@ export function IncidentTransitionDialog({
                 )}
                 <div className="space-y-3">
                   {feedbackTemplates?.length ? (
-                    <select
+                    <Select
                       value={
                         feedbackTemplates.some(
                           (tpl) =>
@@ -1295,8 +1306,8 @@ export function IncidentTransitionDialog({
                           ? transitionFeedbackComment
                           : ""
                       }
-                      onChange={(e) => {
-                        setTransitionFeedbackComment(e.target.value);
+                      onChange={(v) => {
+                        setTransitionFeedbackComment(v);
                         if (transitionErrors.feedback) {
                           setTransitionErrors((prev) => ({
                             ...prev,
@@ -1304,15 +1315,18 @@ export function IncidentTransitionDialog({
                           }));
                         }
                       }}
-                      className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                    >
-                      <option value="">{t("common.selectFeedback")}</option>
-                      {feedbackTemplates.map((tpl) => (
-                        <option key={tpl.id} value={tpl.feedback_text}>
-                          {tpl.feedback_text}
-                        </option>
-                      ))}
-                    </select>
+                      className="w-full"
+                      options={[
+                        { value: "", label: t("common.selectFeedback") },
+                        // Templates without text would duplicate the placeholder.
+                        ...feedbackTemplates
+                          .filter((tpl) => tpl.feedback_text)
+                          .map((tpl) => ({
+                            value: tpl.feedback_text as string,
+                            label: tpl.feedback_text,
+                          })),
+                      ]}
+                    />
                   ) : (
                     <textarea
                       value={transitionFeedbackComment}
@@ -2021,18 +2035,19 @@ function FieldChangeInput({
       </label>
       {fc.field_name === "priority" && (
         <>
-          <select
+          <Select
             value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className={inputClass}
-          >
-            <option value="">{t("incidents.selectPriority")}</option>
-            <option value="1">{t("priorities.low")}</option>
-            <option value="2">{t("priorities.medium")}</option>
-            <option value="3">{t("priorities.high")}</option>
-            <option value="4">{t("priorities.urgent")}</option>
-            <option value="5">{t("priorities.critical")}</option>
-          </select>
+            onChange={(v) => onChange(v)}
+            className="w-full"
+            options={[
+              { value: "", label: t("incidents.selectPriority") },
+              { value: "1", label: t("priorities.low") },
+              { value: "2", label: t("priorities.medium") },
+              { value: "3", label: t("priorities.high") },
+              { value: "4", label: t("priorities.urgent") },
+              { value: "5", label: t("priorities.critical") },
+            ]}
+          />
           {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
         </>
       )}
@@ -2107,6 +2122,10 @@ function FieldChangeInput({
           const code = fc.field_name.replace("lookup:", "");
           const cat = lookupCategories.find((c) => c.code === code);
           const fieldType = cat?.field_type || "text";
+          // "multiselect" categories intentionally use the single-value Select
+          // below: field_changes carries one string per field and the API links
+          // exactly one lookup value per change (a joined "A,B" would be stored
+          // as a new, wrong value). Same behaviour as the old native <select>.
           const handleChange = (val: string) => onChange(val);
           return (
             <>
@@ -2128,24 +2147,25 @@ function FieldChangeInput({
                 />
               ) : (fieldType === "select" || fieldType === "multiselect") &&
                 cat?.values?.length ? (
-                <select
+                <Select
                   value={value}
-                  onChange={(e) => handleChange(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="">{t("common.select")}</option>
-                  {cat.values
-                    .filter((v) => v.is_active)
-                    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
-                    .map((v) => (
-                      <option key={v.id} value={v.code}>
-                        {i18nLang === "ar" &&
-                        (v as { name_ar?: string }).name_ar
-                          ? (v as { name_ar?: string }).name_ar
-                          : v.name}
-                      </option>
-                    ))}
-                </select>
+                  onChange={(v) => handleChange(v)}
+                  className="w-full"
+                  options={[
+                    { value: "", label: t("common.select") },
+                    ...cat.values
+                      .filter((v) => v.is_active)
+                      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+                      .map((v) => ({
+                        value: v.code,
+                        label:
+                          i18nLang === "ar" &&
+                          (v as { name_ar?: string }).name_ar
+                            ? (v as { name_ar?: string }).name_ar
+                            : v.name,
+                      })),
+                  ]}
+                />
               ) : (
                 <input
                   type="text"

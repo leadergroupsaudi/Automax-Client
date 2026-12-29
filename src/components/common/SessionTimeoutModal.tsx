@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Modal, ModalBody } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/ui/button";
 import { Clock, RefreshCw } from "lucide-react";
 
 interface SessionTimeoutModalProps {
@@ -86,10 +86,11 @@ export const SessionTimeoutModal: React.FC<SessionTimeoutModalProps> = ({
           </div>
 
           <Button
+            size="xl"
             onClick={onStayLoggedIn}
             variant="default"
             className="w-full"
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("session.stayLoggedIn", {
               defaultValue: "Stay Logged In",

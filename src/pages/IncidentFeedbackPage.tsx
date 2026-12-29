@@ -11,9 +11,11 @@ import {
   Zap,
 } from "lucide-react";
 
-import { Button, Card, Textarea } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { incidentApi } from "@/api/admin";
 import IncidentDetailsCard from "@/components/incidents/IncidentDetailsCard";
+import { Textarea } from "@/components/form";
 
 export const CitizenIncidentFeedbackPage = () => {
   const { incidentId } = useParams<{ incidentId?: string }>();
@@ -237,17 +239,19 @@ export const CitizenIncidentFeedbackPage = () => {
 
           <div className="mb-6 flex items-center gap-3">
             <Button
+              size="xl"
               variant={satisfaction === "satisfied" ? "success" : "outline"}
               onClick={() => {
                 setSatisfaction("satisfied");
                 setErrors((p) => ({ ...p, satisfaction: "" }));
               }}
-              leftIcon={<ThumbsUp className="w-4 h-4 " />}
+              icon={<ThumbsUp className="w-4 h-4 " />}
             >
               Satisfied
             </Button>
 
             <Button
+              size="xl"
               variant={
                 satisfaction === "unsatisfied" ? "destructive" : "outline"
               }
@@ -255,7 +259,7 @@ export const CitizenIncidentFeedbackPage = () => {
                 setSatisfaction("unsatisfied");
                 setErrors((p) => ({ ...p, satisfaction: "" }));
               }}
-              leftIcon={<ThumbsDown className="w-4 h-4" />}
+              icon={<ThumbsDown className="w-4 h-4" />}
             >
               Unsatisfied
             </Button>
@@ -320,18 +324,20 @@ export const CitizenIncidentFeedbackPage = () => {
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
             {satisfaction === "unsatisfied" ? (
               <Button
+                size="xl"
                 className="w-full bg-amber-600 hover:bg-amber-700 text-white"
                 onClick={handleSubmitFeedback}
-                isLoading={complaintMutation.isPending}
+                loading={complaintMutation.isPending}
               >
                 Submit & Create Complaint
               </Button>
             ) : (
               <Button
+                size="xl"
                 className="w-full"
                 onClick={handleSubmitFeedback}
-                isLoading={submitMutation.isPending}
-                leftIcon={<Send className="w-4 h-4" />}
+                loading={submitMutation.isPending}
+                icon={<Send className="w-4 h-4" />}
                 disabled={!satisfaction}
               >
                 Submit Feedback

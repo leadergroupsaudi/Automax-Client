@@ -20,7 +20,7 @@ import type {
 import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
-import Select from "../../components/ui/SelectInput";
+import { Select } from "@/components/form";
 import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
 
 // Flatten the category tree into a sorted flat list for select rendering.

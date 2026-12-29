@@ -33,8 +33,7 @@ import {
 import { usePermissions } from "../../../hooks/usePermissions";
 import { kpiTransitionPermissionCode } from "../../../utils/kpiTransitionPermission";
 import { Modal } from "../../../components/ui/Modal";
-import { Button } from "../../../components/ui/Button";
-import { Input } from "../../../components/ui/Input";
+import { Button } from "@/ui/button";
 import { AddEntryModal } from "../../../components/kpi/AddEntryModal";
 import { CorrectEntryModal } from "../../../components/kpi/CorrectEntryModal";
 import type {
@@ -48,6 +47,7 @@ import {
   periodCodeLabel,
   periodWithYear,
 } from "../../../types/kpi";
+import { Input, Select } from "@/components/form";
 import { useCalendarDate } from "../../../hooks/useCalendarDate";
 
 const entryStatusColor: Record<string, string> = {
@@ -733,34 +733,32 @@ export const KpiEntriesPage: React.FC = () => {
           placeholder="KPI Code..."
           className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-40"
         />
-        <select
+        <Select
+          size="default"
+          className="w-36"
           value={yearFilter}
-          onChange={(e) => {
-            setYearFilter(e.target.value);
+          onChange={(v) => {
+            setYearFilter(v);
             setPage(1);
           }}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {yearOptions.map((y) => (
-            <option key={y.value} value={y.value}>
-              {y.label}
-            </option>
-          ))}
-        </select>
-        <select
+          options={yearOptions.map((y) => ({
+            value: String(y.value),
+            label: y.label,
+          }))}
+        />
+        <Select
+          size="default"
+          className="w-44"
           value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
+          onChange={(v) => {
+            setStatusFilter(v);
             setPage(1);
           }}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {statusFilters.map((f) => (
-            <option key={f.value} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+          options={statusFilters.map((f) => ({
+            value: f.value,
+            label: f.label,
+          }))}
+        />
       </div>
 
       {/* Table */}
@@ -989,10 +987,15 @@ export const KpiEntriesPage: React.FC = () => {
             ? This cannot be undone.
           </p>
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+            >
               Cancel
             </Button>
             <Button
+              size="xl"
               variant="destructive"
               onClick={handleDelete}
               disabled={deleteEntry.isPending}
@@ -1032,6 +1035,7 @@ export const KpiEntriesPage: React.FC = () => {
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button
+              size="xl"
               variant="outline"
               onClick={() => {
                 setTransitionPick(null);
@@ -1041,6 +1045,7 @@ export const KpiEntriesPage: React.FC = () => {
               Cancel
             </Button>
             <Button
+              size="xl"
               onClick={handleTransition}
               disabled={transitionEntry.isPending}
             >

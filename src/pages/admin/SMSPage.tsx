@@ -14,10 +14,13 @@ import {
 } from "lucide-react";
 import { smsApi } from "../../api/admin";
 import type { SMS, SMSFilter } from "../../types";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { useAuthStore } from "@/stores/authStore";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import CallablePhone from "../../components/common/CallablePhone";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 const linkifyText = (text: string) => {
@@ -70,14 +73,17 @@ export const SMSPage: React.FC = () => {
   // Full number sent to API
   const composeTo = countryCode + phoneNumber.replace(/^0+/, "");
 
+  const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearchTerm);
+
   // Fetch SMS
   const { data: smsData, isLoading } = useQuery({
-    queryKey: ["sms", currentFolder, searchTerm],
+    queryKey: ["sms", currentFolder, searchFilter],
     queryFn: () => {
       const filter: SMSFilter = {
         page: 1,
         limit: 50,
-        search: searchTerm,
+        search: searchFilter,
         channel: "sms",
       };
 
@@ -198,7 +204,11 @@ export const SMSPage: React.FC = () => {
       {/* Sidebar */}
       <div className="w-64 bg-card border-r border-border flex flex-col hidden md:flex">
         <div className="p-4">
-          <Button onClick={() => setIsComposeOpen(true)} className="w-full">
+          <Button
+            size="xl"
+            onClick={() => setIsComposeOpen(true)}
+            className="w-full"
+          >
             <Plus className="w-5 h-5" />
             <span>{t("sms.newSms")}</span>
           </Button>
@@ -273,18 +283,20 @@ export const SMSPage: React.FC = () => {
             >
               {t("sms.newSms")}
             </button>
-            <select
+            <Select
+              size="default"
+              className="w-32 shrink-0"
               value={currentFolder}
-              onChange={(e) => {
-                setCurrentFolder(e.target.value as any);
+              onChange={(v) => {
+                setCurrentFolder(v as any);
                 setSelectedSMS(null);
               }}
-              className="bg-slate-50 border border-border rounded-lg px-2 text-sm"
-            >
-              <option value="inbox">{t("sms.inbox")}</option>
-              <option value="sent">{t("sms.sent")}</option>
-              <option value="trash">{t("sms.trash")}</option>
-            </select>
+              options={[
+                { value: "inbox", label: t("sms.inbox") },
+                { value: "sent", label: t("sms.sent") },
+                { value: "trash", label: t("sms.trash") },
+              ]}
+            />
           </div>
 
           <div className="relative">
@@ -470,27 +482,29 @@ export const SMSPage: React.FC = () => {
                   <div
                     className={`flex rounded-lg border overflow-hidden focus-within:ring-1 focus-within:ring-primary ${errors.to ? "border-red-500" : "border-border"}`}
                   >
-                    <select
+                    <Select
+                      size="default"
+                      className="w-28 shrink-0 [&_[data-slot=select-trigger]]:h-full! [&_[data-slot=select-trigger]]:rounded-none! [&_[data-slot=select-trigger]]:border-y-0! [&_[data-slot=select-trigger]]:border-l-0!"
                       value={countryCode}
-                      onChange={(e) => setCountryCode(e.target.value)}
-                      className="shrink-0 px-2 py-2 bg-background  border-r border-border text-sm focus:outline-none"
-                    >
-                      <option value="+91">🇮🇳 +91</option>
-                      <option value="+1">🇺🇸 +1</option>
-                      <option value="+44">🇬🇧 +44</option>
-                      <option value="+971">🇦🇪 +971</option>
-                      <option value="+966">🇸🇦 +966</option>
-                      <option value="+65">🇸🇬 +65</option>
-                      <option value="+60">🇲🇾 +60</option>
-                      <option value="+61">🇦🇺 +61</option>
-                      <option value="+49">🇩🇪 +49</option>
-                      <option value="+33">🇫🇷 +33</option>
-                      <option value="+81">🇯🇵 +81</option>
-                      <option value="+86">🇨🇳 +86</option>
-                      <option value="+55">🇧🇷 +55</option>
-                      <option value="+27">🇿🇦 +27</option>
-                      <option value="+234">🇳🇬 +234</option>
-                    </select>
+                      onChange={(v) => setCountryCode(v)}
+                      options={[
+                        { value: "+91", label: "🇮🇳 +91" },
+                        { value: "+1", label: "🇺🇸 +1" },
+                        { value: "+44", label: "🇬🇧 +44" },
+                        { value: "+971", label: "🇦🇪 +971" },
+                        { value: "+966", label: "🇸🇦 +966" },
+                        { value: "+65", label: "🇸🇬 +65" },
+                        { value: "+60", label: "🇲🇾 +60" },
+                        { value: "+61", label: "🇦🇺 +61" },
+                        { value: "+49", label: "🇩🇪 +49" },
+                        { value: "+33", label: "🇫🇷 +33" },
+                        { value: "+81", label: "🇯🇵 +81" },
+                        { value: "+86", label: "🇨🇳 +86" },
+                        { value: "+55", label: "🇧🇷 +55" },
+                        { value: "+27", label: "🇿🇦 +27" },
+                        { value: "+234", label: "🇳🇬 +234" },
+                      ]}
+                    />
                     <input
                       type="tel"
                       required
@@ -538,7 +552,12 @@ export const SMSPage: React.FC = () => {
               </div>
 
               <div className="px-6 py-4 border-t border-border flex justify-end gap-3 ">
-                <Button variant="ghost" onClick={() => setIsComposeOpen(false)}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  onClick={() => setIsComposeOpen(false)}
+                >
                   {t("common.cancel")}
                 </Button>
                 <button

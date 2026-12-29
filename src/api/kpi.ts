@@ -45,6 +45,9 @@ import type {
   KpiBenchmarkRequest,
   KpiSegmentation,
   KpiSegmentationRequest,
+  KpiSegmentGroup,
+  KpiSegmentSplitKey,
+  KpiSegmentSplitRequest,
   PerformanceBand,
   PerformanceBandRequest,
   EnhancedKpiDashboardData,
@@ -849,34 +852,55 @@ export const kpiPerformanceApi = {
     return res.data;
   },
 
-  listSegmentation: async (params?: {
-    kpi_code?: string;
-    year?: number;
-    quarter?: number;
-    dimension?: string;
-    department_id?: string;
-    zone?: string;
-  }): Promise<ApiResponse<KpiSegmentation[]>> => {
-    const searchParams = new URLSearchParams();
-    if (params?.kpi_code) searchParams.append("kpi_code", params.kpi_code);
-    if (params?.year) searchParams.append("year", String(params.year));
-    if (params?.quarter) searchParams.append("quarter", String(params.quarter));
-    if (params?.dimension) searchParams.append("dimension", params.dimension);
-    if (params?.department_id)
-      searchParams.append("department_id", params.department_id);
-    if (params?.zone) searchParams.append("zone", params.zone);
+  listSegmentation: async (
+    params?: KpiSegmentationFilters,
+  ): Promise<ApiResponse<KpiSegmentation[]>> => {
     const res = await apiClient.get(
-      `/kpi/segmentation?${searchParams.toString()}`,
+      `/kpi/segmentation?${segmentationParams(params)}`,
     );
+    return res.data;
+  },
+  // Segments grouped per split, with the metric Actual and allocation status.
+  // SEG-CHART: paged (page, limit); was ApiResponse<KpiSegmentGroup[]>.
+  listSegmentationGroups: async (
+    params?: KpiSegmentationFilters,
+  ): Promise<PaginatedResponse<KpiSegmentGroup>> => {
+    const res = await apiClient.get(
+      `/kpi/segmentation/groups?${segmentationParams(params)}`,
+    );
+    return res.data;
+  },
+  // One split (even with no segments yet): the read-only metric Actual.
+  getSegmentationSplit: async (
+    key: KpiSegmentSplitKey,
+  ): Promise<ApiResponse<KpiSegmentGroup>> => {
+    const p = new URLSearchParams({
+      kpi_code: key.kpi_code,
+      kpi_type: key.kpi_type,
+      metric_id: key.metric_id,
+      year: String(key.year),
+      period: key.period_code, // SEG-PERIOD (was quarter + month)
+      dimension: key.dimension_name,
+    });
+    const res = await apiClient.get(`/kpi/segmentation/split?${p.toString()}`);
+    return res.data;
+  },
+  // Saves every segment of a split; segments left out are deleted.
+  saveSegmentationSplit: async (
+    data: KpiSegmentSplitRequest,
+  ): Promise<ApiResponse<KpiSegmentGroup>> => {
+    const res = await apiClient.put("/kpi/segmentation/split", data);
     return res.data;
   },
   createSegmentation: async (
     data: KpiSegmentationRequest,
-  ): Promise<ApiResponse<KpiSegmentation>> => {
+  ): Promise<ApiResponse<KpiSegmentGroup>> => {
     const res = await apiClient.post("/kpi/segmentation", data);
     return res.data;
   },
-  deleteSegmentation: async (id: string): Promise<ApiResponse<void>> => {
+  deleteSegmentation: async (
+    id: string,
+  ): Promise<ApiResponse<KpiSegmentGroup | null>> => {
     const res = await apiClient.delete(`/kpi/segmentation/${id}`);
     return res.data;
   },
@@ -885,9 +909,8 @@ export const kpiPerformanceApi = {
       {
         dimension_name: string;
         segment_name: string;
-        avg_achievement: number;
-        avg_target: number;
-        avg_pct: number;
+        total_actual: number;
+        share_pct: number;
         total_records: number;
       }[]
     >
@@ -896,6 +919,31 @@ export const kpiPerformanceApi = {
     return res.data;
   },
 };
+
+export interface KpiSegmentationFilters {
+  search?: string;
+  kpi_type?: string;
+  metric_id?: string;
+  year?: number;
+  quarter?: number;
+  month?: number; // SEG-MONTH: 0 = whole-quarter splits only
+  period?: string; // SEG-PERIOD: one period code
+  period_type?: string; // SEG-PERIOD: month / quarter / half / year
+  dimension?: string;
+  department_id?: string;
+  zone?: string;
+  // SEG-CHART: paging of the grouped list (default page 1, 20 splits).
+  page?: number;
+  limit?: number;
+}
+
+function segmentationParams(params?: KpiSegmentationFilters): string {
+  const sp = new URLSearchParams();
+  Object.entries(params ?? {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") sp.append(k, String(v));
+  });
+  return sp.toString();
+}
 
 export const kpiPerformanceBandApi = {
   listBands: async (): Promise<ApiResponse<PerformanceBand[]>> => {
@@ -1130,6 +1178,7 @@ export const kpiDashboardApi = {
     year?: number;
     quarter?: number;
     month?: number;
+    segment_level?: string; // SEG-PERIOD
     objective_id?: string;
     criteria_id?: string;
     sub_criteria_id?: string;
@@ -1141,6 +1190,9 @@ export const kpiDashboardApi = {
     if (params?.metric_id) searchParams.append("metric_id", params.metric_id);
     if (params?.quarter) searchParams.append("quarter", String(params.quarter));
     if (params?.month) searchParams.append("month", String(params.month));
+    // SEG-PERIOD: period level of the segmentation summary
+    if (params?.segment_level)
+      searchParams.append("segment_level", params.segment_level);
     if (params?.objective_id)
       searchParams.append("objective_id", params.objective_id);
     if (params?.criteria_id)

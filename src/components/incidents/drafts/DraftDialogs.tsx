@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import {
-  Button,
   Modal,
   ModalBody,
   ModalDescription,
@@ -8,6 +7,7 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@/components/ui";
+import { Button } from "@/ui/button";
 
 interface LeaveProps {
   isOpen: boolean;
@@ -36,13 +36,23 @@ export function DraftLeaveDialog({
       </ModalHeader>
       <ModalBody>{null}</ModalBody>
       <ModalFooter className="flex-wrap gap-2">
-        <Button variant="outline" onClick={onStay} disabled={isSaving}>
+        <Button
+          size="xl"
+          variant="outline"
+          onClick={onStay}
+          disabled={isSaving}
+        >
           {t("drafts.stay", "Stay on page")}
         </Button>
-        <Button variant="destructive" onClick={onDiscard} disabled={isSaving}>
+        <Button
+          size="xl"
+          variant="destructive"
+          onClick={onDiscard}
+          disabled={isSaving}
+        >
           {t("drafts.discard", "Discard")}
         </Button>
-        <Button onClick={onSave} isLoading={isSaving}>
+        <Button size="xl" onClick={onSave} loading={isSaving}>
           {t("drafts.saveAsDraft", "Save as Draft")}
         </Button>
       </ModalFooter>
@@ -83,13 +93,19 @@ export function DeleteDraftDialog({
       </ModalHeader>
       <ModalBody>{null}</ModalBody>
       <ModalFooter>
-        <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+        <Button
+          size="xl"
+          variant="outline"
+          onClick={onClose}
+          disabled={isDeleting}
+        >
           {t("common.cancel")}
         </Button>
         <Button
+          size="xl"
           variant="destructive"
           onClick={onConfirm}
-          isLoading={isDeleting}
+          loading={isDeleting}
         >
           {t("drafts.deleteDraft", "Delete Draft")}
         </Button>

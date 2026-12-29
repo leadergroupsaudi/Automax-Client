@@ -7,7 +7,8 @@ import {
   useKpiCardDefinitions,
 } from "../../../hooks/useKpi";
 import { usePermissions } from "../../../hooks/usePermissions";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { Modal } from "../../../components/ui/Modal";
 import type { PerformanceBand } from "../../../types/kpi";
 import { useTranslation } from "react-i18next";
@@ -49,7 +50,11 @@ const GlobalBandEditor: React.FC<{
         />
       </div>
       {!readOnly && (
-        <Button onClick={() => onSave(greenMin, amberMin)} disabled={isSaving}>
+        <Button
+          size="xl"
+          onClick={() => onSave(greenMin, amberMin)}
+          disabled={isSaving}
+        >
           {isSaving ? "Saving..." : "Save global default"}
         </Button>
       )}
@@ -165,8 +170,8 @@ export const KpiPerformanceBandsPage: React.FC = () => {
               </h2>
               {canManage && (
                 <Button
-                  size="sm"
-                  leftIcon={<Plus className="w-4 h-4" />}
+                  size="lg"
+                  icon={<Plus className="w-4 h-4" />}
                   onClick={() => setShowForm(true)}
                 >
                   Add override
@@ -247,18 +252,18 @@ export const KpiPerformanceBandsPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 KPI
               </label>
-              <select
+              <Select
+                size="default"
                 value={overrideKpiCode}
-                onChange={(e) => setOverrideKpiCode(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-              >
-                <option value="">-- Select KPI --</option>
-                {cardOptions.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} — {c.name_en}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setOverrideKpiCode(v)}
+                options={[
+                  { value: "", label: "-- Select KPI --" },
+                  ...cardOptions.map((c) => ({
+                    value: c.code,
+                    label: `${c.code} — ${c.name_en}`,
+                  })),
+                ]}
+              />
             </div>
             <div className="flex gap-4">
               <div>
@@ -286,10 +291,15 @@ export const KpiPerformanceBandsPage: React.FC = () => {
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setShowForm(false)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setShowForm(false)}
+            >
               Cancel
             </Button>
             <Button
+              size="xl"
               onClick={handleAddOverride}
               disabled={upsertBand.isPending || !overrideKpiCode}
             >

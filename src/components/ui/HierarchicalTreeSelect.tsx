@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo } from "react";
 import { ChevronRight, ChevronDown, Check, Minus, Search } from "lucide-react";
 import { cn, getLocalizedName } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
+import { Select } from "@/components/form";
 
 export type TreeNodeRecordType =
   | "incident"
@@ -558,26 +559,24 @@ export const HierarchicalTreeSelect: React.FC<HierarchicalTreeSelectProps> = ({
           />
         </div>
         {isClassification && (
-          <select
+          <Select
             value={typeFilter ?? ""}
-            onChange={(e) =>
-              setTypeFilter(
-                e.target.value
-                  ? (e.target.value as TreeNodeRecordType)
-                  : undefined,
-              )
+            onChange={(v) =>
+              setTypeFilter(v ? (v as TreeNodeRecordType) : undefined)
             }
-            className="px-3 py-2 text-sm bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-          >
-            <option value="">
-              {t("common.allTypes", { defaultValue: "All Types" })}
-            </option>
-            {RECORD_TYPES.map((recordType) => (
-              <option key={recordType} value={recordType}>
-                {formatTypeLabel(recordType)}
-              </option>
-            ))}
-          </select>
+            size="default"
+            className="w-40 shrink-0"
+            options={[
+              {
+                value: "",
+                label: t("common.allTypes", { defaultValue: "All Types" }),
+              },
+              ...RECORD_TYPES.map((recordType) => ({
+                value: recordType,
+                label: formatTypeLabel(recordType),
+              })),
+            ]}
+          />
         )}
       </div>
 

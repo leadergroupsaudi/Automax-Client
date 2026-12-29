@@ -20,7 +20,8 @@ import {
   Mic,
   Square,
 } from "lucide-react";
-import { Button, TreeSelect } from "../ui";
+import { TreeSelect } from "../ui";
+import { Button } from "@/ui/button";
 import { LazyLocationPicker as LocationPicker } from "../ui/LazyLocationPicker";
 import type { TreeSelectNode, LocationData } from "../ui";
 import {
@@ -41,6 +42,7 @@ import type {
   CreateComplaintRequest,
 } from "../../types";
 import { cn, getLocalizedName } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
 import { PolicyRejectedList } from "@/components/incidents/RejectedAttachmentsList";
 import { useAuthStore } from "../../stores/authStore";
@@ -375,7 +377,7 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
       (c) => c.code === "PRIORITY",
     );
     const priorityLookup = priorityCategory?.values?.find(
-      (v) => v.id === lookupValues[priorityCategory?.id ?? ""],
+      (v) => String(v.id) === lookupValues[priorityCategory?.id ?? ""],
     );
     const priority = priorityLookup?.sort_order;
 
@@ -881,23 +883,21 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
                     <span className="text-red-500 ml-1">*</span>
                   )}
                 </label>
-                <select
+                <Select
                   id="complaint-source-match"
                   value={source || ""}
-                  onChange={(e) =>
-                    setSource((e.target.value as string) || undefined)
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                >
-                  <option value="">
-                    {t("complaints.selectSource", "Select source...")}
-                  </option>
-                  {sourceOptions.map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setSource((v as string) || undefined)}
+                  options={[
+                    {
+                      value: "",
+                      label: t("complaints.selectSource", "Select source..."),
+                    },
+                    ...sourceOptions.map((s) => ({
+                      value: s.value,
+                      label: s.label,
+                    })),
+                  ]}
+                />
               </div>
               {/* Priority */}
               {requestLookupCategories
@@ -912,24 +912,20 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
                         <span className="text-red-500 ml-1">*</span>
                       )}
                     </label>
-                    <select
+                    <Select
                       value={lookupValues[category.id] || ""}
-                      onChange={(e) =>
-                        handleLookupChange(category.id, e.target.value)
-                      }
-                      className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                    >
-                      <option value="">
-                        {t("common.select", "Select...")}
-                      </option>
-                      {(category.values || []).map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {i18n.language === "ar" && v.name_ar
-                            ? v.name_ar
-                            : v.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => handleLookupChange(category.id, val)}
+                      options={[
+                        { value: "", label: t("common.select", "Select...") },
+                        ...(category.values || []).map((v) => ({
+                          value: String(v.id),
+                          label:
+                            i18n.language === "ar" && v.name_ar
+                              ? v.name_ar
+                              : v.name,
+                        })),
+                      ]}
+                    />
                   </div>
                 ))}
             </div>
@@ -1320,34 +1316,21 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
                           <span className="text-red-500 ml-1">*</span>
                         )}
                       </h4>
-                      <select
+                      <Select
                         value={lookupValues[category.id] || ""}
-                        onChange={(e) =>
-                          handleLookupChange(category.id, e.target.value)
-                        }
-                        className={cn(
-                          "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-                          errors[lookupFieldKey]
-                            ? "border-red-500"
-                            : "border-[hsl(var(--border))]",
-                        )}
-                      >
-                        <option value="">
-                          {t("common.select", "Select...")}
-                        </option>
-                        {(category.values || []).map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {i18n.language === "ar" && v.name_ar
-                              ? v.name_ar
-                              : v.name}
-                          </option>
-                        ))}
-                      </select>
-                      {errors[lookupFieldKey] && (
-                        <p className="text-xs text-red-500">
-                          {errors[lookupFieldKey]}
-                        </p>
-                      )}
+                        onChange={(val) => handleLookupChange(category.id, val)}
+                        error={errors[lookupFieldKey]}
+                        options={[
+                          { value: "", label: t("common.select", "Select...") },
+                          ...(category.values || []).map((v) => ({
+                            value: String(v.id),
+                            label:
+                              i18n.language === "ar" && v.name_ar
+                                ? v.name_ar
+                                : v.name,
+                          })),
+                        ]}
+                      />
                     </div>
                   );
                 })}
@@ -1411,33 +1394,27 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
                     )}
                   </h4>
 
-                  <select
+                  <Select
                     value={selectedDepartment?.id || ""}
-                    onChange={(e) => {
-                      const dept = departments.find(
-                        (d) => d.id === e.target.value,
-                      );
+                    onChange={(v) => {
+                      const dept = departments.find((d) => d.id === v);
                       setSelectedDepartment(dept || null);
                     }}
-                    className={cn(
-                      "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-                      errors.department
-                        ? "border-red-500"
-                        : "border-[hsl(var(--border))]",
-                    )}
-                  >
-                    <option value="">
-                      {t("complaints.selectDepartment", "Select department...")}
-                    </option>
-                    {flattenDepartments(departments).map((dept) => (
-                      <option key={dept.id} value={dept.id}>
-                        {"—".repeat(dept.level)} {dept.name}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.department && (
-                    <p className="text-xs text-red-500">{errors.department}</p>
-                  )}
+                    error={errors.department}
+                    options={[
+                      {
+                        value: "",
+                        label: t(
+                          "complaints.selectDepartment",
+                          "Select department...",
+                        ),
+                      },
+                      ...flattenDepartments(departments).map((dept) => ({
+                        value: dept.id,
+                        label: `${"—".repeat(dept.level)} ${dept.name}`,
+                      })),
+                    ]}
+                  />
                 </div>
               )}
 
@@ -1457,31 +1434,31 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
                     )}
                   </h4>
 
-                  <select
+                  <Select
                     value={selectedAssignee?.id || ""}
-                    onChange={(e) => {
-                      const user = users.find((u) => u.id === e.target.value);
+                    onChange={(v) => {
+                      const user = users.find((u) => u.id === v);
                       setSelectedAssignee(user || null);
                     }}
-                    className={cn(
-                      "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-                      errors.assignee
-                        ? "border-red-500"
-                        : "border-[hsl(var(--border))]",
-                    )}
-                  >
-                    <option value="">
-                      {t("complaints.selectAssignee", "Select assignee...")}
-                    </option>
-                    {users.map((user) => (
-                      <option key={user.id} value={user.id}>
-                        {user.first_name} {user.last_name} ({user.username})
-                      </option>
-                    ))}
-                  </select>
-                  {errors.assignee && (
-                    <p className="text-xs text-red-500">{errors.assignee}</p>
-                  )}
+                    error={errors.assignee}
+                    options={[
+                      {
+                        value: "",
+                        label: t(
+                          "complaints.selectAssignee",
+                          "Select assignee...",
+                        ),
+                      },
+                      ...users.map((user) => ({
+                        value: user.id,
+                        label: (
+                          <>
+                            {user.first_name} {user.last_name} ({user.username})
+                          </>
+                        ),
+                      })),
+                    ]}
+                  />
                 </div>
               )}
 
@@ -1665,6 +1642,8 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
           <Button
+            className="text-muted-foreground"
+            size="xl"
             variant="ghost"
             onClick={onClose}
             disabled={createMutation.isPending}
@@ -1672,10 +1651,11 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
             {t("common.cancel", "Cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleSubmit}
             disabled={createMutation.isPending}
-            isLoading={createMutation.isPending}
-            leftIcon={
+            loading={createMutation.isPending}
+            icon={
               !createMutation.isPending ? (
                 <CheckCircle2 className="w-4 h-4" />
               ) : undefined

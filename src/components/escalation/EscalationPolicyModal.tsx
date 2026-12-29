@@ -12,11 +12,13 @@ import type {
   EscalationPolicyStepRequest,
   NotificationTemplate,
 } from "@/types";
-import { Button, MultiTreeSelect, type TreeNode } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { MultiTreeSelect, type TreeNode } from "@/components/ui";
 import TargetPicker from "./TargetPicker";
 import type { TargetEntry } from "./TargetPicker";
 import { toTargetRequests, fromBackendTarget } from "./targetUtils";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { toast } from "sonner";
 
@@ -414,29 +416,29 @@ const EscalationPolicyModal: React.FC<Props> = ({
                       <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
                         {t("escalation.channel", "Channel")}
                       </label>
-                      <select
+                      <Select
+                        size="default"
                         value={step.channel}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           updateStep(idx, {
-                            channel: e.target.value as "email" | "sms" | "both",
+                            channel: v as "email" | "sms" | "both",
                           })
                         }
-                        className={cn(
-                          "w-full h-9 rounded-md border border-[hsl(var(--border))] px-3 text-sm",
-                          "bg-[hsl(var(--background))] text-[hsl(var(--foreground))]",
-                          "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]",
-                        )}
-                      >
-                        <option value="email">
-                          {t("escalation.channelEmail", "Email")}
-                        </option>
-                        <option value="sms">
-                          {t("escalation.channelSms", "SMS")}
-                        </option>
-                        <option value="both">
-                          {t("escalation.channelBoth", "Both")}
-                        </option>
-                      </select>
+                        options={[
+                          {
+                            value: "email",
+                            label: t("escalation.channelEmail", "Email"),
+                          },
+                          {
+                            value: "sms",
+                            label: t("escalation.channelSms", "SMS"),
+                          },
+                          {
+                            value: "both",
+                            label: t("escalation.channelBoth", "Both"),
+                          },
+                        ]}
+                      />
                     </div>
                   </div>
 
@@ -449,31 +451,28 @@ const EscalationPolicyModal: React.FC<Props> = ({
                           ({t("common.optional", "Optional")})
                         </span>
                       </label>
-                      <select
+                      <Select
+                        size="default"
                         value={step.email_template_code || ""}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           updateStep(idx, {
-                            email_template_code: e.target.value,
+                            email_template_code: v,
                           })
                         }
-                        className={cn(
-                          "w-full h-9 rounded-md border border-[hsl(var(--border))] px-3 text-sm",
-                          "bg-[hsl(var(--background))] text-[hsl(var(--foreground))]",
-                          "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]",
-                        )}
-                      >
-                        <option value="">
-                          {t(
-                            "escalation.defaultTemplate",
-                            "None (nothing will be sent)",
-                          )}
-                        </option>
-                        {emailTemplates.map((tpl) => (
-                          <option key={tpl.id} value={tpl.code}>
-                            {tpl.name} ({tpl.code})
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          {
+                            value: "",
+                            label: t(
+                              "escalation.defaultTemplate",
+                              "None (nothing will be sent)",
+                            ),
+                          },
+                          ...emailTemplates.map((tpl) => ({
+                            value: tpl.code,
+                            label: `${tpl.name} (${tpl.code})`,
+                          })),
+                        ]}
+                      />
                     </div>
                   )}
 
@@ -485,29 +484,26 @@ const EscalationPolicyModal: React.FC<Props> = ({
                           ({t("common.optional", "Optional")})
                         </span>
                       </label>
-                      <select
+                      <Select
+                        size="default"
                         value={step.sms_template_code || ""}
-                        onChange={(e) =>
-                          updateStep(idx, { sms_template_code: e.target.value })
+                        onChange={(v) =>
+                          updateStep(idx, { sms_template_code: v })
                         }
-                        className={cn(
-                          "w-full h-9 rounded-md border border-[hsl(var(--border))] px-3 text-sm",
-                          "bg-[hsl(var(--background))] text-[hsl(var(--foreground))] ",
-                          "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]",
-                        )}
-                      >
-                        <option value="">
-                          {t(
-                            "escalation.defaultTemplate",
-                            "None (nothing will be sent)",
-                          )}
-                        </option>
-                        {smsTemplates.map((tpl) => (
-                          <option key={tpl.id} value={tpl.code}>
-                            {tpl.name} ({tpl.code})
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          {
+                            value: "",
+                            label: t(
+                              "escalation.defaultTemplate",
+                              "None (nothing will be sent)",
+                            ),
+                          },
+                          ...smsTemplates.map((tpl) => ({
+                            value: tpl.code,
+                            label: `${tpl.name} (${tpl.code})`,
+                          })),
+                        ]}
+                      />
                     </div>
                   )}
 
@@ -540,13 +536,18 @@ const EscalationPolicyModal: React.FC<Props> = ({
         {/* Footer */}
         <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] shrink-0">
           <Button
+            size="xl"
             variant="outline"
             onClick={onClose}
             disabled={saveMutation.isPending}
           >
             {t("common.cancel")}
           </Button>
-          <Button onClick={handleSubmit} isLoading={saveMutation.isPending}>
+          <Button
+            size="xl"
+            onClick={handleSubmit}
+            loading={saveMutation.isPending}
+          >
             {editData ? t("common.save", "Save") : t("common.create", "Create")}
           </Button>
         </div>

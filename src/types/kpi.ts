@@ -297,6 +297,14 @@ export interface EnhancedKpiDashboardData extends KpiDashboardData {
 }
 
 // Dashboard Period filter: a quarter ("q1".."q4") or a month ("m1".."m12").
+// A KPI's Reporting Frequency is fixed from Approved on: its metrics and
+// targets depend on it. Mirrors models.KPIFrequencyLocked on the backend
+// ("inactive" is the legacy status of a previously active KPI).
+export const isKpiFrequencyLocked = (activationStatus?: string | null) =>
+  ["approved", "active", "closed", "inactive"].includes(
+    (activationStatus ?? "").trim().toLowerCase(),
+  );
+
 export const DASHBOARD_PERIOD_OPTIONS: {
   group: string;
   options: { value: string; label: string }[];
@@ -665,34 +673,123 @@ export interface KpiBenchmarkRequest {
   notes?: string;
 }
 
+// A segment divides a metric's quarter Actual (KPI Segmentation CR). It has
+// only an Actual — no Target, no Achievement.
 export interface KpiSegmentation {
   id: string;
   kpi_code: string;
   kpi_type: KPIType;
+  metric_id: string | null;
   year: number;
   quarter: number;
+  month?: number; // SEG-MONTH: 0 = whole quarter, 1-12 = one month
+  period_code: string; // SEG-PERIOD: "feb", "q1", "h1" or "annual"
   dimension_name: string;
   segment_name: string;
-  target: number;
-  achievement: number;
-  achievement_pct: number;
-  department_id?: string;
+  actual: number;
+  department_id?: string | null;
   department?: DepartmentBrief;
   zone: string;
+  version: number;
   created_at: string;
+  updated_at: string;
 }
 
 export interface KpiSegmentationRequest {
   kpi_code: string;
   kpi_type: KPIType;
+  metric_id: string;
   year: number;
   quarter: number;
   dimension_name: string;
   segment_name: string;
-  target?: number;
-  achievement?: number;
+  actual: number;
   department_id?: string;
   zone?: string;
+}
+
+export type KpiSegmentActualReason =
+  | "unsupported_frequency"
+  | "incomplete_quarter"
+  | "no_actual"
+  | "negative_actual"
+  | "no_metric"
+  | "no_monthly_values" // SEG-MONTH
+  | "period_too_short"; // SEG-PERIOD
+
+export type KpiSegmentStatus = "remaining" | "full" | "over" | "unavailable";
+
+// The metric's Actual for the quarter, as available for segmentation.
+export interface KpiSegmentationActual {
+  available: boolean;
+  actual: number | null;
+  reason?: KpiSegmentActualReason;
+  frequency: string;
+  approved_periods: number;
+  required_periods: number;
+  // PARTIAL-QUARTER: true when built from only some of the quarter's months;
+  // periods lists the approved month codes used (e.g. ["jan", "mar"]).
+  partial?: boolean;
+  periods?: string[];
+  // SEG-PERIOD: the metric's own period type — the unit of the counts.
+  period_unit?: "month" | "quarter" | "half" | "year" | "";
+}
+
+export interface KpiSegmentWithShare extends KpiSegmentation {
+  share_pct: number | null;
+}
+
+// One split: the segments of one dimension dividing one metric's Actual for
+// one quarter. legacy = recorded before segments were linked to a metric.
+export interface KpiSegmentGroup {
+  kpi_id: string | null;
+  kpi_code: string;
+  kpi_type: KPIType;
+  kpi_name_en: string;
+  kpi_name_ar: string;
+  metric_id: string | null;
+  metric_code: string;
+  metric_name: string;
+  unit: string;
+  decimal_precision: number;
+  calculation_type: string;
+  year: number;
+  quarter: number;
+  month?: number; // SEG-MONTH: 0 = whole quarter, 1-12 = one month
+  period_code: string; // SEG-PERIOD
+  dimension_name: string;
+  legacy: boolean;
+  actual: KpiSegmentationActual;
+  allocated: number;
+  remaining: number | null;
+  status: KpiSegmentStatus;
+  segments: KpiSegmentWithShare[];
+}
+
+export interface KpiSegmentSplitKey {
+  kpi_code: string;
+  kpi_type: KPIType;
+  metric_id: string;
+  year: number;
+  // SEG-PERIOD: period_code identifies the period; quarter / month are
+  // only sent by older code.
+  period_code: string;
+  quarter?: number;
+  month?: number; // SEG-MONTH: optional, 0/undefined = whole quarter
+  dimension_name: string;
+}
+
+export interface KpiSegmentSplitRequest extends KpiSegmentSplitKey {
+  segments: {
+    id?: string;
+    version?: number;
+    segment_name: string;
+    actual: number;
+    zone?: string;
+    // Omitted = keep the saved department; "" = clear it.
+    department_id?: string;
+  }[]; // SEG-LIMIT: "Limit total to the Metric Actual"; omitted = true.
+  limit_total?: boolean;
 }
 
 // kpi_code === null/undefined means this is the global default band.

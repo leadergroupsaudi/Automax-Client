@@ -40,6 +40,10 @@ A modern React-based admin dashboard for incident and workflow management.
   - SIP/VoIP softphone integration
   - SMTP configuration for notifications
 
+## Engineering Standards
+
+- [Frontend engineering standards](docs/frontend-standards.md) — including **CS-02**, the debounce standard every search input must follow.
+
 ## Project Structure
 
 ```
@@ -255,6 +259,8 @@ Configuration priority:
 3. Default fallback
 
 ## Development Notes
+
+> **Coding standards:** all frontend code must follow [docs/FRONTEND_STANDARDS.md](docs/FRONTEND_STANDARDS.md) (folders, naming, components, styling, state, data fetching, forms, types, i18n, tests, PR review). In code review, cite the rule number.
 
 ### Adding New Pages
 

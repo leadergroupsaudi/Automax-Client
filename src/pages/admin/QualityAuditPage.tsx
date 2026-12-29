@@ -19,6 +19,7 @@ import { cn, getChangeSummary, getLocalizedField } from "@/lib/utils";
 import { useAuthStore } from "../../stores/authStore";
 import type { AIQualityFeedback } from "../../types";
 import i18n from "@/i18n";
+import { Select } from "@/components/form";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // ---------------------------------------------------------------------------
@@ -189,17 +190,16 @@ export default function QualityAuditPage() {
             className="w-full pl-9 pr-3 h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
           />
         </div>
-        <select
+        <Select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm px-3 focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-        >
-          {FILTER_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {i18n.language === "ar" && o.label_ar ? o.label_ar : o.label}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setStatusFilter(v)}
+          size="default"
+          className="w-48"
+          options={FILTER_OPTIONS.map((o) => ({
+            value: o.value,
+            label: i18n.language === "ar" && o.label_ar ? o.label_ar : o.label,
+          }))}
+        />
         {(search || statusFilter) && (
           <button
             onClick={() => {

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Flame, MapPin, Phone, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import {
   Modal,
   ModalBody,
@@ -128,10 +128,11 @@ export function AssociateFireStationsModal({
         </ul>
       </ModalBody>
       <ModalFooter className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>
+        <Button size="xl" variant="outline" onClick={onClose}>
           {t("common.cancel", "Cancel")}
         </Button>
         <Button
+          size="xl"
           onClick={() => onConfirm(selected)}
           disabled={selected.length === 0}
         >

@@ -26,7 +26,7 @@ import {
   Radio,
   MapPin,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { RevisionHistory } from "../../components/incidents";
 import {
   complaintApi,
@@ -44,6 +44,7 @@ import { AudioPlayer } from "../../components/common/AudioPlayer";
 import type { AvailableTransition } from "../../types";
 import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedName } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
@@ -492,8 +493,9 @@ export const ComplaintDetailPage: React.FC = () => {
             )}
           </p>
           <Button
+            size="xl"
             onClick={() => navigate("/complaints")}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
+            icon={<ArrowLeft className="w-4 h-4" />}
           >
             {t("common.backToList", "Back to List")}
           </Button>
@@ -549,10 +551,10 @@ export const ComplaintDetailPage: React.FC = () => {
                   .map((transition: any) => (
                     <Button
                       key={transition.transition.id}
-                      size="sm"
+                      size="lg"
                       variant={"outline"}
                       onClick={() => handleTransitionClick(transition)}
-                      leftIcon={<Play className="w-4 h-4" />}
+                      icon={<Play className="w-4 h-4" />}
                     >
                       {getLocalizedName(transition.transition)}
                     </Button>
@@ -561,11 +563,12 @@ export const ComplaintDetailPage: React.FC = () => {
             </div>
           )}
           <Button
+            className="text-muted-foreground"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isRefetching}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            loading={isRefetching}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.refresh", "Refresh")}
           </Button>
@@ -573,10 +576,10 @@ export const ComplaintDetailPage: React.FC = () => {
             complaint.current_state?.state_type === "terminal" && (
               <Button
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={() => evaluateMutation.mutate()}
-                isLoading={evaluateMutation.isPending}
-                leftIcon={<ThumbsUp className="w-4 h-4" />}
+                loading={evaluateMutation.isPending}
+                icon={<ThumbsUp className="w-4 h-4" />}
               >
                 {t("complaints.evaluate", "Evaluate")} (
                 {complaint.evaluation_count || 0})
@@ -738,10 +741,11 @@ export const ComplaintDetailPage: React.FC = () => {
                       </label>
                     </div>
                     <Button
+                      size="xl"
                       onClick={() => addCommentMutation.mutate()}
-                      isLoading={addCommentMutation.isPending}
+                      loading={addCommentMutation.isPending}
                       disabled={!commentText.trim()}
-                      leftIcon={<Send className="w-4 h-4" />}
+                      icon={<Send className="w-4 h-4" />}
                       className="bg-linear-to-r from-primary/90 to-accent/90 hover:from-primary hover:to-accent"
                     >
                       {t("common.send", "Send")}
@@ -1221,25 +1225,25 @@ export const ComplaintDetailPage: React.FC = () => {
                   </label>
 
                   {commentTemplates.length > 0 && (
-                    <select
+                    <Select
+                      className="mb-3"
                       value={selectedCommentTemplate}
-                      onChange={(e) =>
-                        handleCommentTemplateChange(e.target.value)
-                      }
-                      className="w-full mb-3 px-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    >
-                      <option value="">
-                        {t("common.selectComment", "Select template...")}
-                      </option>
-                      {commentTemplates.map((template) => (
-                        <option key={template.id} value={template.id}>
-                          {template.comment_text}
-                        </option>
-                      ))}
-                      <option value="other">
-                        {t("common.other", "Other")}
-                      </option>
-                    </select>
+                      onChange={(v) => handleCommentTemplateChange(v)}
+                      options={[
+                        {
+                          value: "",
+                          label: t(
+                            "common.selectComment",
+                            "Select template...",
+                          ),
+                        },
+                        ...commentTemplates.map((template) => ({
+                          value: String(template.id),
+                          label: template.comment_text,
+                        })),
+                        { value: "other", label: t("common.other", "Other") },
+                      ]}
+                    />
                   )}
 
                   {(showCommentTextarea || commentTemplates.length === 0) && (
@@ -1283,25 +1287,25 @@ export const ComplaintDetailPage: React.FC = () => {
                   </label>
 
                   {feedbackTemplates.length > 0 && (
-                    <select
+                    <Select
+                      className="mb-3"
                       value={selectedFeedbackTemplate}
-                      onChange={(e) =>
-                        handleFeedbackTemplateChange(e.target.value)
-                      }
-                      className="w-full mb-3 px-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    >
-                      <option value="">
-                        {t("common.selectFeedback", "Select template...")}
-                      </option>
-                      {feedbackTemplates.map((template) => (
-                        <option key={template.id} value={template.id}>
-                          {template.feedback_text}
-                        </option>
-                      ))}
-                      <option value="other">
-                        {t("common.other", "Other")}
-                      </option>
-                    </select>
+                      onChange={(v) => handleFeedbackTemplateChange(v)}
+                      options={[
+                        {
+                          value: "",
+                          label: t(
+                            "common.selectFeedback",
+                            "Select template...",
+                          ),
+                        },
+                        ...feedbackTemplates.map((template) => ({
+                          value: String(template.id),
+                          label: template.feedback_text,
+                        })),
+                        { value: "other", label: t("common.other", "Other") },
+                      ]}
+                    />
                   )}
 
                   {(showFeedbackTextarea || feedbackTemplates.length === 0) && (
@@ -1339,14 +1343,16 @@ export const ComplaintDetailPage: React.FC = () => {
             </div>
             <div className="flex justify-end gap-3 p-6 border-t border-[hsl(var(--border))]">
               <Button
+                size="xl"
                 variant="outline"
                 onClick={() => handleCloseTransitionModal()}
               >
                 {t("common.cancel", "Cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => handleConfirmTransition()}
-                isLoading={transitionMutation.isPending || transitionUploading}
+                loading={transitionMutation.isPending || transitionUploading}
                 className="bg-linear-to-r from-primary/90 to-accent/90 hover:from-primary hover:to-accent"
               >
                 {t("common.confirm", "Confirm")}

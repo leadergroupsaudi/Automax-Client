@@ -25,7 +25,8 @@ import type {
   ReviewCycleStatus,
   ReviewCycleCreateRequest,
 } from "../../types/review";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
@@ -234,7 +235,7 @@ export const ReviewCyclesPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <Button onClick={() => setShowCreate(true)}>
+        <Button size="xl" onClick={() => setShowCreate(true)}>
           <Plus size={16} />
           {t("goals.reviews.newCycle")}
         </Button>
@@ -242,22 +243,21 @@ export const ReviewCyclesPage: React.FC = () => {
 
       {/* Filters */}
       <div className="flex items-center gap-3 mb-4">
-        <select
+        <Select
           value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
+          onChange={(v) => {
+            setStatusFilter(v);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white"
-        >
-          <option value="">{t("goals.reviews.allStatuses")}</option>
-          <option value="draft">{t("goals.reviews.statusDraft")}</option>
-          <option value="active">{t("goals.reviews.statusActive")}</option>
-          <option value="completed">
-            {t("goals.reviews.statusCompleted")}
-          </option>
-          <option value="archived">{t("goals.reviews.statusArchived")}</option>
-        </select>
+          className="w-48"
+          options={[
+            { value: "", label: t("goals.reviews.allStatuses") },
+            { value: "draft", label: t("goals.reviews.statusDraft") },
+            { value: "active", label: t("goals.reviews.statusActive") },
+            { value: "completed", label: t("goals.reviews.statusCompleted") },
+            { value: "archived", label: t("goals.reviews.statusArchived") },
+          ]}
+        />
       </div>
 
       {/* Table */}

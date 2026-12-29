@@ -22,13 +22,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  Button,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   ModalTitle,
 } from "../../../components/ui";
+import { Button } from "@/ui/button";
 import {
   DataTable,
   type DataTableColumn,
@@ -551,8 +551,9 @@ export const ContactsList: React.FC<ContactsListProps> = ({
             {t("users.failedToLoad")}
           </h3>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -606,13 +607,12 @@ export const ContactsList: React.FC<ContactsListProps> = ({
               </button>
             )}
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
+              size="lg"
               onClick={() => refetch()}
-              isLoading={isFetching}
-              leftIcon={
-                !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-              }
+              loading={isFetching}
+              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
             >
               {t("common.refresh")}
             </Button>
@@ -1015,13 +1015,18 @@ export const ContactsList: React.FC<ContactsListProps> = ({
           </ModalBody>
           <ModalFooter>
             <Button
+              size="xl"
               type="button"
               variant="outline"
               onClick={() => setEditingContact(null)}
             >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" isLoading={updateContactMutation.isPending}>
+            <Button
+              size="xl"
+              type="submit"
+              loading={updateContactMutation.isPending}
+            >
               {t("common.save")}
             </Button>
           </ModalFooter>

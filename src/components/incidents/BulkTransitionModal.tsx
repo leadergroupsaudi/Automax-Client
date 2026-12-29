@@ -17,7 +17,8 @@ import {
   Building2,
   Search,
 } from "lucide-react";
-import { Button, Select, TreeSelect, type TreeSelectNode } from "../ui";
+import { TreeSelect, type TreeSelectNode } from "../ui";
+import { Button } from "@/ui/button";
 import {
   incidentApi,
   departmentApi,
@@ -34,6 +35,7 @@ import {
 } from "./RejectedAttachmentsList";
 import { useAttachmentPolicy } from "../../hooks/useAttachmentPolicy";
 import { cn, getLocalizedField } from "@/lib/utils";
+import { Select } from "@/components/form";
 
 interface BulkTransitionModalProps {
   isOpen: boolean;
@@ -1028,23 +1030,35 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
                             />
                           );
                         }
+                        // "multiselect" categories intentionally use a single-value Select here:
+                        // a transition sends field_changes as one string per field, and the API
+                        // links exactly one lookup value per change (a joined "A,B" would be
+                        // stored as a new, wrong value). Same behaviour as the old native <select>.
                         if (
                           (fieldType === "select" ||
                             fieldType === "multiselect") &&
                           cat?.values?.length
                         ) {
                           return (
-                            <select {...commonProps}>
-                              <option value="">{t("common.select")}</option>
-                              {cat.values
-                                .filter((v) => v.is_active)
-                                .sort((a, b) => a.sort_order - b.sort_order)
-                                .map((v) => (
-                                  <option key={v.id} value={v.code}>
-                                    {v.name}
-                                  </option>
-                                ))}
-                            </select>
+                            <Select
+                              value={commonProps.value}
+                              onChange={(val) =>
+                                setFieldValues((prev) => ({
+                                  ...prev,
+                                  [fc.field_name]: val,
+                                }))
+                              }
+                              options={[
+                                { value: "", label: t("common.select") },
+                                ...cat.values
+                                  .filter((v) => v.is_active)
+                                  .sort((a, b) => a.sort_order - b.sort_order)
+                                  .map((v) => ({
+                                    value: v.code,
+                                    label: v.name,
+                                  })),
+                              ]}
+                            />
                           );
                         }
                         return <input type="text" {...commonProps} />;
@@ -1092,7 +1106,7 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
                     value: opt,
                   }))}
                   value={readyToCloseDuration}
-                  onChange={(val) => setReadyToCloseDuration(val.target.value)}
+                  onChange={(v) => setReadyToCloseDuration(v)}
                   placeholder={t("incidents.selectDurationPlaceholder")}
                 />
               </div>
@@ -1256,12 +1270,14 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
         <div className="px-6 py-4 border-t border-[hsl(var(--border))] flex items-center justify-between gap-3 bg-[hsl(var(--muted)/0.1)]">
           <div className="flex items-center gap-2">
             <Button
+              className="text-muted-foreground"
+              size="xl"
               variant="ghost"
               onClick={handleBack}
               disabled={
                 currentStepIndex === 0 || isExecuting || results.length > 0
               }
-              leftIcon={<ChevronLeft className="w-4 h-4" />}
+              icon={<ChevronLeft className="w-4 h-4" />}
             >
               {t("common.back")}
             </Button>
@@ -1269,33 +1285,32 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
 
           <div className="flex items-center gap-3">
             {results.length === 0 && !isExecuting && (
-              <Button variant="outline" onClick={handleClose}>
+              <Button size="xl" variant="outline" onClick={handleClose}>
                 {t("common.cancel")}
               </Button>
             )}
 
             {results.length > 0 ? (
-              <Button onClick={handleClose} className="min-w-[120px]">
+              <Button size="xl" onClick={handleClose} className="min-w-[120px]">
                 {t("common.close")}
               </Button>
             ) : (
               <Button
+                size="xl"
                 disabled={
                   !canGoNext || isExecuting || imageValidation.isValidating
                 }
                 onClick={handleNext}
-                rightIcon={
-                  currentStepIndex === transitionSteps.length - 1 ? (
-                    <Play className="w-4 h-4" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4" />
-                  )
-                }
                 className="min-w-[120px]"
               >
                 {currentStepIndex === transitionSteps.length - 1
                   ? t("incidents.execute")
                   : t("common.next")}
+                {currentStepIndex === transitionSteps.length - 1 ? (
+                  <Play className="w-4 h-4" />
+                ) : (
+                  <ChevronRight className="w-4 h-4" />
+                )}
               </Button>
             )}
           </div>

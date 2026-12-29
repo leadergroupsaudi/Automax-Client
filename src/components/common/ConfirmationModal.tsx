@@ -1,12 +1,6 @@
 import React from "react";
-import {
-  Modal,
-  ModalHeader,
-  ModalTitle,
-  ModalBody,
-  ModalFooter,
-  Button,
-} from "../ui";
+import { Modal, ModalHeader, ModalTitle, ModalBody, ModalFooter } from "../ui";
+import { Button } from "@/ui/button";
 import { AlertTriangle } from "lucide-react";
 
 interface ConfirmationModalProps {
@@ -53,10 +47,20 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         <p className="text-[hsl(var(--muted-foreground))]">{message}</p>
       </ModalBody>
       <ModalFooter>
-        <Button variant="outline" onClick={onClose} disabled={isLoading}>
+        <Button
+          size="xl"
+          variant="outline"
+          onClick={onClose}
+          disabled={isLoading}
+        >
           {cancelText}
         </Button>
-        <Button variant={variant} onClick={onConfirm} isLoading={isLoading}>
+        <Button
+          size="xl"
+          variant={variant}
+          onClick={onConfirm}
+          loading={isLoading}
+        >
           {confirmText}
         </Button>
       </ModalFooter>

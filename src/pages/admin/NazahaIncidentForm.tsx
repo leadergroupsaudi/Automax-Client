@@ -17,9 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  Button,
   Card,
-  Input,
   Modal,
   ModalBody,
   ModalDescription,
@@ -28,10 +26,9 @@ import {
   ModalTitle,
   MultiSelect,
   PhoneNumberInput,
-  Select,
-  Textarea,
   TreeSelect,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { LocationPicker } from "../../components/ui/LocationPicker";
 import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { LocationData, TreeSelectNode } from "../../components/ui";
@@ -106,6 +103,7 @@ import {
   NATIONALITY_CATEGORY,
   NAZAHA_LOOKUP_CATEGORIES,
 } from "@/utils/nazaha";
+import { Input, Select, Textarea } from "@/components/form";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 type TreeNode = { id: string; children?: TreeNode[] };
@@ -1747,7 +1745,12 @@ function NazahaIncidentForm({
       {/* A draft shows its banner instead of the page title. */}
       {!draftId && (
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={handleCancel}>
+          <Button
+            className="text-muted-foreground"
+            variant="ghost"
+            size="lg"
+            onClick={handleCancel}
+          >
             <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
           </Button>
           <div>
@@ -1917,9 +1920,7 @@ function NazahaIncidentForm({
                     label={t("nazaha.concernedAuthority")}
                     required={isRequired("concerned_authority_id")}
                     value={form.concerned_authority_id}
-                    onChange={(e) =>
-                      setField("concerned_authority_id", e.target.value)
-                    }
+                    onChange={(v) => setField("concerned_authority_id", v)}
                     options={[
                       {
                         value: "",
@@ -2044,10 +2045,10 @@ function NazahaIncidentForm({
                 <Select
                   label={t("nazaha.cooperation")}
                   value={form.cooperation_status}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setField(
                       "cooperation_status",
-                      e.target.value as FormState["cooperation_status"],
+                      v as FormState["cooperation_status"],
                     )
                   }
                   required={isRequired("cooperation_status")}
@@ -2089,10 +2090,10 @@ function NazahaIncidentForm({
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="lg"
                         onClick={() => void revealReporter()}
-                        isLoading={revealing}
-                        leftIcon={<Eye className="w-4 h-4" />}
+                        loading={revealing}
+                        icon={<Eye className="w-4 h-4" />}
                       >
                         {t("nazaha.showReporter")}
                       </Button>
@@ -2116,9 +2117,7 @@ function NazahaIncidentForm({
                       <Select
                         label={t("nazaha.nationality")}
                         value={form.reporter_nationality}
-                        onChange={(e) =>
-                          setField("reporter_nationality", e.target.value)
-                        }
+                        onChange={(v) => setField("reporter_nationality", v)}
                         options={[
                           { value: "", label: t("nazaha.selectNationality") },
                           ...nationalityOptions,
@@ -2220,9 +2219,7 @@ function NazahaIncidentForm({
                       <Select
                         label={t("nazaha.gender")}
                         value={form.reporter_gender}
-                        onChange={(e) =>
-                          setField("reporter_gender", e.target.value)
-                        }
+                        onChange={(v) => setField("reporter_gender", v)}
                         options={[
                           { value: "", label: t("nazaha.selectGender") },
                           ...NAZAHA_GENDERS.map((g) => ({
@@ -2475,8 +2472,8 @@ function NazahaIncidentForm({
               <Select
                 label={t("incidents.workflow")}
                 value={form.workflow_id}
-                onChange={(e) => {
-                  setField("workflow_id", e.target.value);
+                onChange={(v) => {
+                  setField("workflow_id", v);
                   setIsAutoMatched(false);
                 }}
                 options={workflowOptions}
@@ -2578,7 +2575,7 @@ function NazahaIncidentForm({
                   <Select
                     label={t("incidents.assignee")}
                     value={form.assignee_id}
-                    onChange={(e) => setField("assignee_id", e.target.value)}
+                    onChange={(v) => setField("assignee_id", v)}
                     options={[
                       { value: "", label: t("incidents.selectAssignee") },
                       ...(assignmentMode === "manual"
@@ -2602,7 +2599,7 @@ function NazahaIncidentForm({
                   <Select
                     label={t("incidents.department")}
                     value={form.department_id}
-                    onChange={(e) => setField("department_id", e.target.value)}
+                    onChange={(v) => setField("department_id", v)}
                     options={[
                       { value: "", label: t("incidents.noDepartment") },
                       ...(departmentsData?.data || []).map((d) => ({
@@ -2638,15 +2635,17 @@ function NazahaIncidentForm({
                 {isEdit ? (
                   <>
                     <Button
+                      size="xl"
                       type="submit"
                       className="w-full"
-                      leftIcon={<Save className="w-4 h-4" />}
-                      isLoading={updateMutation.isPending}
+                      icon={<Save className="w-4 h-4" />}
+                      loading={updateMutation.isPending}
                       disabled={imageValidation.isValidating}
                     >
                       {t("nazaha.saveChanges")}
                     </Button>
                     <Button
+                      size="xl"
                       type="button"
                       variant="outline"
                       className="w-full"
@@ -2699,10 +2698,18 @@ function NazahaIncidentForm({
         </ModalHeader>
         <ModalBody>{null}</ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={() => setShowDiscard(false)}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={() => setShowDiscard(false)}
+          >
             {t("nazaha.keepEditing")}
           </Button>
-          <Button variant="destructive" onClick={() => navigate(leavePath)}>
+          <Button
+            size="xl"
+            variant="destructive"
+            onClick={() => navigate(leavePath)}
+          >
             {t("nazaha.discard")}
           </Button>
         </ModalFooter>

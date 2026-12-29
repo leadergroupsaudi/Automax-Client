@@ -59,13 +59,14 @@ import {
   ScrollText,
 } from "lucide-react";
 import {
-  Button,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   ModalTitle,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import NearbyIncidents from "../../components/incidents/NearbyIncidents";
 import { TreeSelect } from "../../components/ui/TreeSelect";
 import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
@@ -286,6 +287,10 @@ export const IncidentDetailPage: React.FC = () => {
   const isVd2 =
     window.APP_CONFIG?.CLIENT === "VD2" ||
     import.meta.env.VITE_CLIENT === "VD2";
+
+  const isEPMCL =
+    window.APP_CONFIG?.CLIENT === "EPMCL" ||
+    import.meta.env.VITE_CLIENT === "EPMCL";
 
   const canViewReports =
     isSuperAdmin || hasPermission(PERMISSIONS.REPORTS_VIEW);
@@ -1989,8 +1994,9 @@ export const IncidentDetailPage: React.FC = () => {
             {t("incidents.incidentNotFoundDesc")}
           </p>
           <Button
+            size="xl"
             onClick={() => navigate("/incidents")}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
+            icon={<ArrowLeft className="w-4 h-4" />}
           >
             {t("incidents.backToIncidents")}
           </Button>
@@ -2197,6 +2203,32 @@ export const IncidentDetailPage: React.FC = () => {
               </Link>
             </div>
           )}
+
+          {/* Linked Complaint */}
+          {incident.complaint?.id && (
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <span className="text-sm text-[hsl(var(--muted-foreground))]">
+                {t("incidents.linkedComplaint", "Linked Complaint")}:
+              </span>
+              <Link
+                to={`/complaints/${incident.complaint.id}`}
+                title={incident.complaint.title}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                {incident.complaint.incident_number ||
+                  t("incidents.viewComplaint", "View Complaint")}
+              </Link>
+              {(incident.complaint.state_name ||
+                incident.complaint.state_name_ar) && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                  {i18n.language === "ar" && incident.complaint.state_name_ar
+                    ? incident.complaint.state_name_ar
+                    : incident.complaint.state_name}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -2213,9 +2245,9 @@ export const IncidentDetailPage: React.FC = () => {
                     <Button
                       key={transition.transition.id}
                       variant="outline"
-                      size="sm"
+                      size="lg"
                       onClick={() => handleTransitionClick(transition)}
-                      leftIcon={<Play className="w-4 h-4" />}
+                      icon={<Play className="w-4 h-4" />}
                       disabled={
                         transition.transition.name?.toLowerCase() ===
                           "approve" && disableApproveTransition
@@ -2229,9 +2261,9 @@ export const IncidentDetailPage: React.FC = () => {
                 incident?.location?.name != "Default" && (
                   <Button
                     variant="outline"
-                    size="sm"
+                    size="lg"
                     onClick={() => setConvertModalOpen(true)}
-                    leftIcon={<ArrowRightLeft className="w-4 h-4" />}
+                    icon={<ArrowRightLeft className="w-4 h-4" />}
                   >
                     {t("incidents.convertToRequest", "Convert to Request")}
                   </Button>
@@ -2242,10 +2274,10 @@ export const IncidentDetailPage: React.FC = () => {
             hasPermission(PERMISSIONS.INCIDENTS_REQUEST_INFO)) && (
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => requestInfoMutation.mutate()}
-              isLoading={requestInfoMutation.isPending}
-              leftIcon={<Send className="w-4 h-4" />}
+              loading={requestInfoMutation.isPending}
+              icon={<Send className="w-4 h-4" />}
             >
               {t("incidents.requestInfo", "Request Information")}
             </Button>
@@ -2253,12 +2285,12 @@ export const IncidentDetailPage: React.FC = () => {
           {canViewReports && (
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() =>
                 isEPM940 ? setReportModalOpen(true) : handleDownloadReport()
               }
               disabled={!isEPM940 && generatingReport}
-              leftIcon={
+              icon={
                 !isEPM940 && generatingReport ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
                 ) : (
@@ -2274,27 +2306,29 @@ export const IncidentDetailPage: React.FC = () => {
           {canShareIncident && (
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => setShareModalOpen(true)}
-              leftIcon={<Share2 className="w-4 h-4" />}
+              icon={<Share2 className="w-4 h-4" />}
             >
               {t("incidents.sharePdf")}
             </Button>
           )}
           <Button
+            className="text-muted-foreground"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isRefetching}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            loading={isRefetching}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("incidents.refresh")}
           </Button>
           {canEditIncident && canEdit && (
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
-              leftIcon={<Edit2 className="w-4 h-4" />}
+              size="lg"
+              icon={<Edit2 className="w-4 h-4" />}
               onClick={() => navigate(`/incidents/${incident.id}/edit`)}
             >
               {t("incidents.edit")}
@@ -2303,9 +2337,10 @@ export const IncidentDetailPage: React.FC = () => {
           {/* Show unmerge button if this incident is a child (merged into another) */}
           {canCloneIncident && (
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
-              leftIcon={<Copy className="w-4 h-4" />}
+              size="lg"
+              icon={<Copy className="w-4 h-4" />}
               onClick={() => navigate(`/incidents/${incident.id}/clone`)}
             >
               {t("incidents.clone")}
@@ -2314,11 +2349,11 @@ export const IncidentDetailPage: React.FC = () => {
           {canMergeIncidents && incident?.is_merged && (
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => {
                 setUnmergeModalOpen(true);
               }}
-              leftIcon={<ArrowRightLeft className="w-4 h-4" />}
+              icon={<ArrowRightLeft className="w-4 h-4" />}
             >
               {t("incidents.merge.unmerge")}
             </Button>
@@ -2328,9 +2363,9 @@ export const IncidentDetailPage: React.FC = () => {
             <>
               <Button
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={() => setShowMergedIncidents(!showMergedIncidents)}
-                leftIcon={<Users className="w-4 h-4" />}
+                icon={<Users className="w-4 h-4" />}
               >
                 {t("incidents.merge.mergedIncidents")} ({mergedIncidents.length}
                 )
@@ -2338,7 +2373,7 @@ export const IncidentDetailPage: React.FC = () => {
               {showMergedIncidents && (
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   onClick={() => {
                     setBulkUnmergeModalOpen(true);
                     setSelectedForUnmerge(
@@ -2346,7 +2381,7 @@ export const IncidentDetailPage: React.FC = () => {
                       new Set(mergedIncidents.map((m: any) => m.id)),
                     );
                   }}
-                  leftIcon={<ArrowRightLeft className="w-4 h-4" />}
+                  icon={<ArrowRightLeft className="w-4 h-4" />}
                 >
                   {t("incidents.merge.bulkUnmerge")} ({mergedIncidents.length})
                 </Button>
@@ -2544,7 +2579,7 @@ export const IncidentDetailPage: React.FC = () => {
                   {selectedForUnmerge.size > 0 && (
                     <Button
                       variant="destructive"
-                      size="sm"
+                      size="lg"
                       onClick={() => setBulkUnmergeModalOpen(true)}
                     >
                       {t("incidents.merge.confirmUnmerge")} (
@@ -2595,7 +2630,7 @@ export const IncidentDetailPage: React.FC = () => {
                     </div>
                     <Button
                       variant="outline"
-                      size="sm"
+                      size="lg"
                       onClick={() => {
                         navigate(`/incidents/${merged.id}`);
                       }}
@@ -3153,7 +3188,7 @@ export const IncidentDetailPage: React.FC = () => {
                       {t("incidents.internalComment")}
                     </label>
                     <Button
-                      size="sm"
+                      size="lg"
                       onClick={() =>
                         addCommentMutation.mutate({
                           content: commentText,
@@ -3163,8 +3198,8 @@ export const IncidentDetailPage: React.FC = () => {
                       disabled={
                         !commentText.trim() || addCommentMutation.isPending
                       }
-                      isLoading={addCommentMutation.isPending}
-                      leftIcon={
+                      loading={addCommentMutation.isPending}
+                      icon={
                         !addCommentMutation.isPending ? (
                           <Send className="w-4 h-4" />
                         ) : undefined
@@ -3827,7 +3862,7 @@ export const IncidentDetailPage: React.FC = () => {
                         </div>
                         <Button
                           variant="outline"
-                          size="sm"
+                          size="lg"
                           onClick={handleVerifyNasaq}
                         >
                           {t("incidents.verifyAgain")}
@@ -3836,8 +3871,8 @@ export const IncidentDetailPage: React.FC = () => {
                     ) : !nasaqResult ? (
                       <Button
                         variant="outline"
-                        size="sm"
-                        leftIcon={<ShieldCheck className="w-4 h-4" />}
+                        size="lg"
+                        icon={<ShieldCheck className="w-4 h-4" />}
                         onClick={handleVerifyNasaq}
                       >
                         {t("incidents.verifyNasaq")}
@@ -4016,7 +4051,7 @@ export const IncidentDetailPage: React.FC = () => {
                           </span>
                           <Button
                             variant="outline"
-                            size="sm"
+                            size="lg"
                             onClick={handleVerifyNasaq}
                           >
                             {t("incidents.verifyAgain")}
@@ -4783,7 +4818,7 @@ export const IncidentDetailPage: React.FC = () => {
                   incident.reporter_phone) && (
                   <div className="pt-2 border-t border-[hsl(var(--border))]">
                     <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                      {isVd2
+                      {isVd2 || isEPMCL
                         ? t("incidents.reporter")
                         : t(
                             "incidents.callerInformation",
@@ -4854,7 +4889,7 @@ export const IncidentDetailPage: React.FC = () => {
                 )}
 
               {/* Reporter - compact */}
-              {!isVd2 && !incident.reporter_hidden ? (
+              {!isVd2 && !isEPMCL && !incident.reporter_hidden ? (
                 <div className="pt-2 border-t border-[hsl(var(--border))]">
                   <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
                     {t("incidents.reporter")}
@@ -6089,7 +6124,7 @@ export const IncidentDetailPage: React.FC = () => {
                         )}
                         <div className="space-y-3">
                           {feedbackTemplates?.length ? (
-                            <select
+                            <Select
                               value={
                                 feedbackTemplates.some(
                                   (tpl: any) =>
@@ -6099,8 +6134,8 @@ export const IncidentDetailPage: React.FC = () => {
                                   ? transitionFeedbackComment
                                   : ""
                               }
-                              onChange={(e) => {
-                                setTransitionFeedbackComment(e.target.value);
+                              onChange={(v) => {
+                                setTransitionFeedbackComment(v);
 
                                 if (transitionErrors.feedbackComment) {
                                   setTransitionErrors((prev) => ({
@@ -6109,18 +6144,17 @@ export const IncidentDetailPage: React.FC = () => {
                                   }));
                                 }
                               }}
-                              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                            >
-                              <option value="">
-                                {t("common.selectFeedback")}
-                              </option>
-
-                              {feedbackTemplates.map((tpl: any) => (
-                                <option key={tpl.id} value={tpl.feedback_text}>
-                                  {tpl.feedback_text}
-                                </option>
-                              ))}
-                            </select>
+                              options={[
+                                {
+                                  value: "",
+                                  label: t("common.selectFeedback"),
+                                },
+                                ...feedbackTemplates.map((tpl: any) => ({
+                                  value: tpl.feedback_text,
+                                  label: tpl.feedback_text,
+                                })),
+                              ]}
+                            />
                           ) : (
                             <textarea
                               value={transitionFeedbackComment}
@@ -6171,14 +6205,15 @@ export const IncidentDetailPage: React.FC = () => {
                             </label>
                             {fc.field_name === "priority" && (
                               <>
-                                <select
+                                <Select
+                                  invalid={!!transitionErrors[fc.field_name]}
                                   value={
                                     transitionFieldValues[fc.field_name] || ""
                                   }
-                                  onChange={(e) => {
+                                  onChange={(v) => {
                                     setTransitionFieldValues((prev) => ({
                                       ...prev,
-                                      [fc.field_name]: e.target.value,
+                                      [fc.field_name]: v,
                                     }));
                                     if (transitionErrors[fc.field_name])
                                       setTransitionErrors((prev) => ({
@@ -6186,27 +6221,27 @@ export const IncidentDetailPage: React.FC = () => {
                                         [fc.field_name]: "",
                                       }));
                                   }}
-                                  className={`w-full px-3 py-2 text-sm bg-[hsl(var(--background))] border rounded-lg text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] ${transitionErrors[fc.field_name] ? "border-red-500" : "border-[hsl(var(--border))]"}`}
-                                >
-                                  <option value="">
-                                    {t("incidents.selectPriority")}
-                                  </option>
-                                  <option value="1">
-                                    {t("priorities.low")}
-                                  </option>
-                                  <option value="2">
-                                    {t("priorities.medium")}
-                                  </option>
-                                  <option value="3">
-                                    {t("priorities.high")}
-                                  </option>
-                                  <option value="4">
-                                    {t("priorities.urgent")}
-                                  </option>
-                                  <option value="5">
-                                    {t("priorities.critical")}
-                                  </option>
-                                </select>
+                                  options={[
+                                    {
+                                      value: "",
+                                      label: t("incidents.selectPriority"),
+                                    },
+                                    { value: "1", label: t("priorities.low") },
+                                    {
+                                      value: "2",
+                                      label: t("priorities.medium"),
+                                    },
+                                    { value: "3", label: t("priorities.high") },
+                                    {
+                                      value: "4",
+                                      label: t("priorities.urgent"),
+                                    },
+                                    {
+                                      value: "5",
+                                      label: t("priorities.critical"),
+                                    },
+                                  ]}
+                                />
                                 {transitionErrors[fc.field_name] && (
                                   <p className="text-xs text-red-500 mt-1">
                                     {transitionErrors[fc.field_name]}
@@ -6417,32 +6452,33 @@ export const IncidentDetailPage: React.FC = () => {
                                     ) : (fieldType === "select" ||
                                         fieldType === "multiselect") &&
                                       cat?.values?.length ? (
-                                      <select
+                                      <Select
+                                        invalid={
+                                          !!transitionErrors[fc.field_name]
+                                        }
                                         value={
                                           transitionFieldValues[
                                             fc.field_name
                                           ] || ""
                                         }
-                                        onChange={(e) =>
-                                          handleChange(e.target.value)
-                                        }
-                                        className={baseClass}
-                                      >
-                                        <option value="">
-                                          {t("common.select")}
-                                        </option>
-                                        {cat.values
-                                          .filter((v) => v.is_active)
-                                          .sort(
-                                            (a, b) =>
-                                              a.sort_order - b.sort_order,
-                                          )
-                                          .map((v) => (
-                                            <option key={v.id} value={v.code}>
-                                              {v.name}
-                                            </option>
-                                          ))}
-                                      </select>
+                                        onChange={(v) => handleChange(v)}
+                                        options={[
+                                          {
+                                            value: "",
+                                            label: t("common.select"),
+                                          },
+                                          ...cat.values
+                                            .filter((v) => v.is_active)
+                                            .sort(
+                                              (a, b) =>
+                                                a.sort_order - b.sort_order,
+                                            )
+                                            .map((v) => ({
+                                              value: v.code,
+                                              label: v.name,
+                                            })),
+                                        ]}
+                                      />
                                     ) : (
                                       <input
                                         type="text"
@@ -6479,27 +6515,25 @@ export const IncidentDetailPage: React.FC = () => {
                           "The incident will automatically revert if not closed within the selected period.",
                         )}
                       </p>
-                      <select
+                      <Select
+                        invalid={!!transitionErrors.duration}
                         value={readyToCloseDuration}
-                        onChange={(e) => {
-                          setReadyToCloseDuration(e.target.value);
+                        onChange={(v) => {
+                          setReadyToCloseDuration(v);
                           if (transitionErrors.duration)
                             setTransitionErrors((prev) => ({
                               ...prev,
                               duration: "",
                             }));
                         }}
-                        className={`w-full px-3 py-2 text-sm bg-[hsl(var(--background))] border rounded-lg text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] ${transitionErrors.duration ? "border-red-500" : "border-[hsl(var(--border))]"}`}
-                      >
-                        <option value="">
-                          {t("incidents.selectDuration")}
-                        </option>
-                        {readyToCloseDurationOptions.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {localizeDurationLabel(opt, t)}
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          { value: "", label: t("incidents.selectDuration") },
+                          ...readyToCloseDurationOptions.map((opt) => ({
+                            value: opt,
+                            label: localizeDurationLabel(opt, t),
+                          })),
+                        ]}
+                      />
                       {transitionErrors.duration && (
                         <p className="text-xs text-red-500 mt-1">
                           {transitionErrors.duration}
@@ -6513,28 +6547,24 @@ export const IncidentDetailPage: React.FC = () => {
                     <>
                       {!!commentTemplates?.length && (
                         <div className="mb-3">
-                          <select
+                          <Select
                             value={transitionComment}
-                            onChange={(e) => {
-                              setTransitionComment(e.target.value);
+                            onChange={(v) => {
+                              setTransitionComment(v);
                               if (transitionErrors.comment)
                                 setTransitionErrors((prev) => ({
                                   ...prev,
                                   comment: "",
                                 }));
                             }}
-                            className="w-full px-4 py-3 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                          >
-                            <option value="">
-                              {t("common.selectComment")}
-                            </option>
-
-                            {commentTemplates.map((tpl: any) => (
-                              <option key={tpl.id} value={tpl.comment_text}>
-                                {tpl.comment_text}
-                              </option>
-                            ))}
-                          </select>
+                            options={[
+                              { value: "", label: t("common.selectComment") },
+                              ...commentTemplates.map((tpl: any) => ({
+                                value: tpl.comment_text,
+                                label: tpl.comment_text,
+                              })),
+                            ]}
+                          />
                         </div>
                       )}
 
@@ -6567,16 +6597,26 @@ export const IncidentDetailPage: React.FC = () => {
                 </div>
                 {/* Wizard footer */}
                 <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                  <Button variant="ghost" onClick={closeTransitionModal}>
+                  <Button
+                    className="text-muted-foreground"
+                    size="xl"
+                    variant="ghost"
+                    onClick={closeTransitionModal}
+                  >
                     {t("incidents.cancel")}
                   </Button>
                   <div className="flex gap-2">
                     {transitionStep > 0 && (
-                      <Button variant="outline" onClick={handleStepBack}>
+                      <Button
+                        size="xl"
+                        variant="outline"
+                        onClick={handleStepBack}
+                      >
                         {t("common.back")}
                       </Button>
                     )}
                     <Button
+                      size="xl"
                       onClick={handleStepNext}
                       disabled={
                         currentStepKey === "attachment" &&
@@ -6585,11 +6625,11 @@ export const IncidentDetailPage: React.FC = () => {
                             isTransitionAttachmentOversized,
                           ))
                       }
-                      isLoading={
+                      loading={
                         isLastStep &&
                         (transitionMutation.isPending || transitionUploading)
                       }
-                      leftIcon={
+                      icon={
                         isLastStep &&
                         !(
                           transitionMutation.isPending || transitionUploading
@@ -6633,28 +6673,29 @@ export const IncidentDetailPage: React.FC = () => {
               <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                 {t("incidents.selectAssignee")}
               </label>
-              <select
+              <Select
                 value={selectedAssignee}
-                onChange={(e) => setSelectedAssignee(e.target.value)}
-                className="w-full px-4 py-3 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              >
-                <option value="">{t("incidents.selectUser")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {withCallStatusDot(
+                onChange={(v) => setSelectedAssignee(v)}
+                options={[
+                  { value: "", label: t("incidents.selectUser") },
+                  ...(usersData?.data ?? []).map((user: UserType) => ({
+                    value: String(user.id),
+                    label: withCallStatusDot(
                       `${
                         user.first_name
                           ? `${user.first_name} ${user.last_name || ""}`
                           : user.username
                       } (${user.email})`,
                       user.call_status,
-                    )}
-                  </option>
-                ))}
-              </select>
+                    ),
+                  })),
+                ]}
+              />
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => {
                   setAssignModalOpen(false);
@@ -6664,10 +6705,11 @@ export const IncidentDetailPage: React.FC = () => {
                 {t("incidents.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => assignMutation.mutate(selectedAssignee)}
                 disabled={!selectedAssignee}
-                isLoading={assignMutation.isPending}
-                leftIcon={
+                loading={assignMutation.isPending}
+                icon={
                   !assignMutation.isPending ? (
                     <User className="w-4 h-4" />
                   ) : undefined
@@ -7039,6 +7081,8 @@ export const IncidentDetailPage: React.FC = () => {
           </ModalBody>
           <ModalFooter>
             <Button
+              className="text-muted-foreground"
+              size="xl"
               variant="ghost"
               onClick={() => setReportModalOpen(false)}
               disabled={generatingReport}
@@ -7046,9 +7090,10 @@ export const IncidentDetailPage: React.FC = () => {
               {t("common.cancel", "Cancel")}
             </Button>
             <Button
+              size="xl"
               onClick={handleDownloadReport}
-              isLoading={generatingReport}
-              leftIcon={
+              loading={generatingReport}
+              icon={
                 generatingReport ? undefined : <Download className="w-4 h-4" />
               }
             >

@@ -21,6 +21,7 @@ import type {
 import type { Classification } from "../../../types";
 import { classificationApi } from "../../../api/admin";
 import { HierarchicalTreeSelect, type TreeNode } from "../../../components/ui";
+import { Select } from "@/components/form";
 import { t } from "i18next";
 
 const inputCls =
@@ -213,20 +214,21 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
           <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
             Script <span className="text-[hsl(var(--destructive))]">*</span>
           </label>
-          <select
+          <Select
             value={form.integration_script_id}
-            onChange={(e) =>
-              setForm({ ...form, integration_script_id: e.target.value })
-            }
-            className={inputCls}
-          >
-            <option value="">Select script…</option>
-            {scriptList.map((s) => (
-              <option key={s.id} value={s.id}>
-                [{s.script_type === "javascript" ? "JS" : "HTTP"}] {s.name}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setForm({ ...form, integration_script_id: v })}
+            options={[
+              { value: "", label: "Select script…" },
+              ...scriptList.map((s) => ({
+                value: String(s.id),
+                label: (
+                  <>
+                    [{s.script_type === "javascript" ? "JS" : "HTTP"}] {s.name}
+                  </>
+                ),
+              })),
+            ]}
+          />
           {scriptList.length === 0 && (
             <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
               No active scripts. Create one in Integration Scripts first.
@@ -240,20 +242,20 @@ const TriggerForm: React.FC<TriggerFormProps> = ({
             <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
               Fire on
             </label>
-            <select
+            <Select
               value={(stateForm as WorkflowStateTriggerRequest).trigger_on}
-              onChange={(e) =>
+              onChange={(v) =>
                 setStateForm({
                   ...stateForm,
-                  trigger_on: e.target.value as "enter" | "exit" | "both",
+                  trigger_on: v as "enter" | "exit" | "both",
                 })
               }
-              className={inputCls}
-            >
-              <option value="enter">State Enter</option>
-              <option value="exit">State Exit</option>
-              <option value="both">Both (Enter & Exit)</option>
-            </select>
+              options={[
+                { value: "enter", label: "State Enter" },
+                { value: "exit", label: "State Exit" },
+                { value: "both", label: "Both (Enter & Exit)" },
+              ]}
+            />
           </div>
         )}
 

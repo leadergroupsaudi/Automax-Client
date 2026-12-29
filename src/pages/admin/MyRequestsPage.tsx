@@ -18,7 +18,7 @@ import {
   UserCheck,
   PenLine,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { incidentApi } from "../../api/admin";
 import type { Incident } from "../../types";
 import { cn } from "@/lib/utils";
@@ -122,8 +122,9 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
             {t("requests.errorLoadingMine")}
           </p>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -152,12 +153,10 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isFetching}
-            leftIcon={
-              !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-            }
+            loading={isFetching}
+            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
           >
             {t("common.refresh")}
           </Button>
@@ -254,7 +253,11 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
                   : t("requests.noCreatedRequests")}
             </p>
             {searchTerm && (
-              <Button variant="outline" onClick={() => setSearchTerm("")}>
+              <Button
+                size="xl"
+                variant="outline"
+                onClick={() => setSearchTerm("")}
+              >
                 {t("requests.clearSearch")}
               </Button>
             )}
@@ -404,9 +407,10 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <Button
+                            className="text-muted-foreground"
                             variant="ghost"
-                            size="sm"
-                            leftIcon={<Eye className="w-4 h-4" />}
+                            size="lg"
+                            icon={<Eye className="w-4 h-4" />}
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/requests/${request.id}`);

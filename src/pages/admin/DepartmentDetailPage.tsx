@@ -24,7 +24,7 @@ import {
   ChevronRight,
   Check,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import {
   departmentApi,
   locationApi,
@@ -40,9 +40,16 @@ import type {
   DepartmentUpdateRequest,
 } from "../../types";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
+import { useDebounce } from "@/hooks/useDebounce";
+import {
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MIN_CHARS,
+  searchTermFor,
+} from "@/constants/search";
 
 interface EditFormData {
   name: string;
@@ -183,10 +190,13 @@ export const DepartmentDetailPage: React.FC = () => {
     enabled: !!id,
   });
 
+  const debouncedUserSearch = useDebounce(userSearchTerm, SEARCH_DEBOUNCE_MS);
+  const userSearchFilter = searchTermFor(debouncedUserSearch);
+
   const { data: userSearchData, isFetching: userSearchFetching } = useQuery({
-    queryKey: ["admin", "user-search-dept", userSearchTerm],
-    queryFn: () => userApi.list(1, 20, userSearchTerm),
-    enabled: userSearchTerm.trim().length >= 2,
+    queryKey: ["admin", "user-search-dept", userSearchFilter],
+    queryFn: () => userApi.list(1, 20, userSearchFilter),
+    enabled: userSearchFilter.length >= SEARCH_MIN_CHARS,
   });
 
   const currentDeptUserIds = new Set(
@@ -211,7 +221,7 @@ export const DepartmentDetailPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "dept-users", id] });
       queryClient.invalidateQueries({
-        queryKey: ["admin", "user-search-dept", userSearchTerm],
+        queryKey: ["admin", "user-search-dept", userSearchFilter],
       });
       toast.success("User added to department");
     },
@@ -417,8 +427,9 @@ export const DepartmentDetailPage: React.FC = () => {
             {t("departments.departmentNotFoundDesc")}
           </p>
           <Button
+            size="xl"
             onClick={() => navigate("/admin/departments")}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
+            icon={<ArrowLeft className="w-4 h-4" />}
           >
             {t("departments.backToDepartments")}
           </Button>
@@ -488,9 +499,10 @@ export const DepartmentDetailPage: React.FC = () => {
         </div>
         {canEditDepartment && (
           <Button
+            size="xl"
             variant="outline"
             onClick={openEditModal}
-            leftIcon={<Edit2 className="w-4 h-4" />}
+            icon={<Edit2 className="w-4 h-4" />}
           >
             {t("departments.editDepartment")}
           </Button>
@@ -684,6 +696,7 @@ export const DepartmentDetailPage: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-2">
                     <Button
+                      size="xl"
                       variant="outline"
                       type="button"
                       onClick={() => setEditingLocations(false)}
@@ -691,6 +704,7 @@ export const DepartmentDetailPage: React.FC = () => {
                       {t("common.cancel")}
                     </Button>
                     <Button
+                      size="xl"
                       type="button"
                       onClick={() =>
                         saveLocationsMutation.mutate(tempLocationIds)
@@ -833,6 +847,7 @@ export const DepartmentDetailPage: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-2">
                     <Button
+                      size="xl"
                       variant="outline"
                       type="button"
                       onClick={() => setEditingClassifications(false)}
@@ -840,6 +855,7 @@ export const DepartmentDetailPage: React.FC = () => {
                       {t("common.cancel")}
                     </Button>
                     <Button
+                      size="xl"
                       type="button"
                       onClick={() =>
                         saveClassificationsMutation.mutate(
@@ -1021,6 +1037,7 @@ export const DepartmentDetailPage: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-2">
                     <Button
+                      size="xl"
                       variant="outline"
                       type="button"
                       onClick={() => setEditingRoles(false)}
@@ -1028,6 +1045,7 @@ export const DepartmentDetailPage: React.FC = () => {
                       {t("common.cancel")}
                     </Button>
                     <Button
+                      size="xl"
                       type="button"
                       onClick={() => saveRolesMutation.mutate(tempRoleIds)}
                       disabled={saveRolesMutation.isPending}
@@ -1651,25 +1669,25 @@ export const DepartmentDetailPage: React.FC = () => {
                     <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                       {t("departments.supervisor")}
                     </label>
-                    <select
+                    <Select
                       value={editForm.supervisor_id}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setEditForm({
                           ...editForm,
-                          supervisor_id: e.target.value,
+                          supervisor_id: v,
                         })
                       }
-                      className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-                    >
-                      <option value="">{t("departments.noSupervisor")}</option>
-                      {supervisorUsers?.data?.map((user: User) => (
-                        <option key={user.id} value={user.id}>
-                          {user.first_name || user.last_name
-                            ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
-                            : user.username}
-                        </option>
-                      ))}
-                    </select>
+                      options={[
+                        { value: "", label: t("departments.noSupervisor") },
+                        ...(supervisorUsers?.data?.map((user: User) => ({
+                          value: String(user.id),
+                          label:
+                            user.first_name || user.last_name
+                              ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
+                              : user.username,
+                        })) ?? []),
+                      ]}
+                    />
                   </div>
 
                   {/* Locations */}
@@ -1765,6 +1783,7 @@ export const DepartmentDetailPage: React.FC = () => {
                 {/* Modal Footer */}
                 <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))]">
                   <Button
+                    size="xl"
                     variant="outline"
                     type="button"
                     onClick={() => setIsEditModalOpen(false)}
@@ -1772,6 +1791,7 @@ export const DepartmentDetailPage: React.FC = () => {
                     {t("common.cancel")}
                   </Button>
                   <Button
+                    size="xl"
                     type="submit"
                     onClick={handleEditSubmit}
                     disabled={updateMutation.isPending}

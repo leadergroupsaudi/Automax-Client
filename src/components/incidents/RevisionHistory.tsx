@@ -15,7 +15,8 @@ import {
   GitMerge,
 } from "lucide-react";
 import { cn, getLocalizedField } from "@/lib/utils";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { incidentApi } from "../../api/admin";
 import type {
   IncidentFieldChange,
@@ -201,25 +202,24 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
       {/* Header with filters and actions */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="relative">
-            <select
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+            <Select
+              size="default"
+              className="w-48"
               value={filterType}
-              onChange={(e) => {
-                setFilterType(
-                  e.target.value as IncidentRevisionActionType | "",
-                );
+              onChange={(v) => {
+                setFilterType(v as IncidentRevisionActionType | "");
                 setPage(1);
               }}
-              className="pl-8 pr-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-            >
-              <option value="">{t("revisionHistory.allActions")}</option>
-              {Object.entries(actionTypeLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+              options={[
+                { value: "", label: t("revisionHistory.allActions") },
+                ...Object.entries(actionTypeLabels).map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+              ]}
+            />
           </div>
           {totalItems > 0 && (
             <span className="text-sm text-[hsl(var(--muted-foreground))]">
@@ -232,11 +232,12 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <Button
+            className="text-muted-foreground"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
             disabled={isFetching}
-            leftIcon={
+            icon={
               <RefreshCw
                 className={cn("w-4 h-4", isFetching && "animate-spin")}
               />
@@ -246,10 +247,10 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
           </Button>
           <Button
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={handleExport}
             disabled={revisions.length === 0}
-            leftIcon={<Download className="w-4 h-4" />}
+            icon={<Download className="w-4 h-4" />}
           >
             {t("common.export")}
           </Button>
@@ -502,7 +503,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               disabled={page === 1}
               onClick={() => setPage(page - 1)}
             >
@@ -510,7 +511,7 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               disabled={page === totalPages}
               onClick={() => setPage(page + 1)}
             >

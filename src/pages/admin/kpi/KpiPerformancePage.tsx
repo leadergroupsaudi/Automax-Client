@@ -16,7 +16,8 @@ import {
 } from "../../../hooks/useKpi";
 import { getBandColor, BAND_BAR_CLASS } from "../../../utils/kpiBand";
 import { usePermissions } from "../../../hooks/usePermissions";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { AddPerformanceActualModal } from "../../../components/kpi/AddPerformanceActualModal";
 import type { KpiPerformance, KPIPerfStatus } from "../../../types/kpi";
 
@@ -108,7 +109,8 @@ export const KpiPerformancePage: React.FC = () => {
         </div>
         {canSubmitKpiPerformance() && (
           <Button
-            leftIcon={<Plus className="w-4 h-4" />}
+            size="xl"
+            icon={<Plus className="w-4 h-4" />}
             onClick={() => setShowAddActual(true)}
           >
             {t("kpi.performance.addActual.title")}
@@ -131,20 +133,15 @@ export const KpiPerformancePage: React.FC = () => {
             className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
           />
         </div>
-        <select
+        <Select
           value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
+          onChange={(v) => {
+            setStatusFilter(v);
             setPage(1);
           }}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {statusFilters.map((f) => (
-            <option key={f.value} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+          className="w-48"
+          options={statusFilters}
+        />
       </div>
 
       {/* Table */}

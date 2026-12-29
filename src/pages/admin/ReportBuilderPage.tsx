@@ -13,7 +13,7 @@ import {
   RotateCcw,
   FolderOpen,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import {
   DataSourceSelector,
   ColumnSelector,
@@ -726,8 +726,9 @@ export const ReportBuilderPage: React.FC = () => {
           {templates.length > 0 && (
             <div className="relative group">
               <Button
+                size="xl"
                 variant="outline"
-                leftIcon={<FolderOpen className="w-4 h-4" />}
+                icon={<FolderOpen className="w-4 h-4" />}
               >
                 {t("reports.loadTemplate")}
                 <ChevronDown className="w-4 h-4 ltr:ml-1 rtl:mr-1" />
@@ -758,9 +759,10 @@ export const ReportBuilderPage: React.FC = () => {
           )}
 
           <Button
+            size="xl"
             variant="outline"
             onClick={resetForm}
-            leftIcon={<RotateCcw className="w-4 h-4" />}
+            icon={<RotateCcw className="w-4 h-4" />}
           >
             {t("reports.reset")}
           </Button>
@@ -858,30 +860,31 @@ export const ReportBuilderPage: React.FC = () => {
       {dataSource && (
         <div className="flex flex-wrap items-center gap-3 p-4 bg-[hsl(var(--muted)/0.3)] rounded-xl border border-[hsl(var(--border))]">
           <Button
+            size="xl"
             onClick={generateReport}
             disabled={!canGenerate}
-            isLoading={isPreviewLoading}
-            leftIcon={
-              !isPreviewLoading ? <Play className="w-4 h-4" /> : undefined
-            }
+            loading={isPreviewLoading}
+            icon={!isPreviewLoading ? <Play className="w-4 h-4" /> : undefined}
           >
             {t("reports.generateReport")}
           </Button>
           <Button
+            size="xl"
             variant="outline"
             onClick={() => setShowSaveDialog(true)}
             disabled={!canGenerate}
-            leftIcon={<Save className="w-4 h-4" />}
+            icon={<Save className="w-4 h-4" />}
           >
             {loadedTemplate
               ? t("reports.updateTemplate")
               : t("reports.saveTemplate")}
           </Button>
           <Button
+            size="xl"
             variant="outline"
             onClick={() => setShowExportDialog(true)}
             disabled={!canExport}
-            leftIcon={<Download className="w-4 h-4" />}
+            icon={<Download className="w-4 h-4" />}
           >
             {t("reports.export")}
           </Button>

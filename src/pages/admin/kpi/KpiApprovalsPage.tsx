@@ -19,14 +19,14 @@ import {
 } from "../../../hooks/useKpi";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { kpiTransitionPermissionCode } from "../../../utils/kpiTransitionPermission";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
 import { Modal } from "../../../components/ui/Modal";
-import { Input } from "../../../components/ui/Input";
 import type {
   KpiPerformance,
   KPIPerfStatus,
   WorkflowTransitionBrief,
 } from "../../../types/kpi";
+import { Input } from "@/components/form";
 
 const statusColorMap: Record<KPIPerfStatus, string> = {
   draft: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
@@ -91,7 +91,7 @@ const PerformanceRow: React.FC<{
           </button>
           {["submitted", "under_review"].includes(perf.status) &&
             canReviewKpiPerformance() && (
-              <Button size="sm" onClick={() => onReview(perf)}>
+              <Button size="lg" onClick={() => onReview(perf)}>
                 {t("kpi.approvals.review")}
               </Button>
             )}
@@ -345,6 +345,7 @@ export const KpiApprovalsPage: React.FC = () => {
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button
+              size="xl"
               variant="outline"
               onClick={() => {
                 setTransitionTarget(null);
@@ -354,6 +355,7 @@ export const KpiApprovalsPage: React.FC = () => {
               {t("common.cancel")}
             </Button>
             <Button
+              size="xl"
               onClick={handleTransition}
               disabled={transitionPerf.isPending}
             >

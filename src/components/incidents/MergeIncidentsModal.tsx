@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { X, AlertCircle, Crown } from "lucide-react";
 import { incidentMergeApi } from "../../api/admin";
 import type { Incident, IncidentMergeOption } from "../../types";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 
 interface MergeIncidentsModalProps {
   isOpen: boolean;
@@ -217,14 +217,20 @@ export const MergeIncidentsModal: React.FC<MergeIncidentsModalProps> = ({
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 p-6 border-t bg-card rounded-b-lg">
-          <Button variant="outline" onClick={onClose} disabled={isMerging}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={onClose}
+            disabled={isMerging}
+          >
             {t("common.cancel")}
           </Button>
           {validationResult?.canMerge && (
             <Button
+              size="xl"
               variant="default"
               onClick={handleMerge}
-              isLoading={isMerging}
+              loading={isMerging}
               disabled={!masterIncidentId}
             >
               {t("incidents.merge.confirmMerge")}

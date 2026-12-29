@@ -15,6 +15,7 @@ import type {
 } from "../../types/goal";
 import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
+import { Select } from "@/components/form";
 import { CalendarDateInput } from "../../components/ui/CalendarDateInput";
 
 const flattenCategories = (
@@ -245,28 +246,34 @@ export const GoalEditPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.create.fields.category")}
               </label>
-              <select
+              <Select
                 value={form.category_id ?? ""}
-                onChange={(e) =>
+                onChange={(v) =>
                   setForm((prev) => ({
                     ...prev,
-                    category_id: e.target.value,
+                    category_id: v,
                   }))
                 }
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                <option value="">
-                  {flatCategories.length === 0
-                    ? t("goals.create.fields.noCategories")
-                    : t("goals.create.fields.noneCategory")}
-                </option>
-                {flatCategories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {"— ".repeat(cat.depth)}
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+                className="w-full"
+                options={[
+                  {
+                    value: "",
+                    label:
+                      flatCategories.length === 0
+                        ? t("goals.create.fields.noCategories")
+                        : t("goals.create.fields.noneCategory"),
+                  },
+                  ...flatCategories.map((cat) => ({
+                    value: String(cat.id),
+                    label: (
+                      <>
+                        {"— ".repeat(cat.depth)}
+                        {cat.name}
+                      </>
+                    ),
+                  })),
+                ]}
+              />
               {form.category && !form.category_id && (
                 <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
                   {t("goals.create.fields.legacyCategoryHint", {
@@ -282,20 +289,16 @@ export const GoalEditPage: React.FC = () => {
                 {t("goals.create.fields.priority")}{" "}
                 <span className="text-red-500">*</span>
               </label>
-              <select
+              <Select
                 value={form.priority ?? "Medium"}
-                onChange={(e) =>
-                  handleChange("priority", e.target.value as GoalPriority)
-                }
+                onChange={(v) => handleChange("priority", v as GoalPriority)}
                 required
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                {GOAL_PRIORITY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                className="w-full"
+                options={GOAL_PRIORITY_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+              />
             </div>
 
             {/* Owner */}
@@ -304,19 +307,23 @@ export const GoalEditPage: React.FC = () => {
                 {t("goals.create.fields.owner")}{" "}
                 <span className="text-red-500">*</span>
               </label>
-              <select
+              <Select
                 value={form.owner_id ?? ""}
-                onChange={(e) => handleChange("owner_id", e.target.value)}
+                onChange={(v) => handleChange("owner_id", v)}
                 required
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                <option value="">{t("goals.create.fields.selectOwner")}</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.first_name} {u.last_name} ({u.email})
-                  </option>
-                ))}
-              </select>
+                className="w-full"
+                options={[
+                  { value: "", label: t("goals.create.fields.selectOwner") },
+                  ...users.map((u) => ({
+                    value: String(u.id),
+                    label: (
+                      <>
+                        {u.first_name} {u.last_name} ({u.email})
+                      </>
+                    ),
+                  })),
+                ]}
+              />
             </div>
 
             {/* Department */}
@@ -324,20 +331,18 @@ export const GoalEditPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.create.fields.department")}
               </label>
-              <select
+              <Select
                 value={form.department_id ?? ""}
-                onChange={(e) => handleChange("department_id", e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                <option value="">
-                  {t("goals.create.fields.noDepartment")}
-                </option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => handleChange("department_id", v)}
+                className="w-full"
+                options={[
+                  { value: "", label: t("goals.create.fields.noDepartment") },
+                  ...departments.map((d) => ({
+                    value: String(d.id),
+                    label: d.name,
+                  })),
+                ]}
+              />
             </div>
 
             {/* Parent Goal */}

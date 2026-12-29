@@ -23,17 +23,17 @@ import {
   MessageSquare,
 } from "lucide-react";
 import {
-  Button,
-  Input,
   Card,
   Modal,
   ModalHeader,
   ModalTitle,
   ModalBody,
 } from "../components/ui";
+import { Button } from "@/ui/button";
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { getOtpSendErrorMessage, otpApi } from "../api/otp";
+import { Input } from "@/components/form";
 import { useCalendarDate } from "../hooks/useCalendarDate";
 
 const profileSchema = z.object({
@@ -511,8 +511,8 @@ export const ProfilePage: React.FC = () => {
               {!isEditing && (
                 <Button
                   variant="outline"
-                  size="sm"
-                  leftIcon={<Edit3 className="w-4 h-4" />}
+                  size="lg"
+                  icon={<Edit3 className="w-4 h-4" />}
                   onClick={() => setIsEditing(true)}
                   className="shrink-0"
                 >
@@ -583,13 +583,15 @@ export const ProfilePage: React.FC = () => {
 
                 <div className="flex gap-3 pt-2">
                   <Button
+                    size="xl"
                     type="submit"
-                    isLoading={isLoading}
-                    leftIcon={!isLoading && <Save className="w-4 h-4" />}
+                    loading={isLoading}
+                    icon={!isLoading && <Save className="w-4 h-4" />}
                   >
                     {t("profile.saveChanges")}
                   </Button>
                   <Button
+                    size="xl"
                     type="button"
                     variant="outline"
                     onClick={handleCancel}
@@ -821,9 +823,10 @@ export const ProfilePage: React.FC = () => {
                   />
 
                   <Button
+                    size="xl"
                     className="w-full h-12 text-base font-bold"
                     onClick={handleVerifyOtp}
-                    isLoading={otpLoading}
+                    loading={otpLoading}
                     disabled={otp.length !== 6 || otpLoading}
                   >
                     {t("profile.verifyCode")}

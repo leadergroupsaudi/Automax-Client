@@ -22,7 +22,8 @@ import {
   useKpiMetricsByCode,
   useKpiAccess,
 } from "../../../hooks/useKpi";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { Modal } from "../../../components/ui/Modal";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { PERMISSIONS } from "../../../constants/permissions";
@@ -823,7 +824,8 @@ export const KpiTargetsPage: React.FC = () => {
               </Link>
             )}
             <Button
-              leftIcon={<Plus className="w-4 h-4" />}
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
               onClick={handleOpenCreate}
             >
               {t("kpi.targets.setTarget")}
@@ -838,17 +840,15 @@ export const KpiTargetsPage: React.FC = () => {
             <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Year
             </label>
-            <select
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-              className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {yearOptions.map((y) => (
-                <option key={y.value} value={y.value}>
-                  {y.label}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={String(year)}
+              onChange={(v) => setYear(Number(v))}
+              className="min-w-32"
+              options={yearOptions.map((y) => ({
+                value: String(y.value),
+                label: y.label,
+              }))}
+            />
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -877,54 +877,50 @@ export const KpiTargetsPage: React.FC = () => {
             <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Metric
             </label>
-            <select
+            <Select
               value={pendingMetricFilter}
-              onChange={(e) => setPendingMetricFilter(e.target.value)}
-              className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">All Metrics</option>
-              {(kpiMetrics ?? []).map((m: any) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setPendingMetricFilter(v)}
+              className="min-w-48"
+              options={[
+                { value: "", label: "All Metrics" },
+                ...(kpiMetrics ?? []).map((m: any) => ({
+                  value: String(m.id),
+                  label: m.name,
+                })),
+              ]}
+            />
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Period
             </label>
-            <select
+            <Select
               value={pendingPeriodFilter}
-              onChange={(e) => setPendingPeriodFilter(e.target.value)}
-              className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">All periods</option>
-              {periodOptions.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setPendingPeriodFilter(v)}
+              className="min-w-40"
+              options={[
+                { value: "", label: "All periods" },
+                ...periodOptions.map((p) => ({
+                  value: p.value,
+                  label: p.label,
+                })),
+              ]}
+            />
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Status
             </label>
-            <select
+            <Select
               value={pendingStatusFilter}
-              onChange={(e) => setPendingStatusFilter(e.target.value)}
-              className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">All</option>
-              {TARGET_STATUS_OPTIONS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setPendingStatusFilter(v)}
+              className="min-w-40"
+              options={[{ value: "", label: "All" }, ...TARGET_STATUS_OPTIONS]}
+            />
           </div>
-          <Button onClick={handleApplyFilters}>Apply</Button>
+          <Button size="xl" onClick={handleApplyFilters}>
+            Apply
+          </Button>
           {(kpiCodeFilter || metricFilter || periodFilter || statusFilter) && (
             <button
               onClick={handleClearFilters}
@@ -1158,24 +1154,20 @@ export const KpiTargetsPage: React.FC = () => {
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               KPI <span className="text-red-500">*</span>
             </label>
-            <select
+            <Select
               value={formKpiCode}
               disabled={formScopeLocked}
-              onChange={(e) => {
-                const c = cardOptions.find((o) => o.code === e.target.value);
-                setFormKpiCode(e.target.value);
+              onChange={(v) => {
+                const c = cardOptions.find((o) => o.code === v);
+                setFormKpiCode(v);
                 if (c) setFormKpiType(c.type);
                 setFormMetricId("");
               }}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none disabled:opacity-60"
-            >
-              <option value="">-- Select KPI --</option>
-              {cardOptions.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "-- Select KPI --" },
+                ...cardOptions.map((c) => ({ value: c.code, label: c.label })),
+              ]}
+            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1183,14 +1175,15 @@ export const KpiTargetsPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Metric <span className="text-red-500">*</span>
               </label>
-              <select
+              <Select
                 value={formMetricId}
                 disabled={formScopeLocked}
-                onChange={(e) => {
+                onChange={(v) => {
+                  // Option values are strings; ids may arrive as numbers.
                   const metric = (formMetrics ?? kpiMetrics ?? []).find(
-                    (m: any) => m.id === e.target.value,
+                    (m: any) => String(m.id) === v,
                   );
-                  setFormMetricId(e.target.value);
+                  setFormMetricId(v);
                   setFormPeriodCode("");
                   if (
                     isAdHocFrequency(
@@ -1201,15 +1194,14 @@ export const KpiTargetsPage: React.FC = () => {
                     setFormTargetType(MILESTONE_TARGET_TYPE);
                   }
                 }}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none disabled:opacity-60"
-              >
-                <option value="">-- Select Metric --</option>
-                {(formMetrics ?? kpiMetrics ?? []).map((m: any) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "-- Select Metric --" },
+                  ...(formMetrics ?? kpiMetrics ?? []).map((m: any) => ({
+                    value: String(m.id),
+                    label: m.name,
+                  })),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -1300,47 +1292,41 @@ export const KpiTargetsPage: React.FC = () => {
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Target Year <span className="text-red-500">*</span>
                 </label>
-                <select
-                  value={formYear}
+                <Select
+                  value={String(formYear)}
                   disabled={formScopeLocked}
-                  onChange={(e) => setFormYear(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-60"
-                >
-                  {yearOptions.map((y) => (
-                    <option key={y.value} value={y.value}>
-                      {y.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setFormYear(Number(v))}
+                  options={yearOptions.map((y) => ({
+                    value: String(y.value),
+                    label: y.label,
+                  }))}
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Period <span className="text-red-500">*</span>
                 </label>
-                <select
+                <Select
                   value={formPeriodCode}
                   disabled={formScopeLocked}
-                  onChange={(e) => {
+                  onChange={(v) => {
                     // A custom range is a Milestone / Ad Hoc target.
-                    if (e.target.value === CUSTOM_RANGE_OPTION) {
+                    if (v === CUSTOM_RANGE_OPTION) {
                       setFormTargetType(MILESTONE_TARGET_TYPE);
                       setFormPeriodCode("");
                       return;
                     }
-                    setFormPeriodCode(e.target.value);
+                    setFormPeriodCode(v);
                   }}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-60"
-                >
-                  <option value="">Select</option>
-                  {formPeriodOptions.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                  <option value={CUSTOM_RANGE_OPTION}>
-                    Custom date range…
-                  </option>
-                </select>
+                  options={[
+                    { value: "", label: "Select" },
+                    ...formPeriodOptions.map((p) => ({
+                      value: p.value,
+                      label: p.label,
+                    })),
+                    { value: CUSTOM_RANGE_OPTION, label: "Custom date range…" },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -1391,44 +1377,28 @@ export const KpiTargetsPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Target Type <span className="text-red-500">*</span>
               </label>
-              <select
+              <Select
                 value={formTargetType}
                 disabled={formScopeLocked}
-                onChange={(e) => {
-                  setFormTargetType(e.target.value as KpiTargetType);
-                  setFormPeriodCode(
-                    e.target.value === ANNUAL_TARGET_TYPE ? "annual" : "",
-                  );
+                onChange={(v) => {
+                  setFormTargetType(v as KpiTargetType);
+                  setFormPeriodCode(v === ANNUAL_TARGET_TYPE ? "annual" : "");
                   setFormCustomStart("");
                   setFormCustomEnd("");
                 }}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-60"
-              >
-                {targetTypeOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+                options={targetTypeOptions}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Target Basis
               </label>
-              <select
+              <Select
                 value={formTargetBasis}
                 disabled={formReadOnly}
-                onChange={(e) =>
-                  setFormTargetBasis(e.target.value as KpiTargetBasis)
-                }
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-60"
-              >
-                {TARGET_BASIS_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setFormTargetBasis(v as KpiTargetBasis)}
+                options={TARGET_BASIS_OPTIONS}
+              />
             </div>
           </div>
 
@@ -1451,20 +1421,12 @@ export const KpiTargetsPage: React.FC = () => {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Threshold Mode
               </label>
-              <select
+              <Select
                 value={formThresholdMode}
                 disabled={formReadOnly}
-                onChange={(e) =>
-                  setFormThresholdMode(e.target.value as KpiThresholdMode)
-                }
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-60"
-              >
-                {THRESHOLD_MODE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setFormThresholdMode(v as KpiThresholdMode)}
+                options={THRESHOLD_MODE_OPTIONS}
+              />
             </div>
             {formThresholdMode !== "No Thresholds" &&
               formThresholdMode !== "Use Global KPI Rules" &&
@@ -1566,6 +1528,7 @@ export const KpiTargetsPage: React.FC = () => {
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-700/60">
           <Button
+            size="xl"
             variant="outline"
             onClick={handleCancelForm}
             disabled={isSavingTarget}
@@ -1582,6 +1545,7 @@ export const KpiTargetsPage: React.FC = () => {
               )) && (
               <>
                 <Button
+                  size="xl"
                   variant="outline"
                   onClick={handleSaveDraft}
                   disabled={isSavingTarget || isFormulaMetric}
@@ -1593,6 +1557,7 @@ export const KpiTargetsPage: React.FC = () => {
                       : "Save Draft"}
                 </Button>
                 <Button
+                  size="xl"
                   onClick={handleSubmitTarget}
                   disabled={isSavingTarget || isFormulaMetric}
                 >
@@ -1629,12 +1594,14 @@ export const KpiTargetsPage: React.FC = () => {
           </p>
           <div className="flex justify-end gap-3 pt-2">
             <Button
+              size="xl"
               variant="outline"
               onClick={() => setDeleteConfirmTarget(null)}
             >
               Cancel
             </Button>
             <Button
+              size="xl"
               variant="destructive"
               onClick={handleConfirmDeleteTarget}
               disabled={deleteTarget.isPending}

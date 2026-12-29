@@ -14,8 +14,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "../ui/Button";
-import { Input, Select, Textarea } from "../ui/Input";
+import { Button } from "@/ui/button";
 import { MultiSelect } from "../ui/MultiSelect";
 import { userApi } from "../../api/admin";
 import {
@@ -40,6 +39,7 @@ import type {
 import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useTranslation } from "react-i18next";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { Input, Select, Textarea } from "@/components/form";
 
 const formatDate = (d: string) => {
   if (!d) return "";
@@ -315,26 +315,20 @@ export const CollaboratorsTab: React.FC<Props> = ({
             <Select
               label="User *"
               value={form.user_id}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, user_id: e.target.value }))
-              }
+              onChange={(v) => setForm((p) => ({ ...p, user_id: v }))}
               options={userOptions}
               placeholder="Select a user"
             />
             <Select
               label="User Category *"
               value={form.user_category}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, user_category: e.target.value }))
-              }
+              onChange={(v) => setForm((p) => ({ ...p, user_category: v }))}
               options={USER_CATEGORY_OPTIONS}
             />
             <Select
               label="Collaborator Type *"
               value={form.collaborator_type}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, collaborator_type: e.target.value }))
-              }
+              onChange={(v) => setForm((p) => ({ ...p, collaborator_type: v }))}
               options={COLLABORATOR_TYPE_OPTIONS}
             />
             <Input
@@ -382,9 +376,7 @@ export const CollaboratorsTab: React.FC<Props> = ({
             <Select
               label="Metric Scope"
               value={form.metric_scope ?? "All Metrics"}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, metric_scope: e.target.value }))
-              }
+              onChange={(v) => setForm((p) => ({ ...p, metric_scope: v }))}
               options={[
                 { value: "All Metrics", label: "All Metrics" },
                 { value: "Selected Metrics", label: "Selected Metrics" },
@@ -393,9 +385,7 @@ export const CollaboratorsTab: React.FC<Props> = ({
             <Select
               label="Period Scope"
               value={form.period_scope ?? "All Periods"}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, period_scope: e.target.value }))
-              }
+              onChange={(v) => setForm((p) => ({ ...p, period_scope: v }))}
               options={PERIOD_SCOPE_OPTIONS}
             />
           </div>
@@ -441,10 +431,10 @@ export const CollaboratorsTab: React.FC<Props> = ({
             <Select
               label="Delegate For"
               value={form.delegate_for_user_id ?? ""}
-              onChange={(e) =>
+              onChange={(v) =>
                 setForm((p) => ({
                   ...p,
-                  delegate_for_user_id: e.target.value || undefined,
+                  delegate_for_user_id: v || undefined,
                 }))
               }
               options={userOptions}
@@ -462,6 +452,7 @@ export const CollaboratorsTab: React.FC<Props> = ({
 
           <div className="flex items-center gap-3 pt-2">
             <Button
+              size="xl"
               onClick={handleSubmit}
               disabled={
                 createAssignment.isPending || updateAssignment.isPending
@@ -469,7 +460,12 @@ export const CollaboratorsTab: React.FC<Props> = ({
             >
               {editingId ? "Update" : "Assign"}
             </Button>
-            <Button variant="ghost" onClick={resetForm}>
+            <Button
+              className="text-muted-foreground"
+              size="xl"
+              variant="ghost"
+              onClick={resetForm}
+            >
               Cancel
             </Button>
           </div>
@@ -478,7 +474,8 @@ export const CollaboratorsTab: React.FC<Props> = ({
 
       {canAssign && !showForm && (
         <Button
-          leftIcon={<Plus className="w-4 h-4" />}
+          size="xl"
+          icon={<Plus className="w-4 h-4" />}
           onClick={() => setShowForm(true)}
         >
           New Assignment

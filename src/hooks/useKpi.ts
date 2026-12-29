@@ -13,6 +13,7 @@ import {
   kpiComposedApi,
   kpiAccessApi,
   kpiDocumentaApi,
+  type KpiSegmentationFilters,
 } from "../api/kpi";
 import apiClient from "../api/client";
 import type { EoFilePreviewState } from "./useEoRecords";
@@ -43,6 +44,9 @@ import type {
   KPIType,
   KpiOrganizationRequest,
   KpiDocumentaAnchorParams,
+  KpiSegmentationRequest,
+  KpiSegmentSplitKey,
+  KpiSegmentSplitRequest,
 } from "../types/kpi";
 
 function getApiError(err: any): string {
@@ -1481,43 +1485,109 @@ export const useDeleteKpiBenchmark = () => {
   });
 };
 
-export const useKpiSegmentations = (params?: {
-  kpi_code?: string;
-  year?: number;
-  quarter?: number;
-  dimension?: string;
-  department_id?: string;
-  zone?: string;
-}) =>
+export const useKpiSegmentations = (params?: KpiSegmentationFilters) =>
   useQuery({
-    queryKey: ["kpi", "segmentation", params],
+    queryKey: ["kpi", "segmentation", "list", params],
     queryFn: async () => {
       const res = await kpiPerformanceApi.listSegmentation(params);
       return res.data ?? [];
     },
   });
 
-export const useCreateKpiSegmentation = () => {
+// Segments grouped per split (KPI + metric + quarter + dimension), each with
+// the metric Actual, allocated total and status — list and stacked graph.
+export const useKpiSegmentGroups = (params?: KpiSegmentationFilters) =>
+  useQuery({
+    queryKey: ["kpi", "segmentation", "groups", params],
+    queryFn: async () => {
+      const res = await kpiPerformanceApi.listSegmentationGroups(params);
+      // SEG-CHART: paged; was `return res.data ?? [];`
+      return {
+        items: res.data ?? [],
+        page: res.page ?? 1,
+        totalPages: Math.max(
+          1,
+          Math.ceil((res.total_items ?? 0) / (res.limit || 20)),
+        ),
+        totalItems: res.total_items ?? 0,
+      };
+    },
+    placeholderData: (prev) => prev, // SEG-CHART: keep the page while the next loads
+  });
+
+// One split, for the Add/Edit Segment dialog (read-only metric Actual).
+export const useKpiSegmentSplit = (key?: Partial<KpiSegmentSplitKey>) => {
+  const ready =
+    !!key?.kpi_code &&
+    !!key?.kpi_type &&
+    !!key?.metric_id &&
+    !!key?.year &&
+    !!key?.period_code && // SEG-PERIOD (was key.quarter)
+    !!key?.dimension_name;
+  return useQuery({
+    queryKey: ["kpi", "segmentation", "split", key],
+    queryFn: async () => {
+      const res = await kpiPerformanceApi.getSegmentationSplit(
+        key as KpiSegmentSplitKey,
+      );
+      return res.data ?? null;
+    },
+    enabled: ready,
+    retry: false,
+  });
+};
+
+// segmentApiError is the server's message for a failed segmentation call
+// (e.g. "… over the metric Actual — cannot save").
+export const segmentApiError = (err: unknown, fallback: string): string => {
+  const e = err as { response?: { data?: { error?: string } } };
+  return e.response?.data?.error || fallback;
+};
+
+export const useSaveKpiSegmentSplit = () => {
   const qc = useQueryClient();
+  const { t } = useTranslation();
   return useMutation({
-    mutationFn: (data: any) => kpiPerformanceApi.createSegmentation(data),
+    mutationFn: (data: KpiSegmentSplitRequest) =>
+      kpiPerformanceApi.saveSegmentationSplit(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["kpi", "segmentation"] });
-      toast.success("Segmentation created");
+      qc.invalidateQueries({ queryKey: ["kpi", "dashboard"] });
+      toast.success(t("kpi.segmentation.saved"));
     },
-    onError: () => toast.error("Failed to create segmentation"),
+    onError: (err) =>
+      toast.error(segmentApiError(err, t("kpi.segmentation.saveFailed"))),
+  });
+};
+
+export const useCreateKpiSegmentation = () => {
+  const qc = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (data: KpiSegmentationRequest) =>
+      kpiPerformanceApi.createSegmentation(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["kpi", "segmentation"] });
+      qc.invalidateQueries({ queryKey: ["kpi", "dashboard"] });
+      toast.success(t("kpi.segmentation.saved"));
+    },
+    onError: (err) =>
+      toast.error(segmentApiError(err, t("kpi.segmentation.saveFailed"))),
   });
 };
 
 export const useDeleteKpiSegmentation = () => {
   const qc = useQueryClient();
+  const { t } = useTranslation();
   return useMutation({
     mutationFn: (id: string) => kpiPerformanceApi.deleteSegmentation(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["kpi", "segmentation"] });
-      toast.success("Segmentation deleted");
+      qc.invalidateQueries({ queryKey: ["kpi", "dashboard"] });
+      toast.success(t("kpi.segmentation.deleted"));
     },
-    onError: () => toast.error("Failed to delete segmentation"),
+    onError: (err) =>
+      toast.error(segmentApiError(err, t("kpi.segmentation.deleteFailed"))),
   });
 };
 
@@ -1619,6 +1689,7 @@ export const useKpiDashboard = (params?: {
   year?: number;
   quarter?: number;
   month?: number;
+  segment_level?: string; // SEG-PERIOD: month / quarter / half / year
   objective_id?: string;
   criteria_id?: string;
   sub_criteria_id?: string;

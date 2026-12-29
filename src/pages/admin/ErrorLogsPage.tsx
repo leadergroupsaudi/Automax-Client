@@ -3,15 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-  AlertOctagon,
-  ChevronDown,
-  Filter,
-  Inbox,
-  RefreshCw,
-  Search,
-} from "lucide-react";
-import { Button } from "../../components/ui";
+import { AlertOctagon, Filter, Inbox, RefreshCw, Search } from "lucide-react";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
 import { errorLogApi } from "../../api/errorLogs";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -177,21 +171,19 @@ export const ErrorLogsPage: React.FC = () => {
         {label}
       </label>
       <div className="relative">
-        <select
+        <Select
           value={filter[key] || ""}
-          onChange={(e) =>
-            setFilter({ ...filter, [key]: e.target.value, page: 1 })
-          }
-          className={`${inputClass} appearance-none`}
-        >
-          <option value="">{t("errorLogs.all", "All")}</option>
-          {options.map((o) => (
-            <option key={o} value={o}>
-              {t(`errorLogs.${labelPrefix}.${o}`, o)}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+          onChange={(v) => setFilter({ ...filter, [key]: v, page: 1 })}
+          size="default"
+          className="w-full"
+          options={[
+            { value: "", label: t("errorLogs.all", "All") },
+            ...options.map((o) => ({
+              value: o,
+              label: t(`errorLogs.${labelPrefix}.${o}`, o),
+            })),
+          ]}
+        />
       </div>
     </div>
   );
@@ -219,8 +211,8 @@ export const ErrorLogsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            size="sm"
-            leftIcon={<Inbox className="w-4 h-4" />}
+            size="lg"
+            icon={<Inbox className="w-4 h-4" />}
             onClick={() =>
               navigate("/call-centre/communications?status=failed")
             }
@@ -252,23 +244,29 @@ export const ErrorLogsPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Button
                 variant={showFilters ? "default" : "outline"}
-                size="sm"
-                leftIcon={<Filter className="w-4 h-4" />}
+                size="lg"
+                icon={<Filter className="w-4 h-4" />}
                 onClick={() => setShowFilters(!showFilters)}
               >
                 {t("common.filters", "Filters")}
               </Button>
               {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={ClearFilters}>
+                <Button
+                  className="text-muted-foreground"
+                  variant="ghost"
+                  size="lg"
+                  onClick={ClearFilters}
+                >
                   {t("errorLogs.clearFilters", "Clear all filters")}
                 </Button>
               )}
               <Button
+                className="text-muted-foreground"
                 variant="ghost"
-                size="sm"
+                size="lg"
                 onClick={() => refetch()}
-                isLoading={isFetching}
-                leftIcon={
+                loading={isFetching}
+                icon={
                   !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
                 }
               >
@@ -302,21 +300,21 @@ export const ErrorLogsPage: React.FC = () => {
                   {t("errorLogs.user", "User")}
                 </label>
                 <div className="relative">
-                  <select
+                  <Select
                     value={filter.user_id || ""}
-                    onChange={(e) =>
-                      setFilter({ ...filter, user_id: e.target.value, page: 1 })
+                    onChange={(v) =>
+                      setFilter({ ...filter, user_id: v, page: 1 })
                     }
-                    className={`${inputClass} appearance-none`}
-                  >
-                    <option value="">{t("errorLogs.all", "All")}</option>
-                    {usersData?.data?.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+                    size="default"
+                    className="w-full"
+                    options={[
+                      { value: "", label: t("errorLogs.all", "All") },
+                      ...(usersData?.data?.map((u) => ({
+                        value: String(u.id),
+                        label: u.name,
+                      })) ?? []),
+                    ]}
+                  />
                 </div>
               </div>
               <div>

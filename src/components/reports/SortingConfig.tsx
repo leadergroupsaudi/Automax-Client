@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import type { ReportSort, ReportFieldDefinition } from "../../types";
 import { getLocalizedField } from "@/lib/utils";
+import { Select } from "@/components/form";
 
 interface SortingConfigProps {
   fields: ReportFieldDefinition[];
@@ -90,19 +91,16 @@ export const SortingConfig: React.FC<SortingConfigProps> = ({
 
                 {/* Field selector or label */}
                 {canChangeField ? (
-                  <select
+                  <Select
+                    size="default"
+                    className="w-48"
                     value={sort.field}
-                    onChange={(e) =>
-                      updateSort(index, { ...sort, field: e.target.value })
-                    }
-                    className="px-2 py-1 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-                  >
-                    {availableFields.map((fieldDef) => (
-                      <option key={fieldDef.field} value={fieldDef.field}>
-                        {getLocalizedField(fieldDef, "label")}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => updateSort(index, { ...sort, field: v })}
+                    options={availableFields.map((fieldDef) => ({
+                      value: fieldDef.field,
+                      label: getLocalizedField(fieldDef, "label"),
+                    }))}
+                  />
                 ) : (
                   <span className="text-sm font-medium px-2 py-1 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded">
                     {getLocalizedField(

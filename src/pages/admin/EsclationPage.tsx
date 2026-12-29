@@ -18,7 +18,7 @@ import {
   Clock,
   X,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { escalationApi, escalationPolicyApi } from "@/api/admin";
@@ -110,14 +110,20 @@ const DeleteModal: React.FC<{
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <Button variant="outline" onClick={onCancel} disabled={isLoading}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isLoading}
+          >
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             variant="destructive"
             onClick={onConfirm}
-            isLoading={isLoading}
-            leftIcon={!isLoading ? <Trash2 className="w-4 h-4" /> : undefined}
+            loading={isLoading}
+            icon={!isLoading ? <Trash2 className="w-4 h-4" /> : undefined}
           >
             {t("common.delete")}
           </Button>
@@ -199,8 +205,9 @@ const PoliciesTab: React.FC = () => {
           {(error as any)?.message}
         </p>
         <Button
+          size="xl"
           onClick={() => refetch()}
-          leftIcon={<RefreshCw className="w-4 h-4" />}
+          icon={<RefreshCw className="w-4 h-4" />}
         >
           {t("common.tryAgain")}
         </Button>
@@ -254,17 +261,17 @@ const PoliciesTab: React.FC = () => {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => refetch()}
-              isLoading={isRefetching}
-              leftIcon={<RefreshCw className="w-4 h-4" />}
+              loading={isRefetching}
+              icon={<RefreshCw className="w-4 h-4" />}
             >
               {t("common.refresh")}
             </Button>
             {canCreatePolicy && (
               <Button
-                size="sm"
-                leftIcon={<Plus className="w-4 h-4" />}
+                size="lg"
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => setShowModal(true)}
               >
                 {t("escalation.policy.addNew")}
@@ -373,9 +380,10 @@ const PoliciesTab: React.FC = () => {
                         {isSuperAdmin && (
                           <div className="inline-flex items-center gap-1">
                             <Button
+                              className="text-muted-foreground"
                               variant="ghost"
-                              size="sm"
-                              leftIcon={<Pencil className="w-3.5 h-3.5" />}
+                              size="lg"
+                              icon={<Pencil className="w-3.5 h-3.5" />}
                               onClick={() => {
                                 setEditPolicy(policy);
                                 setShowModal(true);
@@ -385,9 +393,9 @@ const PoliciesTab: React.FC = () => {
                             </Button>
                             <Button
                               variant="ghost"
-                              size="sm"
-                              className="text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)]"
-                              leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                              size="lg"
+                              className="text-muted-foreground text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)]"
+                              icon={<Trash2 className="w-3.5 h-3.5" />}
                               onClick={() => setDeleteTarget(policy)}
                             >
                               {t("common.delete")}
@@ -488,8 +496,9 @@ const GroupsTab: React.FC = () => {
           {(error as any)?.message}
         </p>
         <Button
+          size="xl"
           onClick={() => refetch()}
-          leftIcon={<RefreshCw className="w-4 h-4" />}
+          icon={<RefreshCw className="w-4 h-4" />}
         >
           {t("common.tryAgain")}
         </Button>
@@ -530,17 +539,17 @@ const GroupsTab: React.FC = () => {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => refetch()}
-              isLoading={isRefetching}
-              leftIcon={<RefreshCw className="w-4 h-4" />}
+              loading={isRefetching}
+              icon={<RefreshCw className="w-4 h-4" />}
             >
               {t("common.refresh")}
             </Button>
             {canCreate && (
               <Button
-                size="sm"
-                leftIcon={<Plus className="w-4 h-4" />}
+                size="lg"
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => setShowCreateModal(true)}
               >
                 {t("escalation.addNew")}
@@ -570,12 +579,17 @@ const GroupsTab: React.FC = () => {
                   : t("escalation.noGroupsHint")}
               </p>
               {searchTerm ? (
-                <Button variant="outline" onClick={() => setSearchTerm("")}>
+                <Button
+                  size="xl"
+                  variant="outline"
+                  onClick={() => setSearchTerm("")}
+                >
                   {t("common.clearSearch")}
                 </Button>
               ) : canCreate ? (
                 <Button
-                  leftIcon={<Plus className="w-4 h-4" />}
+                  size="xl"
+                  icon={<Plus className="w-4 h-4" />}
                   onClick={() => setShowCreateModal(true)}
                 >
                   {t("escalation.addNew")}
@@ -738,9 +752,10 @@ const GroupsTab: React.FC = () => {
                             <div className="inline-flex items-center gap-1">
                               {canUpdate && (
                                 <Button
+                                  className="text-muted-foreground"
                                   variant="ghost"
-                                  size="sm"
-                                  leftIcon={<Pencil className="w-3.5 h-3.5" />}
+                                  size="lg"
+                                  icon={<Pencil className="w-3.5 h-3.5" />}
                                   onClick={() => {
                                     setEditData(cfg);
                                     setShowCreateModal(true);
@@ -752,9 +767,9 @@ const GroupsTab: React.FC = () => {
                               {canDelete && (
                                 <Button
                                   variant="ghost"
-                                  size="sm"
-                                  className="text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)]"
-                                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                                  size="lg"
+                                  className="text-muted-foreground text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)]"
+                                  icon={<Trash2 className="w-3.5 h-3.5" />}
                                   onClick={() => setDeleteTarget(cfg)}
                                 >
                                   {t("common.delete")}

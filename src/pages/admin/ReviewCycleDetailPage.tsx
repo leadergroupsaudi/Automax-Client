@@ -27,6 +27,7 @@ import { userApi } from "../../api/admin";
 import type { ReviewAssignmentStatus } from "../../types/review";
 import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { Select } from "@/components/form";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -108,43 +109,33 @@ const AddAssignmentModal: React.FC<{
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               {t("goals.reviews.addAssignmentModal.employee")}
             </label>
-            <select
+            <Select
               required
               value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">
-                {t("goals.reviews.addAssignmentModal.selectEmployee")}
-              </option>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.first_name} {u.last_name} ({u.email})
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setEmployeeId(v)}
+              placeholder={t("goals.reviews.addAssignmentModal.selectEmployee")}
+              options={users.map((u) => ({
+                value: String(u.id),
+                label: `${u.first_name} ${u.last_name} (${u.email})`,
+              }))}
+            />
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               {t("goals.reviews.addAssignmentModal.reviewer")}
             </label>
-            <select
+            <Select
               required
               value={reviewerId}
-              onChange={(e) => setReviewerId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">
-                {t("goals.reviews.addAssignmentModal.selectReviewer")}
-              </option>
-              {users
+              onChange={(v) => setReviewerId(v)}
+              placeholder={t("goals.reviews.addAssignmentModal.selectReviewer")}
+              options={users
                 .filter((u) => u.id !== employeeId)
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.first_name} {u.last_name} ({u.email})
-                  </option>
-                ))}
-            </select>
+                .map((u) => ({
+                  value: String(u.id),
+                  label: `${u.first_name} ${u.last_name} (${u.email})`,
+                }))}
+            />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button

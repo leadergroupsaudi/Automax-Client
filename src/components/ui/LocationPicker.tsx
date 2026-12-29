@@ -49,8 +49,10 @@ import {
   Minimize2,
   AlertTriangle,
 } from "lucide-react";
-import { Button } from "./Button";
+import { Button } from "@/ui/button";
 import "leaflet/dist/leaflet.css";
+import { useDebounce } from "@/hooks/useDebounce";
+import { GEOCODE_DEBOUNCE_MS, GEOCODE_MIN_CHARS } from "@/constants/search";
 
 const ENABLE_GIS = isGisEnabled();
 
@@ -374,6 +376,11 @@ export function LocationPicker({
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  // Set when `searchQuery` was written by picking a suggestion rather than by
+  // typing. Selecting fills the box with the chosen label, which would
+  // otherwise look like a new search to the debounced effect below and
+  // reopen the dropdown the selection just closed.
+  const skipNextSearchRef = useRef(false);
   const [mapCenter, setMapCenter] = useState<[number, number] | null>(
     value?.latitude && value?.longitude
       ? [value.latitude, value.longitude]
@@ -395,8 +402,6 @@ export function LocationPicker({
 
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const searchTimeout = useRef<any>(null);
 
   // Where the map opens before a point is picked: the default center set by a
   // super admin in Settings → Map (configs store).
@@ -426,8 +431,8 @@ export function LocationPicker({
   }, []);
 
   const handleSearch = useCallback(
-    async (query: string) => {
-      if (!query || query.length < 3) {
+    async (query: string, isStale: () => boolean = () => false) => {
+      if (!query || query.length < GEOCODE_MIN_CHARS) {
         setSuggestions([]);
         return;
       }
@@ -435,7 +440,9 @@ export function LocationPicker({
       setIsSearching(true);
       try {
         if (isGoogle) {
-          setSuggestions(await searchGooglePlaces(query));
+          const places = await searchGooglePlaces(query);
+          if (isStale()) return;
+          setSuggestions(places);
           setShowSuggestions(true);
           return;
         }
@@ -451,6 +458,10 @@ export function LocationPicker({
 
         if (response.ok) {
           const data: NominatimResponse[] = await response.json();
+          // Checked after awaiting the body, as the Google path does above:
+          // without it a slow earlier reply can overwrite newer suggestions
+          // or reopen a dropdown the user has since closed.
+          if (isStale()) return;
           setSuggestions(
             data.map((result) => ({
               label: result.display_name,
@@ -476,10 +487,11 @@ export function LocationPicker({
           setShowSuggestions(true);
         }
       } catch (err) {
+        if (isStale()) return;
         // eslint-disable-next-line no-console
         console.error("Search error:", err);
       } finally {
-        setIsSearching(false);
+        if (!isStale()) setIsSearching(false);
       }
     },
     [isGoogle],
@@ -487,19 +499,41 @@ export function LocationPicker({
 
   const onSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;
+    // A real edit: whatever a previous selection set is no longer current.
+    skipNextSearchRef.current = false;
     setSearchQuery(query);
 
-    if (searchTimeout.current) window.clearTimeout(searchTimeout.current);
-
-    if (query.length >= 3) {
-      searchTimeout.current = setTimeout(() => {
-        handleSearch(query);
-      }, 500);
-    } else {
+    if (query.length < GEOCODE_MIN_CHARS) {
       setSuggestions([]);
       setShowSuggestions(false);
     }
   };
+
+  // Debounced place lookup. `stale` drops a response that a newer search has
+  // already superseded, so an older reply cannot overwrite newer suggestions.
+  const debouncedSearchQuery = useDebounce(searchQuery, GEOCODE_DEBOUNCE_MS);
+  useEffect(() => {
+    const q = debouncedSearchQuery.trim();
+    if (q.length < GEOCODE_MIN_CHARS) {
+      // The cleanup below marks an in-flight lookup stale, so its own
+      // `finally` returns early and never lowers the flag; lower it here or
+      // the spinner keeps turning after the box is cleared.
+      setIsSearching(false);
+      return;
+    }
+    // Consume the flag: this run is the echo of a selection, so skip the
+    // lookup. Cleared either way, so the next keystroke searches normally.
+    if (skipNextSearchRef.current) {
+      skipNextSearchRef.current = false;
+      return;
+    }
+
+    let stale = false;
+    handleSearch(q, () => stale);
+    return () => {
+      stale = true;
+    };
+  }, [debouncedSearchQuery, handleSearch]);
 
   const handleSelectSuggestion = useCallback(
     async (suggestion: PlaceSuggestion) => {
@@ -517,6 +551,7 @@ export function LocationPicker({
 
       onChange(locationData);
       setMapCenter([locationData.latitude, locationData.longitude]);
+      skipNextSearchRef.current = true;
       setSearchQuery(suggestion.label);
       // Clear old suggestions so the dropdown doesn't reopen on input focus.
       setSuggestions([]);
@@ -745,11 +780,11 @@ export function LocationPicker({
         <Button
           type="button"
           variant="outline"
-          size="sm"
+          size="lg"
           onClick={handleGetCurrentLocation}
           disabled={isLoading}
           className="h-8 px-2 text-xs sm:h-9 sm:px-4 sm:text-sm"
-          leftIcon={
+          icon={
             isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
@@ -766,10 +801,10 @@ export function LocationPicker({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={handleClear}
-            className="text-red-500 hover:text-red-600 hover:bg-red-50 h-8 px-2 text-xs sm:h-9 sm:px-4 sm:text-sm"
-            leftIcon={<X className="w-4 h-4" />}
+            className="text-muted-foreground text-red-500 hover:text-red-600 hover:bg-red-50 h-8 px-2 text-xs sm:h-9 sm:px-4 sm:text-sm"
+            icon={<X className="w-4 h-4" />}
           >
             {t("locationPicker.clear")}
           </Button>

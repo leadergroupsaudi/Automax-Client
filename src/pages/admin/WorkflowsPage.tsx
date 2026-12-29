@@ -24,7 +24,7 @@ import type {
   WorkflowFilter,
 } from "../../types";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import {
@@ -417,15 +417,17 @@ export const WorkflowsPage: React.FC = () => {
         {canCreateWorkflow && (
           <div className="flex gap-2">
             <Button
+              size="xl"
               variant="outline"
               onClick={() => setIsImportModalOpen(true)}
-              leftIcon={<Upload className="w-4 h-4" />}
+              icon={<Upload className="w-4 h-4" />}
             >
               {t("common.import")}
             </Button>
             <Button
+              size="xl"
               onClick={openCreateModal}
-              leftIcon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
             >
               {t("workflows.addWorkflow")}
             </Button>
@@ -489,8 +491,9 @@ export const WorkflowsPage: React.FC = () => {
           </p>
           {canCreateWorkflow && (
             <Button
+              size="xl"
               onClick={openCreateModal}
-              leftIcon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
             >
               {t("workflows.createWorkflow")}
             </Button>
@@ -563,20 +566,20 @@ export const WorkflowsPage: React.FC = () => {
 
                     <div className="flex items-center gap-2 pt-4 border-t border-[hsl(var(--border))]">
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="ghost"
                         onClick={() => restoreMutation.mutate(workflow.id)}
-                        isLoading={restoreMutation.isPending}
-                        leftIcon={<RotateCcw className="w-4 h-4" />}
-                        className="flex-1"
+                        loading={restoreMutation.isPending}
+                        icon={<RotateCcw className="w-4 h-4" />}
+                        className="text-muted-foreground flex-1"
                       >
                         {t("workflows.restore")}
                       </Button>
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="destructive"
                         onClick={() => setPermanentDeleteConfirm(workflow.id)}
-                        leftIcon={<Trash2 className="w-4 h-4" />}
+                        icon={<Trash2 className="w-4 h-4" />}
                         className="flex-1"
                       >
                         {t("workflows.permanentDelete")}
@@ -609,13 +612,19 @@ export const WorkflowsPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end gap-3">
-                <Button variant="ghost" onClick={() => setDeleteConfirm(null)}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  onClick={() => setDeleteConfirm(null)}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={() => deleteMutation.mutate(deleteConfirm)}
-                  isLoading={deleteMutation.isPending}
+                  loading={deleteMutation.isPending}
                 >
                   {deleteMutation.isPending
                     ? t("workflows.deleting")
@@ -647,17 +656,20 @@ export const WorkflowsPage: React.FC = () => {
               </div>
               <div className="flex justify-end gap-3">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   onClick={() => setPermanentDeleteConfirm(null)}
                 >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={() =>
                     permanentDeleteMutation.mutate(permanentDeleteConfirm)
                   }
-                  isLoading={permanentDeleteMutation.isPending}
+                  loading={permanentDeleteMutation.isPending}
                 >
                   {permanentDeleteMutation.isPending
                     ? t("workflows.deleting")
@@ -947,15 +959,20 @@ export const WorkflowsPage: React.FC = () => {
 
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" type="button" onClick={closeModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
-                    createMutation.isPending || updateMutation.isPending
-                  }
-                  leftIcon={
+                  loading={createMutation.isPending || updateMutation.isPending}
+                  icon={
                     !(createMutation.isPending || updateMutation.isPending) ? (
                       <Check className="w-4 h-4" />
                     ) : undefined
@@ -1064,6 +1081,8 @@ export const WorkflowsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => {
                   setIsImportModalOpen(false);
@@ -1073,14 +1092,15 @@ export const WorkflowsPage: React.FC = () => {
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => {
                   if (importFile) {
                     importMutation.mutate(importFile);
                   }
                 }}
                 disabled={!importFile}
-                isLoading={importMutation.isPending}
-                leftIcon={
+                loading={importMutation.isPending}
+                icon={
                   !importMutation.isPending ? (
                     <Upload className="w-4 h-4" />
                   ) : undefined
@@ -1136,7 +1156,7 @@ export const WorkflowsPage: React.FC = () => {
             </div>
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-              <Button onClick={() => setImportWarnings([])}>
+              <Button size="xl" onClick={() => setImportWarnings([])}>
                 {t("common.close")}
               </Button>
             </div>

@@ -414,9 +414,18 @@ export interface Resource {
   sms?: string | null;
   sms_vip?: string | null;
   sim?: string | null;
-  /** Required when `partner_user_id` is sent. */
-  driver_user_id?: string | null;
-  partner_user_id?: string | null;
+  /** Crew on this unit. A partner requires at least one driver. */
+  driver_user_ids?: string[] | null;
+  /** Shift chosen on the unit. */
+  shift_id?: string | null;
+  partner_user_ids?: string[] | null;
+  /**
+   * Older responses may send a single id string. Writes must send an array
+   * under this singular key — the backend's validator reads it even though
+   * the OpenAPI spec uses the plural form.
+   */
+  driver_user_id?: string | string[] | null;
+  partner_user_id?: string | string[] | null;
   active_till_date?: string | null;
   status?: ResourceStatus;
   description?: string | null;
@@ -470,5 +479,113 @@ export const resourceApi = {
 
   remove: async (id: string): Promise<void> => {
     await apiClient.delete(`/dispatch/resources/${id}`);
+  },
+};
+
+// ───────────────────────── shifts and driver duty ─────────────────────────
+
+export interface Shift {
+  id: string;
+  department_id: string;
+  name: string;
+  start_time: string;
+  end_time: string;
+  days_of_week: string;
+  is_active: boolean;
+}
+
+export interface ShiftInput {
+  department_id: string;
+  name: string;
+  start_time: string;
+  end_time: string;
+  days_of_week: string;
+  is_active?: boolean;
+}
+
+export type ShiftAssignmentStatus =
+  | "scheduled"
+  | "active"
+  | "completed"
+  | "cancelled";
+
+/** A driver (and optional partner) on a unit for one shift. */
+export interface ShiftAssignment {
+  id: string;
+  resource_id: string;
+  user_id: string;
+  partner_user_id?: string | null;
+  shift_id?: string | null;
+  start_at?: string | null;
+  end_at?: string | null;
+  status: ShiftAssignmentStatus;
+}
+
+export interface ShiftAssignmentInput {
+  resource_id: string;
+  user_id: string;
+  partner_user_id?: string | null;
+  shift_id?: string | null;
+  /** Calendar day of this duty, combined with the shift clock. */
+  start_at?: string | null;
+  end_at?: string | null;
+  status?: ShiftAssignmentStatus;
+}
+
+const unwrapList = <T>(data: { data?: T[] } | T[]): T[] =>
+  Array.isArray(data) ? data : (data.data ?? []);
+
+export const shiftApi = {
+  list: async (): Promise<Shift[]> => {
+    const { data } = await apiClient.get<{ data: Shift[] } | Shift[]>(
+      "/dispatch/shifts",
+    );
+    return unwrapList(data);
+  },
+
+  get: async (id: string): Promise<Shift> =>
+    (await apiClient.get<Envelope<Shift>>(`/dispatch/shifts/${id}`)).data.data,
+
+  create: async (body: ShiftInput): Promise<Shift> =>
+    (await apiClient.post<Envelope<Shift>>("/dispatch/shifts", body)).data.data,
+
+  update: async (id: string, body: ShiftInput): Promise<Shift> =>
+    (await apiClient.put<Envelope<Shift>>(`/dispatch/shifts/${id}`, body)).data
+      .data,
+
+  remove: async (id: string): Promise<void> => {
+    await apiClient.delete(`/dispatch/shifts/${id}`);
+  },
+};
+
+export const shiftAssignmentApi = {
+  list: async (): Promise<ShiftAssignment[]> => {
+    const { data } = await apiClient.get<
+      { data: ShiftAssignment[] } | ShiftAssignment[]
+    >("/dispatch/resource-shift-assignments");
+    return unwrapList(data);
+  },
+
+  create: async (body: ShiftAssignmentInput): Promise<ShiftAssignment> =>
+    (
+      await apiClient.post<Envelope<ShiftAssignment>>(
+        "/dispatch/resource-shift-assignments",
+        body,
+      )
+    ).data.data,
+
+  update: async (
+    id: string,
+    body: ShiftAssignmentInput,
+  ): Promise<ShiftAssignment> =>
+    (
+      await apiClient.put<Envelope<ShiftAssignment>>(
+        `/dispatch/resource-shift-assignments/${id}`,
+        body,
+      )
+    ).data.data,
+
+  remove: async (id: string): Promise<void> => {
+    await apiClient.delete(`/dispatch/resource-shift-assignments/${id}`);
   },
 };

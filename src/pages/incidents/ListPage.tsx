@@ -14,7 +14,7 @@ import {
   Play,
   Share2,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import {
   BulkTransitionModal,
   MergeIncidentsModal,
@@ -552,7 +552,8 @@ export function IncidentsListPage({
             <div className="flex items-center gap-2">
               {canCreate ? (
                 <Button
-                  leftIcon={<Plus className="h-3.5 w-3.5" />}
+                  size="xl"
+                  icon={<Plus className="h-3.5 w-3.5" />}
                   onClick={() =>
                     onCreateClick ? onCreateClick() : navigate("/incidents/new")
                   }
@@ -731,7 +732,7 @@ export function IncidentsListPage({
                 </p>
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   className="mt-3"
                   onClick={() => refetch()}
                 >

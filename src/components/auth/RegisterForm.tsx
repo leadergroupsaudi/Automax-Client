@@ -1,13 +1,14 @@
 import React from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User, Mail, Lock, ArrowRight } from "lucide-react";
-import { Button, Input, Checkbox } from "../ui";
+import { Button } from "@/ui/button";
 import { authApi } from "../../api/auth";
 import { useAuthStore } from "../../stores/authStore";
+import { Input, Checkbox } from "@/components/form";
 
 export const RegisterForm: React.FC = () => {
   const { t } = useTranslation();
@@ -51,6 +52,7 @@ export const RegisterForm: React.FC = () => {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterFormData>({
@@ -161,32 +163,36 @@ export const RegisterForm: React.FC = () => {
           {...register("confirmPassword")}
         />
         <div>
-          <Checkbox label={t("auth.agreeToTerms")} {...register("terms")} />
+          <Controller
+            name="terms"
+            control={control}
+            render={({ field }) => (
+              <Checkbox
+                label={t("auth.agreeToTerms")}
+                name={field.name}
+                checked={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
           {errors.terms && (
             <p className="mt-1 text-sm text-red-600">{errors.terms.message}</p>
           )}
         </div>
 
-        <Button
-          type="submit"
-          size="lg"
-          fullWidth
-          isLoading={isLoading}
-          rightIcon={
-            !isLoading && (
-              <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
-            )
-          }
-        >
+        <Button className="w-full" type="submit" size="2xl" loading={isLoading}>
           {isLoading ? t("auth.creatingAccount") : t("auth.signUp")}
+          {!isLoading && (
+            <ArrowRight className="w-5 h-5 rtl:-rotate-180 ml-2 rtl:mr-2" />
+          )}
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-gray-600">
+      <p className="mt-8 text-center text-[hsl(var(--muted-foreground))]">
         {t("auth.hasAccount")}{" "}
         <Link
           to="/login"
-          className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+          className="font-semibold text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] transition-colors"
         >
           {t("auth.signIn")}
         </Link>

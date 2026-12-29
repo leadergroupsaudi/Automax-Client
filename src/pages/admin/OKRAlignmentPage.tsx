@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { GitBranch, Target, Filter } from "lucide-react";
+import { Select } from "@/components/form";
 import { useOKRTree } from "../../hooks/useGoalAnalytics";
 import { DepartmentNode } from "../../components/goals/OKRTreeNode";
 import type { OKRTreeFilter } from "../../types/goalAnalytics";
@@ -73,21 +74,24 @@ export function OKRAlignmentPage() {
             <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
               {t("goals.okr.status")}
             </label>
-            <select
+            <Select
+              size="default"
+              className="w-44"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm px-3 py-1.5 text-slate-900 dark:text-white"
-            >
-              <option value="">{t("goals.okr.statusAll")}</option>
-              <option value="Draft">{t("goals.okr.statusDraft")}</option>
-              <option value="Active">{t("goals.okr.statusActive")}</option>
-              <option value="Under_Review">
-                {t("goals.okr.statusUnderReview")}
-              </option>
-              <option value="Achieved">{t("goals.okr.statusAchieved")}</option>
-              <option value="Missed">{t("goals.okr.statusMissed")}</option>
-              <option value="Closed">{t("goals.okr.statusClosed")}</option>
-            </select>
+              onChange={(v) => setStatusFilter(v)}
+              options={[
+                { value: "", label: t("goals.okr.statusAll") },
+                { value: "Draft", label: t("goals.okr.statusDraft") },
+                { value: "Active", label: t("goals.okr.statusActive") },
+                {
+                  value: "Under_Review",
+                  label: t("goals.okr.statusUnderReview"),
+                },
+                { value: "Achieved", label: t("goals.okr.statusAchieved") },
+                { value: "Missed", label: t("goals.okr.statusMissed") },
+                { value: "Closed", label: t("goals.okr.statusClosed") },
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">

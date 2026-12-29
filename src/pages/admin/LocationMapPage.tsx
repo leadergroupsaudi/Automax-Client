@@ -9,6 +9,7 @@ import { locationApi } from "../../api/admin";
 import type { Location } from "../../types";
 import { LocationMap } from "../../components/maps";
 import { useTranslation } from "react-i18next";
+import { Select } from "@/components/form";
 
 // Location types for filtering
 const LOCATION_TYPES = [
@@ -169,19 +170,16 @@ export default function LocationMapPage() {
                   focus:ring-2 focus:ring-blue-500 focus:border-blue-500 mb-2"
               />
 
-              <select
+              <Select
                 value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md
-                  bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100
-                  focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                {LOCATION_TYPES.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setFilterType(v)}
+                size="default"
+                className="w-full"
+                options={LOCATION_TYPES.map((type) => ({
+                  value: type.value,
+                  label: type.label,
+                }))}
+              />
             </div>
 
             {/* Location list */}

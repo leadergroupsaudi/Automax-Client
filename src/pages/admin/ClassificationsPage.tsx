@@ -31,6 +31,8 @@ import {
   departmentApi,
   escalationPolicyApi,
 } from "../../api/admin";
+import axios from "axios";
+import { errorLogApi } from "../../api/errorLogs";
 import type {
   Classification,
   ClassificationCreateRequest,
@@ -43,11 +45,9 @@ import type {
   EscalationPolicy,
 } from "../../types";
 import { cn } from "@/lib/utils";
-import {
-  Button,
-  HierarchicalTreeSelect,
-  MultiSelect,
-} from "../../components/ui";
+import { HierarchicalTreeSelect, MultiSelect } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
@@ -1117,6 +1117,14 @@ export const ClassificationsPage: React.FC = () => {
         });
 
       if (normalizedRows.length === 0) {
+        void errorLogApi.Report({
+          module: "import",
+          action: "Import classifications",
+          error_type: "invalid_file",
+          message: "No data found in the import file",
+          related_type: "import_file",
+          related_label: file.name,
+        });
         setImportResult({
           imported: 0,
           skipped: 0,
@@ -1226,6 +1234,19 @@ export const ClassificationsPage: React.FC = () => {
 
       const skippedCount = normalizedRows.length - validPayloads.length;
 
+      if (errors.length > 0) {
+        void errorLogApi.Report({
+          module: "import",
+          action: "Import classifications",
+          error_type: "row_failed",
+          severity: "low",
+          message: `${errors.length} row error(s) in the import file`,
+          details: errors.slice(0, 20).join("\n"),
+          related_type: "import_file",
+          related_label: file.name,
+        });
+      }
+
       if (validPayloads.length === 0) {
         setImportResult({
           imported: 0,
@@ -1258,6 +1279,21 @@ export const ClassificationsPage: React.FC = () => {
       setImportFile(null);
     } catch (error) {
       console.error("Import failed:", error);
+      // File could not be read/parsed in the browser, so the API never saw it.
+      // (Server-side failures are already logged by the backend.)
+      if (!axios.isAxiosError(error)) {
+        void errorLogApi.Report({
+          module: "import",
+          action: "Import classifications",
+          error_type: "invalid_file",
+          message:
+            error instanceof Error
+              ? error.message
+              : "The import file could not be read",
+          related_type: "import_file",
+          related_label: file.name,
+        });
+      }
       toast.error(t("classifications.importFailed"));
     } finally {
       setIsImporting(false);
@@ -1322,9 +1358,12 @@ export const ClassificationsPage: React.FC = () => {
             <div className="relative">
               <Button
                 variant="outline"
-                size="sm"
-                leftIcon={<MoreHorizontal className="w-4 h-4" />}
-                rightIcon={
+                size="lg"
+                icon={<MoreHorizontal className="w-4 h-4" />}
+                onClick={() => setIsActionsMenuOpen((v) => !v)}
+              >
+                {t("common.moreActions", { defaultValue: "More Actions" })}
+                {
                   <ChevronDown
                     className={cn(
                       "w-4 h-4 transition-transform",
@@ -1332,9 +1371,6 @@ export const ClassificationsPage: React.FC = () => {
                     )}
                   />
                 }
-                onClick={() => setIsActionsMenuOpen((v) => !v)}
-              >
-                {t("common.moreActions", { defaultValue: "More Actions" })}
               </Button>
               {isActionsMenuOpen && (
                 <>
@@ -1392,8 +1428,8 @@ export const ClassificationsPage: React.FC = () => {
             </div>
             <Button
               variant="outline"
-              size="sm"
-              leftIcon={<Upload className="w-4 h-4" />}
+              size="lg"
+              icon={<Upload className="w-4 h-4" />}
               onClick={() => setIsImportModalOpen(true)}
             >
               {t("common.import")}
@@ -1445,8 +1481,9 @@ export const ClassificationsPage: React.FC = () => {
             </p>
             {canCreateClassification && (
               <Button
+                size="xl"
                 onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
+                icon={<Plus className="w-4 h-4" />}
               >
                 {t("classifications.createClassification")}
               </Button>
@@ -1532,15 +1569,18 @@ export const ClassificationsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => setIsExportModalOpen(false)}
               >
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => handleExportExcel(exportSelectedIds)}
                 disabled={exportSelectedIds.length === 0}
-                leftIcon={<Download className="w-4 h-4" />}
+                icon={<Download className="w-4 h-4" />}
               >
                 {t("common.exportExcel")}
               </Button>
@@ -1726,7 +1766,7 @@ export const ClassificationsPage: React.FC = () => {
             </div>
             {/* Footer */}
             <div className="flex justify-end px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)] flex-shrink-0">
-              <Button onClick={() => setViewingClassification(null)}>
+              <Button size="xl" onClick={() => setViewingClassification(null)}>
                 {t("common.close")}
               </Button>
             </div>
@@ -1834,6 +1874,8 @@ export const ClassificationsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={closeImportModal}
                 disabled={isImporting}
@@ -1841,12 +1883,11 @@ export const ClassificationsPage: React.FC = () => {
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={handleImport}
                 disabled={!importFile}
-                isLoading={isImporting}
-                leftIcon={
-                  !isImporting ? <Upload className="w-4 h-4" /> : undefined
-                }
+                loading={isImporting}
+                icon={!isImporting ? <Upload className="w-4 h-4" /> : undefined}
               >
                 {isImporting
                   ? t("common.importing")
@@ -1922,7 +1963,7 @@ export const ClassificationsPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end">
-                <Button onClick={() => setImportResult(null)}>
+                <Button size="xl" onClick={() => setImportResult(null)}>
                   {t("common.close")}
                 </Button>
               </div>
@@ -1968,6 +2009,8 @@ export const ClassificationsPage: React.FC = () => {
               {!deleteError ? (
                 <div className="flex justify-end mt-6 gap-3">
                   <Button
+                    className="text-muted-foreground"
+                    size="xl"
                     variant="ghost"
                     onClick={() => {
                       setDeleteConfirm(null);
@@ -1977,9 +2020,10 @@ export const ClassificationsPage: React.FC = () => {
                     {t("common.cancel")}
                   </Button>
                   <Button
+                    size="xl"
                     variant="destructive"
                     onClick={() => deleteMutation.mutate(deleteConfirm.id)}
-                    isLoading={deleteMutation.isPending}
+                    loading={deleteMutation.isPending}
                   >
                     {deleteMutation.isPending
                       ? t("classifications.deleting")
@@ -1989,6 +2033,7 @@ export const ClassificationsPage: React.FC = () => {
               ) : (
                 <div className="flex justify-end mt-6 gap-3">
                   <Button
+                    size="xl"
                     variant="outline"
                     onClick={() => {
                       setDeleteConfirm(null);
@@ -2103,29 +2148,27 @@ export const ClassificationsPage: React.FC = () => {
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("classifications.parentClassification")}
                   </label>
-                  <select
+                  <Select
                     value={formData.parent_id}
                     disabled={true}
-                    onChange={(e) =>
-                      setFormData({ ...formData, parent_id: e.target.value })
-                    }
-                    className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-                  >
-                    <option value="">{t("locations.noneRootLevel")}</option>
-                    {classificationsList?.data
-                      ?.filter(
-                        (c: Classification) =>
-                          c.id !== editingClassification?.id,
-                      )
-                      .map((cls: Classification) => (
-                        <option key={cls.id} value={cls.id}>
-                          {"—".repeat(cls.level)}{" "}
-                          {i18n.language === "ar" && cls.name_ar
-                            ? cls.name_ar
-                            : cls.name}
-                        </option>
-                      ))}
-                  </select>
+                    onChange={(v) => setFormData({ ...formData, parent_id: v })}
+                    options={[
+                      { value: "", label: t("locations.noneRootLevel") },
+                      ...(classificationsList?.data ?? [])
+                        .filter(
+                          (c: Classification) =>
+                            c.id !== editingClassification?.id,
+                        )
+                        .map((cls: Classification) => ({
+                          value: String(cls.id),
+                          label: `${"—".repeat(cls.level)} ${
+                            i18n.language === "ar" && cls.name_ar
+                              ? cls.name_ar
+                              : cls.name
+                          }`,
+                        })),
+                    ]}
+                  />
                 </div>
               )}
 
@@ -2365,35 +2408,38 @@ export const ClassificationsPage: React.FC = () => {
                               <label className="block text-xs text-[hsl(var(--muted-foreground))] mb-0.5">
                                 {t("classifications.escalationPolicy")}
                               </label>
-                              <select
+                              <Select
+                                size="default"
+                                className="min-w-[140px]"
                                 value={
                                   (criticality as any)?.escalation_policy_id ||
                                   ""
                                 }
-                                onChange={(e) => {
+                                onChange={(v) => {
                                   const newCriticalities = [
                                     ...formData.criticalities,
                                   ];
                                   if (index >= 0) {
                                     (
                                       newCriticalities[index] as any
-                                    ).escalation_policy_id =
-                                      e.target.value || undefined;
+                                    ).escalation_policy_id = v || undefined;
                                   }
                                   setFormData({
                                     ...formData,
                                     criticalities: newCriticalities,
                                   });
                                 }}
-                                className="h-8 px-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-xs text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all min-w-[140px]"
-                              >
-                                <option value="">— {t("common.none")} —</option>
-                                {escalationPolicies.map((p) => (
-                                  <option key={p.id} value={p.id}>
-                                    {p.name}
-                                  </option>
-                                ))}
-                              </select>
+                                options={[
+                                  {
+                                    value: "",
+                                    label: `— ${t("common.none")} —`,
+                                  },
+                                  ...escalationPolicies.map((p) => ({
+                                    value: String(p.id),
+                                    label: p.name,
+                                  })),
+                                ]}
+                              />
                             </div>
                           )}
                         </div>
@@ -2405,15 +2451,20 @@ export const ClassificationsPage: React.FC = () => {
 
               {/* Modal Footer - Fixed at bottom */}
               <div className="flex justify-end gap-3 py-4 border-t border-[hsl(var(--border))] flex-shrink-0 sticky bottom-0 bg-[hsl(var(--card))] ">
-                <Button variant="ghost" type="button" onClick={closeModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
-                    createMutation.isPending || updateMutation.isPending
-                  }
-                  leftIcon={
+                  loading={createMutation.isPending || updateMutation.isPending}
+                  icon={
                     !(createMutation.isPending || updateMutation.isPending) ? (
                       <Check className="w-4 h-4" />
                     ) : undefined

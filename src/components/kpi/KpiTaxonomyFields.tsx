@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Select } from "../ui/Input";
 import {
   useOperationalObjectives,
   useProcesses,
@@ -10,6 +9,7 @@ import {
   useDomains,
   usePillars,
 } from "../../hooks/useKpi";
+import { Select } from "@/components/form";
 
 interface KpiTaxonomyFieldsProps {
   operationalObjectiveId: string;
@@ -108,9 +108,9 @@ export const KpiTaxonomyFields: React.FC<KpiTaxonomyFieldsProps> = ({
         label={`${t("kpi.dictionary.fieldObjective")} *`}
         value={processId}
         onChange={(v) => {
-          const process = processes.find((p: any) => p.id === v.target.value);
+          const process = processes.find((p: any) => p.id === v);
           onChange({
-            process_id: v.target.value,
+            process_id: v,
             operational_objective_id:
               process?.operational_objective_id ?? operationalObjectiveId,
           });
@@ -133,7 +133,7 @@ export const KpiTaxonomyFields: React.FC<KpiTaxonomyFieldsProps> = ({
           label={t("kpi.dictionary.fieldCriteria")}
           value={selectedCriterionId}
           onChange={(v) => {
-            setSelectedCriterionId(v.target.value);
+            setSelectedCriterionId(v);
             onChange({ award_sub_criterion_id: "" });
           }}
           options={criteria.map((c: any) => ({
@@ -146,7 +146,7 @@ export const KpiTaxonomyFields: React.FC<KpiTaxonomyFieldsProps> = ({
         <Select
           label={t("kpi.dictionary.fieldSubCriteria")}
           value={awardSubCriterionId}
-          onChange={(v) => onChange({ award_sub_criterion_id: v.target.value })}
+          onChange={(v) => onChange({ award_sub_criterion_id: v })}
           options={visibleSubCriteria.map((s: any) => ({
             value: s.id,
             // Same format as the Excel template: "5.1 - Name" (sub_no is already "5.1").
@@ -165,7 +165,7 @@ export const KpiTaxonomyFields: React.FC<KpiTaxonomyFieldsProps> = ({
       <Select
         label={t("kpi.masterData.pillar")}
         value={pillarId}
-        onChange={(v) => onChange({ pillar_id: v.target.value })}
+        onChange={(v) => onChange({ pillar_id: v })}
         options={pillars.map((p: any) => ({
           value: p.id,
           label: p.name_en,
@@ -176,7 +176,7 @@ export const KpiTaxonomyFields: React.FC<KpiTaxonomyFieldsProps> = ({
       <Select
         label={t("kpi.dictionary.fieldAwardKpiMeasure")}
         value={awardKpiMeasureId}
-        onChange={(v) => onChange({ award_kpi_measure_id: v.target.value })}
+        onChange={(v) => onChange({ award_kpi_measure_id: v })}
         options={measures.map((m: any) => ({
           value: m.id,
           label: `${m.code ? `${String(m.code).toUpperCase()} — ` : ""}${
@@ -189,7 +189,7 @@ export const KpiTaxonomyFields: React.FC<KpiTaxonomyFieldsProps> = ({
       <Select
         label={t("kpi.masterData.domains")}
         value={domainId}
-        onChange={(v) => onChange({ domain_id: v.target.value })}
+        onChange={(v) => onChange({ domain_id: v })}
         options={domains.map((d: any) => ({
           value: d.id,
           label: `${d.code ? `${String(d.code).toUpperCase()} — ` : ""}${

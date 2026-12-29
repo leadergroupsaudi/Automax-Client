@@ -19,13 +19,11 @@ import type {
   WebhookCallbackConfigRequest,
 } from "../../api/integration";
 import { workflowApi } from "../../api/admin";
+import { Select } from "@/components/form";
 import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
-
-const selectCls =
-  "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors appearance-none cursor-pointer";
 
 interface FlatTransition {
   id: string;
@@ -69,23 +67,22 @@ const TransitionSelect: React.FC<{
   }, {});
 
   return (
-    <select
+    <Select
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(v) => onChange(v)}
       disabled={loading}
-      className={selectCls}
-    >
-      <option value="">{loading ? "Loading transitions…" : placeholder}</option>
-      {Object.entries(byWorkflow).map(([wfId, wf]) => (
-        <optgroup key={wfId} label={wf.name}>
-          {wf.items.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name} ({t.fromState} → {t.toState})
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+      className="w-full"
+      options={[
+        { value: "", label: loading ? "Loading transitions…" : placeholder },
+        ...Object.values(byWorkflow).flatMap((wf) =>
+          wf.items.map((t) => ({
+            value: t.id,
+            label: `${t.name} (${t.fromState} → ${t.toState})`,
+            group: wf.name,
+          })),
+        ),
+      ]}
+    />
   );
 };
 

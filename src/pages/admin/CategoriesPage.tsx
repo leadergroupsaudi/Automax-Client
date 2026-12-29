@@ -28,7 +28,8 @@ import type {
   CategoryUpdateRequest,
 } from "../../types/category";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 
@@ -488,8 +489,9 @@ export const CategoriesPage: React.FC = () => {
             </p>
             {canCreate && (
               <Button
+                size="xl"
                 onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
+                icon={<Plus className="w-4 h-4" />}
               >
                 {t("categories.createCategory", "Create Category")}
               </Button>
@@ -541,6 +543,8 @@ export const CategoriesPage: React.FC = () => {
               </div>
               <div className="flex justify-end gap-3">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   onClick={() => setDeleteConfirm(null)}
                   disabled={deleteMutation.isPending}
@@ -548,9 +552,10 @@ export const CategoriesPage: React.FC = () => {
                   {t("common.cancel", "Cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={handleDelete}
-                  isLoading={deleteMutation.isPending}
+                  loading={deleteMutation.isPending}
                 >
                   {deleteMutation.isPending
                     ? t("categories.deleting", "Deleting…")
@@ -731,10 +736,10 @@ export const CategoriesPage: React.FC = () => {
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("categories.parentCategory", "Parent category")}
                   </label>
-                  <select
+                  <Select
                     value={formData.parent_id}
-                    onChange={(e) => {
-                      const id = e.target.value;
+                    onChange={(v) => {
+                      const id = v;
                       const parent = flatList?.data?.find((c) => c.id === id);
                       setFormData({
                         ...formData,
@@ -742,24 +747,24 @@ export const CategoriesPage: React.FC = () => {
                         parent_name: parent?.name ?? "",
                       });
                     }}
-                    className={inputClassName()}
-                  >
-                    <option value="">
-                      {t("categories.noneRootLevel", "— Root level —")}
-                    </option>
-                    {(flatList?.data ?? [])
-                      .filter((c) => c.is_active)
-                      .sort((a, b) => a.path.localeCompare(b.path))
-                      .map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {"— ".repeat(cat.level)}
-                          {i18n.language === "ar" && cat.name_ar
-                            ? cat.name_ar
-                            : cat.name}{" "}
-                          ({cat.code})
-                        </option>
-                      ))}
-                  </select>
+                    options={[
+                      {
+                        value: "",
+                        label: t("categories.noneRootLevel", "— Root level —"),
+                      },
+                      ...(flatList?.data ?? [])
+                        .filter((c) => c.is_active)
+                        .sort((a, b) => a.path.localeCompare(b.path))
+                        .map((cat) => ({
+                          value: String(cat.id),
+                          label: `${"— ".repeat(cat.level)}${
+                            i18n.language === "ar" && cat.name_ar
+                              ? cat.name_ar
+                              : cat.name
+                          } (${cat.code})`,
+                        })),
+                    ]}
+                  />
                 </div>
               )}
 
@@ -859,15 +864,20 @@ export const CategoriesPage: React.FC = () => {
 
               {/* Footer */}
               <div className="flex justify-end gap-3 pt-4 border-t border-[hsl(var(--border))] sticky bottom-0 bg-[hsl(var(--card))]">
-                <Button variant="ghost" type="button" onClick={closeModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeModal}
+                >
                   {t("common.cancel", "Cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
-                    createMutation.isPending || updateMutation.isPending
-                  }
-                  leftIcon={
+                  loading={createMutation.isPending || updateMutation.isPending}
+                  icon={
                     !(createMutation.isPending || updateMutation.isPending) ? (
                       <Check className="w-4 h-4" />
                     ) : undefined

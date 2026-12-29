@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { errorLogApi } from "../../api/errorLogs";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
@@ -97,9 +98,10 @@ export const ErrorLogDetailPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Button
+          className="text-muted-foreground"
           variant="ghost"
-          size="sm"
-          leftIcon={<ArrowLeft className="w-4 h-4 rtl:rotate-180" />}
+          size="lg"
+          icon={<ArrowLeft className="w-4 h-4 rtl:rotate-180" />}
           onClick={() => navigate("/admin/error-logs")}
         >
           {t("common.back", "Back")}
@@ -168,20 +170,17 @@ export const ErrorLogDetailPage: React.FC = () => {
             {t("errorLogs.updateStatus", "Update Status")}
           </h2>
           <div className="flex flex-col md:flex-row gap-3">
-            <select
+            <Select
               value={newStatus}
-              onChange={(e) => setNewStatus(e.target.value as ErrorLogStatus)}
-              className="px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))]"
-            >
-              <option value="">
-                {t("errorLogs.selectStatus", "Select status")}
-              </option>
-              {STATUSES.filter((s) => s !== log.status).map((s) => (
-                <option key={s} value={s}>
-                  {t(`errorLogs.statuses.${s}`, s)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setNewStatus(v as ErrorLogStatus)}
+              className="w-full md:w-56"
+              placeholder={t("errorLogs.selectStatus", "Select status")}
+              clearable
+              options={STATUSES.filter((s) => s !== log.status).map((s) => ({
+                value: s,
+                label: t(`errorLogs.statuses.${s}`, s),
+              }))}
+            />
             <input
               type="text"
               maxLength={1000}
@@ -194,9 +193,9 @@ export const ErrorLogDetailPage: React.FC = () => {
               className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))]"
             />
             <Button
-              size="sm"
+              size="lg"
               disabled={!newStatus || updateMutation.isPending}
-              isLoading={updateMutation.isPending}
+              loading={updateMutation.isPending}
               onClick={() => updateMutation.mutate()}
             >
               {t("common.save", "Save")}

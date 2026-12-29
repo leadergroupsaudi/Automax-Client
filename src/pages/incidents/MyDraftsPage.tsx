@@ -9,7 +9,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { Button, Card, TreeSelect } from "@/components/ui";
+import { Card, TreeSelect } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import type { TreeSelectNode } from "@/components/ui";
 import { DeleteDraftDialog } from "@/components/incidents/drafts";
 import { cn } from "@/lib/utils";
@@ -156,7 +158,7 @@ export function MyDraftsPage() {
             )}
           </p>
         </div>
-        <Button onClick={() => navigate("/incidents/new")}>
+        <Button size="xl" onClick={() => navigate("/incidents/new")}>
           {t("sidebar.newIncident")}
         </Button>
       </div>
@@ -187,22 +189,24 @@ export function MyDraftsPage() {
           }}
           placeholder={t("drafts.allClassifications", "All classifications")}
         />
-        <select
+        <Select
           value={sort}
-          onChange={(e) => {
-            setSort(e.target.value as Sort);
+          onChange={(v) => {
+            setSort(v as Sort);
             setPage(1);
           }}
-          className={selectClass}
           aria-label={t("drafts.sort", "Sort")}
-        >
-          <option value="updated_desc">
-            {t("drafts.sortNewest", "Last updated: newest")}
-          </option>
-          <option value="updated_asc">
-            {t("drafts.sortOldest", "Last updated: oldest")}
-          </option>
-        </select>
+          options={[
+            {
+              value: "updated_desc",
+              label: t("drafts.sortNewest", "Last updated: newest"),
+            },
+            {
+              value: "updated_asc",
+              label: t("drafts.sortOldest", "Last updated: oldest"),
+            },
+          ]}
+        />
       </div>
       {classificationId && (
         <button
@@ -362,20 +366,20 @@ export function MyDraftsPage() {
                       <td className="px-6 py-5">
                         <div className="flex gap-2">
                           <Button
-                            size="sm"
+                            size="lg"
                             variant="outline"
                             onClick={() => navigate(draftPath(d.id))}
                           >
                             {t("drafts.continue", "Continue")}
                           </Button>
                           <Button
-                            size="sm"
+                            size="lg"
                             onClick={() => navigate(draftPublishPath(d.id))}
                           >
                             {t("drafts.publish", "Publish")}
                           </Button>
                           <Button
-                            size="sm"
+                            size="lg"
                             variant="outline"
                             className="border-red-400/70 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
                             onClick={() => setToDelete(d)}

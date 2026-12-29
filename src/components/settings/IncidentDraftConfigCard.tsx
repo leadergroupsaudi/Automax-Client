@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { FileClock, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Input } from "@/components/form";
 import {
   INCIDENT_DRAFTS_QUERY_KEY,
   INCIDENT_DRAFT_CONFIG_QUERY_KEY,
@@ -11,9 +12,6 @@ import {
   incidentDraftConfigApi,
   type IncidentDraftSettings,
 } from "@/api/incidentDrafts";
-
-const inputClass =
-  "w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-60";
 
 type Draft = Record<keyof IncidentDraftSettings, string>;
 
@@ -105,31 +103,19 @@ export function IncidentDraftConfigCard() {
     label: string,
     hint: string,
   ) => (
-    <div>
-      <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-        {label}
-      </label>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={0}
-        value={draft?.[key] ?? ""}
-        disabled={loading || save.isPending}
-        onChange={(e) =>
-          setDraft((prev) => (prev ? { ...prev, [key]: e.target.value } : prev))
-        }
-        className={inputClass}
-      />
-      {errors[key] ? (
-        <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
-          {errors[key]}
-        </p>
-      ) : (
-        <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
-          {hint}
-        </p>
-      )}
-    </div>
+    <Input
+      label={label}
+      hint={hint}
+      error={errors[key]}
+      type="number"
+      inputMode="numeric"
+      min={0}
+      value={draft?.[key] ?? ""}
+      disabled={loading || save.isPending}
+      onChange={(e) =>
+        setDraft((prev) => (prev ? { ...prev, [key]: e.target.value } : prev))
+      }
+    />
   );
 
   return (
@@ -197,7 +183,7 @@ export function IncidentDraftConfigCard() {
             <Button
               type="button"
               disabled={!dirty || Object.keys(errors).length > 0 || loading}
-              isLoading={save.isPending}
+              loading={save.isPending}
               onClick={() => save.mutate()}
             >
               {t("settings.drafts.save", "Save draft settings")}

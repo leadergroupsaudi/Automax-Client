@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { Modal, ModalBody, ModalFooter } from "../../components/ui/Modal";
 import { incidentApi } from "../../api/admin";
 import { dispatcherApi } from "../../api/dispatcher";
@@ -814,6 +814,7 @@ export function IncidentDetailModal({
             />
             <div className="flex justify-end gap-2">
               <Button
+                size="xl"
                 variant="outline"
                 onClick={() => {
                   setSelected(null);
@@ -823,6 +824,7 @@ export function IncidentDetailModal({
                 {t("common.cancel", "Cancel")}
               </Button>
               <Button
+                size="xl"
                 disabled={
                   transitionMutation.isPending ||
                   unsupportedReqs.length > 0 ||
@@ -845,7 +847,7 @@ export function IncidentDetailModal({
               transitions.map((tr) => (
                 <Button
                   key={tr.transition.id}
-                  size="sm"
+                  size="lg"
                   variant={
                     tr.transition.is_rejection ? "destructive" : "default"
                   }
@@ -863,7 +865,7 @@ export function IncidentDetailModal({
               ))
             )}
           </div>
-          <Button variant="outline" onClick={onClose}>
+          <Button size="xl" variant="outline" onClick={onClose}>
             {t("common.close", "Close")}
           </Button>
         </div>

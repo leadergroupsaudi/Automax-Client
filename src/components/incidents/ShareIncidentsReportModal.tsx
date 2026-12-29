@@ -10,14 +10,8 @@ import {
   RefreshCw,
   Share2,
 } from "lucide-react";
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-} from "../ui";
+import { Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle } from "../ui";
+import { Button } from "@/ui/button";
 import { incidentApi } from "../../api/admin";
 
 type ShareableIncident = { id: string; incident_number?: string };
@@ -250,9 +244,10 @@ export function ShareIncidentsReportModal({
             </div>
 
             <Button
+              size="xl"
               className="w-full"
               onClick={nativeShare}
-              leftIcon={
+              icon={
                 canNativeShare ? (
                   <Share2 className="h-4 w-4" />
                 ) : (
@@ -270,13 +265,19 @@ export function ShareIncidentsReportModal({
 
       <ModalFooter>
         {/* Cancel is always available; it also aborts a running generation. */}
-        <Button variant="ghost" className="me-auto" onClick={handleClose}>
+        <Button
+          size="xl"
+          variant="ghost"
+          className="text-muted-foreground me-auto"
+          onClick={handleClose}
+        >
           {t("common.cancel")}
         </Button>
         {status === "error" && (
           <Button
+            size="xl"
             onClick={() => void generate()}
-            leftIcon={<RefreshCw className="h-4 w-4" />}
+            icon={<RefreshCw className="h-4 w-4" />}
           >
             {t("common.retry", "Retry")}
           </Button>
@@ -284,18 +285,20 @@ export function ShareIncidentsReportModal({
         {status === "ready" && (
           <>
             <Button
+              size="xl"
               variant="outline"
               onClick={() =>
                 fileUrl && window.open(fileUrl, "_blank", "noopener")
               }
-              leftIcon={<ExternalLink className="h-4 w-4" />}
+              icon={<ExternalLink className="h-4 w-4" />}
             >
               {t("incidents.share.open")}
             </Button>
             <Button
+              size="xl"
               variant="outline"
               onClick={download}
-              leftIcon={<Download className="h-4 w-4" />}
+              icon={<Download className="h-4 w-4" />}
             >
               {t("incidents.share.download")}
             </Button>

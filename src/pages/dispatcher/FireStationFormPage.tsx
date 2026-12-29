@@ -19,13 +19,8 @@ import {
   type ServicePoint,
   type ServicePointInput,
 } from "../../api/dispatcher";
-import {
-  Button,
-  Input,
-  Select,
-  TreeSelect,
-  type TreeNode,
-} from "../../components/ui";
+import { TreeSelect, type TreeNode } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { MultiSelect } from "../../components/ui/MultiSelect";
 import {
   LocationPicker,
@@ -37,6 +32,7 @@ import type { TreeSelectNode } from "../../utils/treeUtils";
 import { Section } from "./UnitFormPage";
 import { DispatchIcon } from "./DispatchIcon";
 import { parseApiError } from "./apiError";
+import { Input, Select } from "@/components/form";
 
 const MAX_ICON_BYTES = 2 * 1024 * 1024;
 const ICON_TYPES = ["image/png", "image/jpeg", "image/svg+xml"];
@@ -388,9 +384,7 @@ const FireStationFormInner: React.FC<{
         <Select
           label={t("unitManagement.status", "Status")}
           value={String(form.is_active)}
-          onChange={(e) =>
-            setForm((f) => ({ ...f, is_active: e.target.value === "true" }))
-          }
+          onChange={(v) => setForm((f) => ({ ...f, is_active: v === "true" }))}
           options={[
             { value: "true", label: t("unitManagement.active", "Active") },
             { value: "false", label: t("unitManagement.inactive", "Inactive") },
@@ -449,18 +443,19 @@ const FireStationFormInner: React.FC<{
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
-                size="sm"
-                isLoading={uploading}
-                leftIcon={<ImagePlus className="w-4 h-4" />}
+                size="lg"
+                loading={uploading}
+                icon={<ImagePlus className="w-4 h-4" />}
                 onClick={() => fileRef.current?.click()}
               >
                 {t("unitManagement.uploadIcon", "Upload Icon")}
               </Button>
               {form.icon && (
                 <Button
+                  className="text-muted-foreground"
                   variant="ghost"
-                  size="sm"
-                  leftIcon={<Trash2 className="w-4 h-4" />}
+                  size="lg"
+                  icon={<Trash2 className="w-4 h-4" />}
                   onClick={() => {
                     setForm((f) => ({ ...f, icon: undefined }));
                     setLocalPreview(undefined);
@@ -516,12 +511,13 @@ const FireStationFormInner: React.FC<{
       </section>
 
       <div className="flex justify-end gap-3 pb-6">
-        <Button variant="outline" onClick={goBack}>
+        <Button size="xl" variant="outline" onClick={goBack}>
           {t("common.cancel", "Cancel")}
         </Button>
         <Button
+          size="xl"
           onClick={onSave}
-          isLoading={saveMutation.isPending}
+          loading={saveMutation.isPending}
           disabled={uploading}
         >
           {t("common.save", "Save")}

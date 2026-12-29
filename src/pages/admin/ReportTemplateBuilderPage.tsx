@@ -56,6 +56,7 @@ import {
 } from "../../services/reportTemplateApi";
 import { DATA_SOURCES } from "../../constants/reportFields";
 import i18n from "@/i18n";
+import { Select } from "@/components/form";
 
 // Element toolbox items
 const ELEMENT_TOOLS = [
@@ -493,24 +494,23 @@ const ReportTemplateBuilderPage: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex flex-col gap-1">
-            <select
+            <Select
               value={
                 dataSource === "locations_by_status" ||
                 dataSource === "locations_by_count"
                   ? "locations_by_status"
                   : dataSource
               }
-              onChange={(e) => setDataSource(e.target.value)}
-              className="border rounded-lg px-3 py-2 text-sm w-full"
-            >
-              {DATA_SOURCES.filter((ds) => ds.key !== "locations_by_count").map(
-                (ds) => (
-                  <option className="text-black" key={ds.key} value={ds.key}>
-                    {t(`reports.dataSources.${ds.key}`) || ds.label}
-                  </option>
-                ),
-              )}
-            </select>
+              onChange={(v) => setDataSource(v)}
+              size="default"
+              className="w-full"
+              options={DATA_SOURCES.filter(
+                (ds) => ds.key !== "locations_by_count",
+              ).map((ds) => ({
+                value: ds.key,
+                label: t(`reports.dataSources.${ds.key}`) || ds.label,
+              }))}
+            />
 
             {(dataSource === "locations_by_status" ||
               dataSource === "locations_by_count") && (
@@ -518,18 +518,22 @@ const ReportTemplateBuilderPage: React.FC = () => {
                 <span className="text-[10px] uppercase font-bold text-gray-400">
                   Type
                 </span>
-                <select
+                <Select
                   value={dataSource}
-                  onChange={(e) => setDataSource(e.target.value)}
-                  className="border rounded-md px-2 py-1 text-xs flex-1 bg-gray-50"
-                >
-                  <option value="locations_by_status">
-                    {t("reports.dataSources.location_types.status")}
-                  </option>
-                  <option value="locations_by_count">
-                    {t("reports.dataSources.location_types.count")}
-                  </option>
-                </select>
+                  onChange={(v) => setDataSource(v)}
+                  size="sm"
+                  className="flex-1"
+                  options={[
+                    {
+                      value: "locations_by_status",
+                      label: t("reports.dataSources.location_types.status"),
+                    },
+                    {
+                      value: "locations_by_count",
+                      label: t("reports.dataSources.location_types.count"),
+                    },
+                  ]}
+                />
               </div>
             )}
           </div>
@@ -685,40 +689,41 @@ const ReportTemplateBuilderPage: React.FC = () => {
                   <label className="block text-xs text-gray-500 mb-1">
                     {t("reports.pageSize")}
                   </label>
-                  <select
+                  <Select
                     value={pageSettings.size}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setPageSettings((prev) => ({
                         ...prev,
-                        size: e.target.value as PageSettings["size"],
+                        size: v as PageSettings["size"],
                       }))
                     }
-                    className="w-full border rounded px-2 py-1.5 text-sm"
-                  >
-                    {PAGE_SIZES.map((size) => (
-                      <option key={size.value} value={size.value}>
-                        {size.label}
-                      </option>
-                    ))}
-                  </select>
+                    size="default"
+                    className="w-full"
+                    options={PAGE_SIZES.map((size) => ({
+                      value: size.value,
+                      label: size.label,
+                    }))}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">
                     {t("reports.orientation")}
                   </label>
-                  <select
+                  <Select
                     value={pageSettings.orientation}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setPageSettings((prev) => ({
                         ...prev,
-                        orientation: e.target.value as "portrait" | "landscape",
+                        orientation: v as "portrait" | "landscape",
                       }))
                     }
-                    className="w-full border rounded px-2 py-1.5 text-sm"
-                  >
-                    <option value="portrait">{t("reports.portrait")}</option>
-                    <option value="landscape">{t("reports.landscape")}</option>
-                  </select>
+                    size="default"
+                    className="w-full"
+                    options={[
+                      { value: "portrait", label: t("reports.portrait") },
+                      { value: "landscape", label: t("reports.landscape") },
+                    ]}
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -1614,23 +1619,25 @@ const TextElementProperties: React.FC<{
           <label className="block text-xs text-gray-500 mb-1">
             {t("reports.fontWeight")}
           </label>
-          <select
+          <Select
             value={content.font.weight}
-            onChange={(e) =>
+            onChange={(v) =>
               onUpdate({
                 ...content,
                 font: {
                   ...content.font,
-                  weight: e.target.value as "normal" | "bold",
+                  weight: v as "normal" | "bold",
                 },
               })
             }
-            className="w-full border rounded px-2 py-1.5 text-sm"
+            size="default"
+            className="w-full"
             disabled={disabled}
-          >
-            <option value="normal">{t("workflows.typeNormal")}</option>
-            <option value="bold">{t("reports.bold")}</option>
-          </select>
+            options={[
+              { value: "normal", label: t("workflows.typeNormal") },
+              { value: "bold", label: t("reports.bold") },
+            ]}
+          />
         </div>
       </div>
       <div>
@@ -1654,22 +1661,24 @@ const TextElementProperties: React.FC<{
         <label className="block text-xs text-gray-500 mb-1">
           {t("reports.alignment")}
         </label>
-        <select
+        <Select
           value={content.alignment}
-          onChange={(e) =>
+          onChange={(v) =>
             onUpdate({
               ...content,
-              alignment: e.target.value as TextContent["alignment"],
+              alignment: v as TextContent["alignment"],
             })
           }
-          className="w-full border rounded px-2 py-1.5 text-sm"
+          size="default"
+          className="w-full"
           disabled={disabled}
-        >
-          <option value="left">{t("reports.left")}</option>
-          <option value="center">{t("reports.center")}</option>
-          <option value="right">{t("reports.right")}</option>
-          <option value="justify">{t("reports.justify")}</option>
-        </select>
+          options={[
+            { value: "left", label: t("reports.left") },
+            { value: "center", label: t("reports.center") },
+            { value: "right", label: t("reports.right") },
+            { value: "justify", label: t("reports.justify") },
+          ]}
+        />
       </div>
     </div>
   );
@@ -1703,20 +1712,22 @@ const ImageElementProperties: React.FC<{
         <label className="block text-xs text-gray-500 mb-1">
           {t("reports.imageSource")}
         </label>
-        <select
+        <Select
           value={content.source_type}
-          onChange={(e) =>
+          onChange={(v) =>
             onUpdate({
               ...content,
-              source_type: e.target.value as ImageContent["source_type"],
+              source_type: v as ImageContent["source_type"],
             })
           }
-          className="w-full border rounded px-2 py-1.5 text-sm mb-2"
+          size="default"
+          className="w-full mb-2"
           disabled={disabled}
-        >
-          <option value="url">{t("reports.url")}</option>
-          <option value="base64">{t("incidents.uploadFile")}</option>
-        </select>
+          options={[
+            { value: "url", label: t("reports.url") },
+            { value: "base64", label: t("incidents.uploadFile") },
+          ]}
+        />
         {content.source_type === "url" ? (
           <input
             type="text"
@@ -1740,19 +1751,21 @@ const ImageElementProperties: React.FC<{
         <label className="block text-xs text-gray-500 mb-1">
           {t("reports.fitMode")}
         </label>
-        <select
+        <Select
           value={content.fit}
-          onChange={(e) =>
-            onUpdate({ ...content, fit: e.target.value as ImageContent["fit"] })
+          onChange={(v) =>
+            onUpdate({ ...content, fit: v as ImageContent["fit"] })
           }
-          className="w-full border rounded px-2 py-1.5 text-sm"
+          size="default"
+          className="w-full"
           disabled={disabled}
-        >
-          <option value="contain">{t("reports.contain")}</option>
-          <option value="cover">{t("reports.cover")}</option>
-          <option value="fill">{t("reports.fill")}</option>
-          <option value="none">{t("reports.columnSelector.none")}</option>
-        </select>
+          options={[
+            { value: "contain", label: t("reports.contain") },
+            { value: "cover", label: t("reports.cover") },
+            { value: "fill", label: t("reports.fill") },
+            { value: "none", label: t("reports.columnSelector.none") },
+          ]}
+        />
       </div>
     </div>
   );
@@ -1810,27 +1823,27 @@ const TableElementProperties: React.FC<{
         <label className="block text-xs text-gray-500 mb-1">
           {t("reports.addColumn")}
         </label>
-        <select
-          onChange={(e) => {
-            if (e.target.value) {
-              addColumn(e.target.value);
-              e.target.value = "";
+        <Select
+          value=""
+          onChange={(v) => {
+            if (v) {
+              addColumn(v);
             }
           }}
-          className="w-full border rounded px-2 py-1.5 text-sm"
+          size="default"
+          className="w-full"
           disabled={disabled}
-        >
-          <option value="">{t("reports.filterBuilder.selectField")}</option>
-          {availableFields
+          placeholder={t("reports.filterBuilder.selectField")}
+          options={availableFields
             .filter((f) => !content.columns.some((c) => c.field === f.field))
-            .map((field) => (
-              <option key={field.field} value={field.field}>
-                {i18n.language === "ar" && field.label_ar
+            .map((field) => ({
+              value: field.field,
+              label:
+                i18n.language === "ar" && field.label_ar
                   ? field.label_ar
-                  : field.label}
-              </option>
-            ))}
-        </select>
+                  : field.label,
+            }))}
+        />
       </div>
 
       {content.columns.length > 0 && (
@@ -1845,20 +1858,22 @@ const TableElementProperties: React.FC<{
                 className="flex items-center gap-2 p-2 bg-gray-50 rounded text-sm"
               >
                 <span className="flex-1 truncate">{col.label}</span>
-                <select
+                <Select
                   value={col.alignment}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     updateColumn(index, {
-                      alignment: e.target.value as "left" | "center" | "right",
+                      alignment: v as "left" | "center" | "right",
                     })
                   }
-                  className="border rounded px-1 py-0.5 text-xs w-16"
+                  size="sm"
+                  className="w-16"
                   disabled={disabled}
-                >
-                  <option value="left">L</option>
-                  <option value="center">C</option>
-                  <option value="right">R</option>
-                </select>
+                  options={[
+                    { value: "left", label: "L" },
+                    { value: "center", label: "C" },
+                    { value: "right", label: "R" },
+                  ]}
+                />
                 <button
                   onClick={() => removeColumn(index)}
                   className="p-1 hover:bg-red-100 text-red-500 rounded"
@@ -1943,23 +1958,25 @@ const DynamicFieldProperties: React.FC<{
         <label className="block text-xs text-gray-500 mb-1">
           {t("reports.fieldType")}
         </label>
-        <select
+        <Select
           value={content.field}
-          onChange={(e) =>
+          onChange={(v) =>
             onUpdate({
               ...content,
-              field: e.target.value as DynamicFieldContent["field"],
+              field: v as DynamicFieldContent["field"],
             })
           }
-          className="w-full border rounded px-2 py-1.5 text-sm"
+          size="default"
+          className="w-full"
           disabled={disabled}
-        >
-          <option value="date">{t("reports.currentDate")}</option>
-          <option value="datetime">{t("reports.currentDateTime")}</option>
-          <option value="page_number">{t("reports.pageNumber")}</option>
-          <option value="total_pages">{t("reports.totalPages")}</option>
-          <option value="custom">{t("reports.customText")}</option>
-        </select>
+          options={[
+            { value: "date", label: t("reports.currentDate") },
+            { value: "datetime", label: t("reports.currentDateTime") },
+            { value: "page_number", label: t("reports.pageNumber") },
+            { value: "total_pages", label: t("reports.totalPages") },
+            { value: "custom", label: t("reports.customText") },
+          ]}
+        />
       </div>
       {content.field === "date" || content.field === "datetime" ? (
         <div>
@@ -2022,21 +2039,23 @@ const DynamicFieldProperties: React.FC<{
         <label className="block text-xs text-gray-500 mb-1">
           {t("reports.alignment")}
         </label>
-        <select
+        <Select
           value={content.alignment}
-          onChange={(e) =>
+          onChange={(v) =>
             onUpdate({
               ...content,
-              alignment: e.target.value as DynamicFieldContent["alignment"],
+              alignment: v as DynamicFieldContent["alignment"],
             })
           }
-          className="w-full border rounded px-2 py-1.5 text-sm"
+          size="default"
+          className="w-full"
           disabled={disabled}
-        >
-          <option value="left">{t("reports.left")}</option>
-          <option value="center">{t("reports.center")}</option>
-          <option value="right">{t("reports.right")}</option>
-        </select>
+          options={[
+            { value: "left", label: t("reports.left") },
+            { value: "center", label: t("reports.center") },
+            { value: "right", label: t("reports.right") },
+          ]}
+        />
       </div>
     </div>
   );

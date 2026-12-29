@@ -26,6 +26,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { v4 as uuid } from "uuid";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
+import { Select } from "@/components/form";
 
 /* -------------------- Types -------------------- */
 
@@ -1287,29 +1288,33 @@ export default function SoftPhone({
                 defaultValue: "Select an extension to assign to yourself:",
               })}
             </p>
-            <select
+            <Select
               value={selectedExtension}
-              onChange={(e) => setSelectedExtension(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 mb-6"
+              onChange={(v) => setSelectedExtension(v)}
+              className="mb-6"
               disabled={extensionsLoading}
-            >
-              <option value="">
-                {t("common.select", { defaultValue: "Select..." })}
-              </option>
-              {auth?.user?.extension &&
+              options={[
+                {
+                  value: "",
+                  label: t("common.select", { defaultValue: "Select..." }),
+                },
+                ...(auth?.user?.extension &&
                 !availableExtensions.some(
                   (e: any) => e.extension === auth?.user?.extension,
-                ) && (
-                  <option value={auth.user.extension}>
-                    {auth.user.extension}
-                  </option>
-                )}
-              {availableExtensions.map((ext: any) => (
-                <option key={ext.extension} value={ext.extension}>
-                  {ext.extension}
-                </option>
-              ))}
-            </select>
+                )
+                  ? [
+                      {
+                        value: String(auth.user.extension),
+                        label: auth.user.extension,
+                      },
+                    ]
+                  : []),
+                ...availableExtensions.map((ext: any) => ({
+                  value: String(ext.extension),
+                  label: ext.extension,
+                })),
+              ]}
+            />
             <div className="flex gap-3">
               <button
                 onClick={() => {

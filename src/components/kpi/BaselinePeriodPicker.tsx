@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Select } from "../ui/Input";
+import { Select } from "@/components/form";
 
 interface Props {
   label: string;
@@ -69,7 +69,7 @@ export function BaselinePeriodPicker({
           aria-label={`${label} month`}
           value={month}
           disabled={disabled}
-          onChange={(e) => update({ month: e.target.value, year })}
+          onChange={(v) => update({ month: v, year })}
           options={[
             { value: "", label: "Month" },
             ...MONTHS.map((m, i) => ({
@@ -82,7 +82,7 @@ export function BaselinePeriodPicker({
           aria-label={`${label} year`}
           value={year}
           disabled={disabled}
-          onChange={(e) => update({ month, year: e.target.value })}
+          onChange={(v) => update({ month, year: v })}
           options={[
             { value: "", label: "Year" },
             ...years.map((y) => ({ value: y, label: y })),

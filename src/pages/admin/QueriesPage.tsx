@@ -20,7 +20,8 @@ import {
   ExternalLink,
   Plus,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { MultiTreeSelect } from "../../components/ui/MultiTreeSelect";
 import CallablePhone from "../../components/common/CallablePhone";
 import {
@@ -409,8 +410,9 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
             {t("queries.errorLoading")}
           </p>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -443,19 +445,17 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isFetching}
-            leftIcon={
-              !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-            }
+            loading={isFetching}
+            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
           >
             {t("common.refresh")}
           </Button>
           {canCreateQuery && (
             <Button
-              size="sm"
-              leftIcon={<Plus className="w-4 h-4" />}
+              size="lg"
+              icon={<Plus className="w-4 h-4" />}
               onClick={() => setShowCreateModal(true)}
             >
               {t("queries.createQuery")}
@@ -483,8 +483,8 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
             {!isScopedList && (
               <Button
                 variant={showFilters ? "secondary" : "outline"}
-                size="sm"
-                leftIcon={<Filter className="w-4 h-4" />}
+                size="lg"
+                icon={<Filter className="w-4 h-4" />}
                 onClick={() => setShowFilters(!showFilters)}
               >
                 {t("common.filters")}
@@ -494,7 +494,12 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
               </Button>
             )}
             {hasActiveFilters && canViewAllQueries && !isScopedList && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
+              <Button
+                className="text-muted-foreground"
+                variant="ghost"
+                size="lg"
+                onClick={clearFilters}
+              >
                 {t("common.clear")}
               </Button>
             )}
@@ -502,8 +507,8 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
             <div className="relative" ref={columnConfigRef}>
               <Button
                 variant={showColumnConfig ? "secondary" : "outline"}
-                size="sm"
-                leftIcon={<Settings2 className="w-4 h-4" />}
+                size="lg"
+                icon={<Settings2 className="w-4 h-4" />}
                 onClick={() => setShowColumnConfig(!showColumnConfig)}
               >
                 {t("common.columns")}
@@ -585,89 +590,76 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.workflow")}
               </label>
-              <select
+              <Select
                 value={filter.workflow_id || ""}
-                onChange={(e) =>
-                  handleFilterChange("workflow_id", e.target.value || undefined)
+                onChange={(v) =>
+                  handleFilterChange("workflow_id", v || undefined)
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="">{t("common.allWorkflows")}</option>
-                {workflowsData?.data?.map((workflow: Workflow) => (
-                  <option key={workflow.id} value={workflow.id}>
-                    {getLocalizedName(workflow)}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: t("common.allWorkflows") },
+                  ...(workflowsData?.data ?? []).map((workflow: Workflow) => ({
+                    value: String(workflow.id),
+                    label: getLocalizedName(workflow),
+                  })),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.state")}
               </label>
-              <select
+              <Select
                 value={filter.current_state_id || ""}
-                onChange={(e) =>
-                  handleFilterChange(
-                    "current_state_id",
-                    e.target.value || undefined,
-                  )
+                onChange={(v) =>
+                  handleFilterChange("current_state_id", v || undefined)
                 }
                 disabled={!canViewAllQueries && hasUrlFilter}
-                className={cn(
-                  "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-                  !canViewAllQueries &&
-                    hasUrlFilter &&
-                    "opacity-60 cursor-not-allowed",
-                )}
-              >
-                <option value="">{t("common.allStates")}</option>
-                {uniqueStates.map((state: WorkflowState) => (
-                  <option key={state.id} value={state.id}>
-                    {getLocalizedName(state)}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: t("common.allStates") },
+                  ...uniqueStates.map((state: WorkflowState) => ({
+                    value: String(state.id),
+                    label: getLocalizedName(state),
+                  })),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.source")}
               </label>
-              <select
+              <Select
                 value={filter.source || ""}
-                onChange={(e) =>
-                  handleFilterChange("source", e.target.value || undefined)
-                }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="">{t("common.allChannels")}</option>
-                <option value="phone">{t("channels.phone")}</option>
-                <option value="email">{t("channels.email")}</option>
-                <option value="web">{t("channels.web")}</option>
-                <option value="mobile">{t("channels.mobile")}</option>
-                <option value="in_person">{t("channels.inPerson")}</option>
-                <option value="Chatbot">{t("channels.chatbot")}</option>
-              </select>
+                onChange={(v) => handleFilterChange("source", v || undefined)}
+                options={[
+                  { value: "", label: t("common.allChannels") },
+                  { value: "phone", label: t("channels.phone") },
+                  { value: "email", label: t("channels.email") },
+                  { value: "web", label: t("channels.web") },
+                  { value: "mobile", label: t("channels.mobile") },
+                  { value: "in_person", label: t("channels.inPerson") },
+                  { value: "Chatbot", label: t("channels.chatbot") },
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.assignee")}
               </label>
-              <select
+              <Select
                 value={filter.assignee_id || ""}
-                onChange={(e) =>
-                  handleFilterChange("assignee_id", e.target.value || undefined)
+                onChange={(v) =>
+                  handleFilterChange("assignee_id", v || undefined)
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="">{t("common.allAssignees")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {user.first_name
+                options={[
+                  { value: "", label: t("common.allAssignees") },
+                  ...(usersData?.data ?? []).map((user: UserType) => ({
+                    value: String(user.id),
+                    label: user.first_name
                       ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username}
-                  </option>
-                ))}
-              </select>
+                      : user.username,
+                  })),
+                ]}
+              />
             </div>
             <MultiTreeSelect
               data={departmentsData?.data || []}
@@ -715,23 +707,23 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.priority")}
               </label>
-              <select
-                value={filter.priority ?? ""}
-                onChange={(e) =>
+              <Select
+                value={String(filter.priority ?? "")}
+                onChange={(v) =>
                   handleFilterChange(
                     "priority",
-                    e.target.value === "" ? undefined : Number(e.target.value),
+                    v === "" ? undefined : Number(v),
                   )
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
-              >
-                <option value="">{t("common.allPriorities")}</option>
-                <option value="1">{t("priorities.critical")}</option>
-                <option value="2">{t("priorities.high")}</option>
-                <option value="3">{t("priorities.medium")}</option>
-                <option value="4">{t("priorities.low")}</option>
-                <option value="5">{t("priorities.veryLow")}</option>
-              </select>
+                options={[
+                  { value: "", label: t("common.allPriorities") },
+                  { value: "1", label: t("priorities.critical") },
+                  { value: "2", label: t("priorities.high") },
+                  { value: "3", label: t("priorities.medium") },
+                  { value: "4", label: t("priorities.low") },
+                  { value: "5", label: t("priorities.veryLow") },
+                ]}
+              />
             </div>
           </div>
         )}
@@ -762,12 +754,13 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
                 : t("queries.noQueriesYet")}
             </p>
             {hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
+              <Button size="xl" variant="outline" onClick={clearFilters}>
                 {t("common.clearFilters")}
               </Button>
             ) : canCreateQuery ? (
               <Button
-                leftIcon={<Plus className="w-4 h-4" />}
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => setShowCreateModal(true)}
                 className="bg-linear-to-r from-primary/90 to-accent/90 hover:from-primary hover:to-accent"
               >
@@ -1037,9 +1030,10 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
                       {isColumnVisible("actions") && (
                         <td className="px-6 py-4 text-end">
                           <Button
+                            className="text-muted-foreground"
                             variant="ghost"
-                            size="sm"
-                            leftIcon={<Eye className="w-4 h-4" />}
+                            size="lg"
+                            icon={<Eye className="w-4 h-4" />}
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/queries/${query.id}`);

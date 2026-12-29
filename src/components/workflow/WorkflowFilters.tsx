@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Search, Filter } from "lucide-react";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import type { WorkflowFilter, User } from "../../types";
 import { useQuery } from "@tanstack/react-query";
 import { userApi } from "@/api/admin";
@@ -87,8 +88,8 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
         <div className="flex items-center gap-2">
           <Button
             variant={showFilters ? "secondary" : "outline"}
-            size="sm"
-            leftIcon={<Filter className="w-4 h-4" />}
+            size="lg"
+            icon={<Filter className="w-4 h-4" />}
             onClick={() => setShowFilters((prev) => !prev)}
           >
             {t("common.filters")}
@@ -98,7 +99,12 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
           </Button>
           {/* clear all filters */}
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={onClearFilters}>
+            <Button
+              className="text-muted-foreground"
+              variant="ghost"
+              size="lg"
+              onClick={onClearFilters}
+            >
               {t("common.clear")}
             </Button>
           )}
@@ -113,19 +119,16 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.status")}
             </label>
-            <select
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+            <Select
+              size="default"
               value={filter.status ?? ""}
-              onChange={(e) => onFilterChange("status", e.target.value)}
-            >
-              <option value={""}>
-                {t("common.allStatuses", "All Statuses")}
-              </option>
-              <option value={"active"}>{t("common.active", "Active")}</option>
-              <option value="inactive">
-                {t("common.inactive", "Inactive")}
-              </option>
-            </select>
+              onChange={(v) => onFilterChange("status", v)}
+              options={[
+                { value: "", label: t("common.allStatuses", "All Statuses") },
+                { value: "active", label: t("common.active", "Active") },
+                { value: "inactive", label: t("common.inactive", "Inactive") },
+              ]}
+            />
           </div>
 
           {/* Module */}
@@ -133,25 +136,26 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("workflows.recordType", "Record Type")}
             </label>
-            <select
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+            <Select
+              size="default"
               value={filter.record_type ?? ""}
-              onChange={(e) =>
+              onChange={(v) =>
                 onFilterChange(
                   "record_type",
-                  e.target.value as WorkflowFilter["record_type"],
+                  v as WorkflowFilter["record_type"],
                 )
               }
-            >
-              <option value={""}>
-                {t("workflows.recordTypeAllDesc", "All Records")}
-              </option>
-              {recordTypeOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={[
+                {
+                  value: "",
+                  label: t("workflows.recordTypeAllDesc", "All Records"),
+                },
+                ...recordTypeOptions.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                })),
+              ]}
+            />
           </div>
 
           {/* Created By */}
@@ -159,20 +163,20 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.createdBy", "Created By")}
             </label>
-            <select
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+            <Select
+              size="default"
               value={filter.created_by ?? ""}
-              onChange={(e) => onFilterChange("created_by", e.target.value)}
-            >
-              <option value={""}>{t("common.allUsers", "All Users")}</option>
-              {usersData?.data?.map((user: User) => (
-                <option key={user.id} value={user.id}>
-                  {user.first_name
+              onChange={(v) => onFilterChange("created_by", v)}
+              options={[
+                { value: "", label: t("common.allUsers", "All Users") },
+                ...(usersData?.data?.map((user: User) => ({
+                  value: String(user.id),
+                  label: user.first_name
                     ? `${user.first_name} ${user.last_name || ""}`
-                    : user.username}
-                </option>
-              ))}
-            </select>
+                    : user.username,
+                })) ?? []),
+              ]}
+            />
           </div>
 
           {/* Created From */}

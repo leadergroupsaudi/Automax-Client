@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X, FileUp, Plus, Trash2, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "../ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { useAuthStore } from "../../stores/authStore";
 import {
   useCreateKpiEntry,
@@ -1005,13 +1006,12 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <label className={labelClass}>
                   Metric <span className="text-red-500">*</span>
                 </label>
-                <select
+                <Select
                   disabled
-                  value={metric.id}
-                  className={inputClass + " bg-slate-100 dark:bg-slate-900/60"}
-                >
-                  <option value={metric.id}>{metric.name}</option>
-                </select>
+                  value={String(metric.id)}
+                  className="w-full"
+                  options={[{ value: String(metric.id), label: metric.name }]}
+                />
               </div>
               <ReadOnlyField
                 label="Collaborator Type"
@@ -1023,46 +1023,50 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <label className={labelClass}>
                   Reporting Year <span className="text-red-500">*</span>
                 </label>
-                <select
-                  value={reportingYear}
-                  onChange={(e) => setReportingYear(Number(e.target.value))}
-                  disabled={isEditMode}
+                <div
                   title={
                     isEditMode
                       ? "Year can't be changed after creation — delete and recreate instead"
                       : undefined
                   }
-                  className={inputClass}
                 >
-                  {yearOptions.map((y) => (
-                    <option key={y.value} value={y.value}>
-                      {y.label}
-                    </option>
-                  ))}
-                </select>
+                  <Select
+                    value={String(reportingYear)}
+                    onChange={(v) => setReportingYear(Number(v))}
+                    disabled={isEditMode}
+                    className="w-full"
+                    options={yearOptions.map((y) => ({
+                      value: String(y.value),
+                      label: y.label,
+                    }))}
+                  />
+                </div>
               </div>
               <div>
                 <label className={labelClass}>
                   Reporting Period <span className="text-red-500">*</span>
                 </label>
-                <select
-                  value={periodCode}
-                  onChange={(e) => setPeriodCode(e.target.value)}
-                  disabled={isEditMode}
+                <div
                   title={
                     isEditMode
                       ? "Period can't be changed after creation — delete and recreate instead"
                       : undefined
                   }
-                  className={inputClass}
                 >
-                  <option value="">Select period</option>
-                  {periodOptions.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                  <Select
+                    value={periodCode}
+                    onChange={(v) => setPeriodCode(v)}
+                    disabled={isEditMode}
+                    className="w-full"
+                    options={[
+                      { value: "", label: "Select period" },
+                      ...periodOptions.map((p) => ({
+                        value: p.value,
+                        label: p.label,
+                      })),
+                    ]}
+                  />
+                </div>
               </div>
               <ReadOnlyField
                 label="Period Start"
@@ -1268,8 +1272,8 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <Button
                   type="button"
                   variant="link"
-                  size="sm"
-                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                  size="lg"
+                  icon={<Plus className="w-3.5 h-3.5" />}
                   onClick={addComponent}
                 >
                   Add component
@@ -1337,19 +1341,15 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <label className={labelClass}>
                   Data Source Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <Select
                   value={dataSourceType}
-                  onChange={(e) =>
-                    setDataSourceType(e.target.value as KpiDataSourceType)
-                  }
-                  className={inputClass}
-                >
-                  {DATA_SOURCE_TYPE_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setDataSourceType(v as KpiDataSourceType)}
+                  className="w-full"
+                  options={DATA_SOURCE_TYPE_OPTIONS.map((o) => ({
+                    value: o.value,
+                    label: o.label,
+                  }))}
+                />
               </div>
               <div>
                 <label className={labelClass}>
@@ -1379,19 +1379,17 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <label className={labelClass}>
                   Data Quality Status <span className="text-red-500">*</span>
                 </label>
-                <select
+                <Select
                   value={dataQualityStatus}
-                  onChange={(e) =>
-                    setDataQualityStatus(e.target.value as KpiDataQualityStatus)
+                  onChange={(v) =>
+                    setDataQualityStatus(v as KpiDataQualityStatus)
                   }
-                  className={inputClass}
-                >
-                  {DATA_QUALITY_STATUS_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  className="w-full"
+                  options={DATA_QUALITY_STATUS_OPTIONS.map((o) => ({
+                    value: o.value,
+                    label: o.label,
+                  }))}
+                />
               </div>
               <div className="md:col-span-2">
                 <label className={labelClass}>
@@ -1424,8 +1422,8 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                  size="lg"
+                  icon={<Plus className="w-3.5 h-3.5" />}
                   onClick={() => setShowEvidenceModal(true)}
                 >
                   Add Evidence
@@ -1490,6 +1488,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-700/60 shrink-0">
           <Button
+            size="xl"
             type="button"
             variant="outline"
             onClick={handleClose}
@@ -1498,6 +1497,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
             Cancel
           </Button>
           <Button
+            size="xl"
             type="button"
             variant="outline"
             onClick={() => handleSave("draft")}
@@ -1511,6 +1511,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
             {pendingAction === "draft" ? "Saving..." : "Save Draft"}
           </Button>
           <Button
+            size="xl"
             type="button"
             onClick={() => handleSave("submit")}
             disabled={isSaving || isFormulaType || noApprovedTargetForPeriod}

@@ -52,6 +52,7 @@ import {
 } from "../../../types/kpi";
 import type { KpiAnnualRollupRow } from "../../../types/kpi";
 import { KpiNoAccess } from "../../../components/kpi/KpiNoAccess";
+import { Select } from "@/components/form";
 import { isKpiAccessDenied } from "../../../utils/kpiAccess";
 
 const typeColorMap: Record<string, string> = {
@@ -319,86 +320,102 @@ export const KpiSingleDashboardPage: React.FC = () => {
 
       {/* Filters — KPI, Metric, Year and Period */}
       <div className="flex flex-wrap items-center gap-3">
-        <select
+        <Select
           aria-label={t("kpi.dashboard.kpi", "KPI")}
+          size="default"
+          className="w-80"
           value={`${type}:${id}`}
-          onChange={(e) => {
-            const [nextType, nextId] = e.target.value.split(":");
+          onChange={(v) => {
+            const [nextType, nextId] = v.split(":");
             setSelectedMetricId("");
             setDrillDownPeriod(null);
             navigate(`/goals/kpi/dictionary/${nextType}/${nextId}/dashboard`);
           }}
-          className="max-w-[20rem] text-sm rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800 px-3 py-2 text-slate-700 dark:text-slate-300"
-        >
-          {!(kpiOptions ?? []).some((k) => k.id === id) && (
-            <option value={`${type}:${id}`}>
-              {card.code} — {card.name_en}
-            </option>
-          )}
-          {(kpiOptions ?? []).map((k) => (
-            <option key={`${k.type}:${k.id}`} value={`${k.type}:${k.id}`}>
-              {k.code} — {k.name_en}
-            </option>
-          ))}
-        </select>
-        <select
+          options={[
+            ...(!(kpiOptions ?? []).some((k) => k.id === id)
+              ? [
+                  {
+                    value: `${type}:${id}`,
+                    label: (
+                      <>
+                        {card.code} — {card.name_en}
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            ...(kpiOptions ?? []).map((k) => ({
+              value: `${k.type}:${k.id}`,
+              label: (
+                <>
+                  {k.code} — {k.name_en}
+                </>
+              ),
+            })),
+          ]}
+        />
+        <Select
           aria-label={t("kpi.dashboard.metric", "Metric")}
+          size="default"
+          className="w-64"
           value={activeMetricId}
           disabled={(metrics ?? []).length === 0}
-          onChange={(e) => {
-            setSelectedMetricId(e.target.value);
+          onChange={(v) => {
+            setSelectedMetricId(v);
             setDrillDownPeriod(null);
           }}
-          className="max-w-[16rem] text-sm rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800 px-3 py-2 text-slate-700 dark:text-slate-300 disabled:opacity-60"
-        >
-          {(metrics ?? []).length === 0 && (
-            <option value="">
-              {t("kpi.dashboard.noMetrics", "No metrics")}
-            </option>
-          )}
-          {(metrics ?? []).map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-        <select
+          options={[
+            ...((metrics ?? []).length === 0
+              ? [
+                  {
+                    value: "",
+                    label: t("kpi.dashboard.noMetrics", "No metrics"),
+                  },
+                ]
+              : []),
+            ...(metrics ?? []).map((m) => ({
+              value: String(m.id),
+              label: m.name,
+            })),
+          ]}
+        />
+        <Select
           aria-label={t("kpi.targets.table.year", "Year")}
-          value={seriesYear}
-          onChange={(e) => {
-            setSeriesYear(Number(e.target.value));
+          size="default"
+          className="w-28"
+          value={String(seriesYear)}
+          onChange={(v) => {
+            setSeriesYear(Number(v));
             setDrillDownPeriod(null);
           }}
-          className="text-sm rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800 px-3 py-2 text-slate-700 dark:text-slate-300"
-        >
-          {getYearOptions().map((y) => (
-            <option key={y.value} value={y.value}>
-              {y.label}
-            </option>
-          ))}
-        </select>
-        <select
+          options={getYearOptions().map((y) => ({
+            value: String(y.value),
+            label: y.label,
+          }))}
+        />
+        <Select
           aria-label={t("kpi.dashboard.period", "Period")}
+          size="default"
+          className="w-44"
           value={periodFilter}
-          onChange={(e) => {
-            setPeriodFilter(e.target.value);
+          onChange={(v) => {
+            setPeriodFilter(v);
             setDrillDownPeriod(null);
           }}
-          className="text-sm rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800 px-3 py-2 text-slate-700 dark:text-slate-300"
-        >
-          <option value="">
-            {t("kpi.dashboard.allPeriods", "All Periods")}
-          </option>
-          {DASHBOARD_PERIOD_OPTIONS.map((g) => (
-            <optgroup key={g.group} label={g.group}>
-              {g.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          options={[
+            {
+              value: "",
+              label: t("kpi.dashboard.allPeriods", "All Periods"),
+            },
+            ...DASHBOARD_PERIOD_OPTIONS.flatMap((g) =>
+              g.options.map((o) => ({
+                value: o.value,
+                label: o.label,
+                group: g.group,
+              })),
+            ),
+          ]}
+        />
       </div>
 
       {/* Annual Rollup Table + Legend */}

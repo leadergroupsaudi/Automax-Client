@@ -26,9 +26,8 @@ import {
 } from "../../hooks/useKpi";
 import { usePermissions } from "../../hooks/usePermissions";
 import { kpiTransitionPermissionCode } from "../../utils/kpiTransitionPermission";
-import { Button } from "../ui/Button";
+import { Button } from "@/ui/button";
 import { Modal } from "../ui/Modal";
-import { Input } from "../ui/Input";
 import { AddEntryModal } from "./AddEntryModal";
 import { CorrectEntryModal } from "./CorrectEntryModal";
 import type {
@@ -41,6 +40,7 @@ import {
   periodCodeLabel,
   periodWithYear,
 } from "../../types/kpi";
+import { Input } from "@/components/form";
 import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 interface ViewEntriesModalProps {
@@ -387,10 +387,15 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
             ? This cannot be undone.
           </p>
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+            >
               Cancel
             </Button>
             <Button
+              size="xl"
               variant="destructive"
               onClick={handleDelete}
               disabled={deleteEntry.isPending}
@@ -430,6 +435,7 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button
+              size="xl"
               variant="outline"
               onClick={() => {
                 setTransitionPick(null);
@@ -439,6 +445,7 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
               Cancel
             </Button>
             <Button
+              size="xl"
               onClick={handleTransition}
               disabled={transitionEntry.isPending}
             >

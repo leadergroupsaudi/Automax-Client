@@ -15,7 +15,8 @@ import {
   Sun,
   Users,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
 import {
   DEFAULT_THEME_CONFIG,
   THEME_CONFIG_ADMIN_QUERY_KEY,
@@ -515,7 +516,7 @@ export function ThemeConfigCard() {
                                 />
                               )}
                             </label>
-                            <input
+                            <Input
                               id={`theme-${mode}-${key}`}
                               type="text"
                               value={draft[mode][key]}
@@ -524,11 +525,7 @@ export function ThemeConfigCard() {
                               spellCheck={false}
                               aria-invalid={!valid}
                               onChange={(e) => setColour(key, e.target.value)}
-                              className={`mt-0.5 w-full bg-transparent font-mono text-sm uppercase text-[hsl(var(--foreground))] outline-none border-b ${
-                                valid
-                                  ? "border-transparent focus:border-primary"
-                                  : "border-[hsl(var(--destructive))]"
-                              }`}
+                              className="mt-1 h-7 font-mono uppercase"
                             />
                           </div>
                         </div>
@@ -592,7 +589,7 @@ export function ThemeConfigCard() {
               variant="outline"
               disabled={busy}
               onClick={() => setDraft(DEFAULT_THEME_CONFIG)}
-              leftIcon={<RotateCcw className="w-4 h-4" />}
+              icon={<RotateCcw />}
             >
               {t("settings.theme.resetDefault", "Reset to default")}
             </Button>
@@ -610,7 +607,7 @@ export function ThemeConfigCard() {
           <Button
             type="button"
             disabled={!dirty || !allValid || isLoading || loadFailed}
-            isLoading={save.isPending}
+            loading={save.isPending}
             onClick={() => save.mutate()}
           >
             {t("settings.theme.save", "Save theme")}

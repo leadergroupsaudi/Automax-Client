@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FALLBACK_MAP_CENTER } from "@/api/mapConfig";
+import { Input, Switch } from "@/components/form";
 
 // Form state for the default map center; strings so fields can be edited freely.
 export interface MapCenterDraft {
@@ -24,9 +25,6 @@ interface Props {
   // Save / Cancel row at the bottom of the card.
   actions?: React.ReactNode;
 }
-
-const inputClass =
-  "w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-primary focus:border-transparent";
 
 export function MapConfigCard({
   value,
@@ -66,25 +64,12 @@ export function MapConfigCard({
             )}
           </p>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={searchEnabled}
+        <Switch
           aria-label={t("settings.map.search", "Map search")}
+          checked={searchEnabled}
           disabled={disabled}
-          onClick={() => onSearchEnabledChange(!searchEnabled)}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed ${
-            searchEnabled ? "bg-primary" : "bg-gray-300 dark:bg-gray-600"
-          }`}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-              searchEnabled
-                ? "translate-x-6 rtl:-translate-x-6"
-                : "translate-x-1 rtl:-translate-x-1"
-            }`}
-          />
-        </button>
+          onChange={onSearchEnabledChange}
+        />
       </div>
 
       <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
@@ -105,45 +90,36 @@ export function MapConfigCard({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-            {t("settings.map.latitude", "Latitude")}
-          </label>
-          <input
+          <Input
+            label={t("settings.map.latitude", "Latitude")}
             type="text"
             inputMode="decimal"
             value={value.latitude}
             onChange={set("latitude")}
             disabled={disabled}
-            className={`${inputClass} disabled:opacity-60`}
             placeholder={String(FALLBACK_MAP_CENTER.latitude)}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-            {t("settings.map.longitude", "Longitude")}
-          </label>
-          <input
+          <Input
+            label={t("settings.map.longitude", "Longitude")}
             type="text"
             inputMode="decimal"
             value={value.longitude}
             onChange={set("longitude")}
             disabled={disabled}
-            className={`${inputClass} disabled:opacity-60`}
             placeholder={String(FALLBACK_MAP_CENTER.longitude)}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-            {t("settings.map.zoom", "Zoom (1–20)")}
-          </label>
-          <input
+          <Input
+            label={t("settings.map.zoom", "Zoom (1–20)")}
             type="number"
             min={1}
             max={20}
             value={value.zoom}
             onChange={set("zoom")}
             disabled={disabled}
-            className={`${inputClass} disabled:opacity-60`}
             placeholder={String(FALLBACK_MAP_CENTER.zoom)}
           />
         </div>

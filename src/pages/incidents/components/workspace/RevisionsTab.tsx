@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   ArrowRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -16,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { cn, getLocalizedName } from "@/lib/utils";
+import { Select } from "@/components/form";
 import CallablePhone from "../../../../components/common/CallablePhone";
 import { incidentApi } from "../../../../api/admin";
 import type {
@@ -227,30 +227,25 @@ export function RevisionsTab({
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[hsl(var(--border))]">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative">
-              <select
+              <Select
+                aria-label={t("revisionHistory.allActions")}
+                size="sm"
+                className="w-48 [&_[data-slot=select-trigger]]:ps-8"
                 value={filterType}
-                onChange={(e) => {
-                  setFilterType(
-                    e.target.value as IncidentRevisionActionType | "",
-                  );
+                onChange={(v) => {
+                  setFilterType(v as IncidentRevisionActionType | "");
                   setPage(1);
                 }}
-                className="appearance-none bg-[hsl(var(--muted)/0.5)] border border-primary/30 hover:border-primary/60 rounded-lg ps-8 pe-7 py-1.5 text-xs text-[hsl(var(--foreground))] shadow-sm transition-all focus:outline-none cursor-pointer"
-                aria-label={t("revisionHistory.allActions")}
-              >
-                <option value="">{t("revisionHistory.allActions")}</option>
-                {(
-                  Object.entries(actionTypeLabels) as Array<
-                    [IncidentRevisionActionType, string]
-                  >
-                ).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: t("revisionHistory.allActions") },
+                  ...(
+                    Object.entries(actionTypeLabels) as Array<
+                      [IncidentRevisionActionType, string]
+                    >
+                  ).map(([value, label]) => ({ value, label })),
+                ]}
+              />
               <Filter className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary pointer-events-none" />
-              <ChevronDown className="absolute end-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] pointer-events-none rtl:rotate-180" />
             </div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-mono font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />

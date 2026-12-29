@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import type { GoalMetric, EvidenceType } from "../../types/goal";
 import { EVIDENCE_TYPE_OPTIONS } from "../../types/goal";
 import { useUploadEvidence } from "../../hooks/useGoals";
+import { Select } from "@/components/form";
 
 interface EvidenceUploadModalProps {
   goalId: string;
@@ -242,18 +243,15 @@ export const EvidenceUploadModal: React.FC<EvidenceUploadModalProps> = ({
             >
               {t("goals.components.evidence.uploadModal.typeLabel")}
             </label>
-            <select
+            <Select
               id="evidence-type-select"
               value={evidenceType}
-              onChange={(e) => setEvidenceType(e.target.value as EvidenceType)}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            >
-              {EVIDENCE_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {t(`goals.components.evidenceType.${opt.value}`)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setEvidenceType(v as EvidenceType)}
+              options={EVIDENCE_TYPE_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: t(`goals.components.evidenceType.${opt.value}`),
+              }))}
+            />
           </div>
 
           {/* Comment */}
@@ -290,21 +288,23 @@ export const EvidenceUploadModal: React.FC<EvidenceUploadModalProps> = ({
                   {t("goals.components.evidence.uploadModal.optional")}
                 </span>
               </label>
-              <select
+              <Select
                 id="evidence-metric-select"
                 value={metricId}
-                onChange={(e) => setMetricId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                <option value="">
-                  {t("goals.components.evidence.uploadModal.noSpecificMetric")}
-                </option>
-                {metrics.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setMetricId(v)}
+                options={[
+                  {
+                    value: "",
+                    label: t(
+                      "goals.components.evidence.uploadModal.noSpecificMetric",
+                    ),
+                  },
+                  ...metrics.map((m) => ({
+                    value: String(m.id),
+                    label: m.name,
+                  })),
+                ]}
+              />
             </div>
           )}
 

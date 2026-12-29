@@ -1226,6 +1226,17 @@ export interface NotificationTemplate {
 }
 
 // Incident types
+/** Summary of the complaint linked to an incident, as returned in incident details. */
+export interface LinkedComplaintSummary {
+  id: string;
+  incident_number: string;
+  title?: string;
+  state_name?: string;
+  state_name_ar?: string;
+  is_open?: boolean;
+  created_at?: string;
+}
+
 export interface Incident {
   id: string;
   incident_number: string;
@@ -1238,6 +1249,7 @@ export interface Incident {
   source_incident?: Incident;
   converted_request_id?: string;
   converted_request?: Incident;
+  complaint?: LinkedComplaintSummary | null;
   classification?: Classification;
   workflow?: Workflow;
   current_state?: WorkflowState;

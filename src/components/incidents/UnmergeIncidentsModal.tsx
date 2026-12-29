@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { X, AlertTriangle } from "lucide-react";
 import { incidentMergeApi } from "../../api/admin";
 import type { Incident } from "../../types";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 
 interface UnmergeIncidentsModalProps {
   isOpen: boolean;
@@ -114,13 +114,19 @@ export const UnmergeIncidentsModal: React.FC<UnmergeIncidentsModalProps> = ({
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 p-6 border-t bg-gray-50 rounded-b-lg">
-          <Button variant="outline" onClick={onClose} disabled={isUnmerging}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={onClose}
+            disabled={isUnmerging}
+          >
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             variant="destructive"
             onClick={handleUnmerge}
-            isLoading={isUnmerging}
+            loading={isUnmerging}
           >
             {t("incidents.merge.confirmUnmerge")}
           </Button>

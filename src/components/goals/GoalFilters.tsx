@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
+import { Select } from "@/components/form";
 import type { GoalFilter, GoalStatus } from "../../types/goal";
 import { GOAL_STATUS_LABELS, GOAL_PRIORITY_OPTIONS } from "../../types/goal";
 import { CalendarDateInput } from "../ui/CalendarDateInput";
@@ -132,21 +133,22 @@ export const GoalFilters: React.FC<GoalFiltersProps> = ({
           >
             {t("common.status")}
           </label>
-          <select
+          <Select
+            size="default"
             id="goal-filter-status"
             value={filters.status ?? ""}
-            onChange={(e) => updateFilter("status", e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-          >
-            <option value="">
-              {t("goals.components.filters.allStatuses")}
-            </option>
-            {STATUS_OPTIONS.map((value) => (
-              <option key={value} value={value}>
-                {t(`goals.components.badges.status.${value}`)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => updateFilter("status", v)}
+            options={[
+              {
+                value: "",
+                label: t("goals.components.filters.allStatuses"),
+              },
+              ...STATUS_OPTIONS.map((value) => ({
+                value,
+                label: t(`goals.components.badges.status.${value}`),
+              })),
+            ]}
+          />
         </div>
 
         {/* Priority */}
@@ -157,21 +159,22 @@ export const GoalFilters: React.FC<GoalFiltersProps> = ({
           >
             {t("common.priority")}
           </label>
-          <select
+          <Select
+            size="default"
             id="goal-filter-priority"
             value={filters.priority ?? ""}
-            onChange={(e) => updateFilter("priority", e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-          >
-            <option value="">
-              {t("goals.components.filters.allPriorities")}
-            </option>
-            {GOAL_PRIORITY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(`goals.components.badges.priority.${opt.value}`)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => updateFilter("priority", v)}
+            options={[
+              {
+                value: "",
+                label: t("goals.components.filters.allPriorities"),
+              },
+              ...GOAL_PRIORITY_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: t(`goals.components.badges.priority.${opt.value}`),
+              })),
+            ]}
+          />
         </div>
 
         {/* Category */}

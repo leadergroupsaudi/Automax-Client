@@ -28,7 +28,7 @@ import {
   Radio,
   Trash2,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { MiniWorkflowView } from "../../components/workflow";
 import { RevisionHistory } from "../../components/incidents";
 import { AudioPlayer } from "../../components/common/AudioPlayer";
@@ -53,6 +53,7 @@ import type {
 } from "../../types";
 import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedName } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
@@ -500,8 +501,9 @@ export const RequestDetailPage: React.FC = () => {
             {t("requests.requestNotFoundDesc")}
           </p>
           <Button
+            size="xl"
             onClick={() => navigate("/requests")}
-            leftIcon={<ArrowLeft className="w-4 h-4 rtl:-rotate-180" />}
+            icon={<ArrowLeft className="w-4 h-4 rtl:-rotate-180" />}
           >
             {t("requests.backToRequests")}
           </Button>
@@ -608,9 +610,9 @@ export const RequestDetailPage: React.FC = () => {
               <Button
                 key={transition.transition.id}
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={() => handleTransitionClick(transition)}
-                leftIcon={<Play className="w-4 h-4 rtl:-scale-x-100" />}
+                icon={<Play className="w-4 h-4 rtl:-scale-x-100" />}
                 className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
               >
                 {getLocalizedName(transition.transition) ||
@@ -618,19 +620,21 @@ export const RequestDetailPage: React.FC = () => {
               </Button>
             ))}
           <Button
+            className="text-muted-foreground"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isRefetching}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            loading={isRefetching}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.refresh")}
           </Button>
           {canEditRequest && (
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
-              leftIcon={<Edit2 className="w-4 h-4" />}
+              size="lg"
+              icon={<Edit2 className="w-4 h-4" />}
               onClick={() => setEditModalOpen(true)}
             >
               {t("common.edit")}
@@ -638,9 +642,10 @@ export const RequestDetailPage: React.FC = () => {
           )}
           {canDeleteRequest && (
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
-              leftIcon={<Trash2 className="w-4 h-4" />}
+              size="lg"
+              icon={<Trash2 className="w-4 h-4" />}
               onClick={() => setDeleteModalOpen(true)}
             >
               {t("common.delete")}
@@ -829,13 +834,13 @@ export const RequestDetailPage: React.FC = () => {
                         {t("requests.internalComment")}
                       </label>
                       <Button
-                        size="sm"
+                        size="lg"
                         onClick={() => addCommentMutation.mutate()}
                         disabled={
                           !commentText.trim() || addCommentMutation.isPending
                         }
-                        isLoading={addCommentMutation.isPending}
-                        leftIcon={
+                        loading={addCommentMutation.isPending}
+                        icon={
                           !addCommentMutation.isPending ? (
                             <Send className="w-4 h-4" />
                           ) : undefined
@@ -1272,25 +1277,25 @@ export const RequestDetailPage: React.FC = () => {
                     ) && <span className="text-red-500 ms-1">*</span>}
                   </label>
                   {feedbackTemplates.length > 0 && (
-                    <select
+                    <Select
+                      className="mb-3"
                       value={selectedFeedbackTemplate}
-                      onChange={(e) =>
-                        handleFeedbackTemplateChange(e.target.value)
-                      }
-                      className="w-full mb-3 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    >
-                      <option value="">
-                        {t("common.selectFeedback", "Select template...")}
-                      </option>
-                      {feedbackTemplates.map((template) => (
-                        <option key={template.id} value={template.id}>
-                          {template.feedback_text}
-                        </option>
-                      ))}
-                      <option value="other">
-                        {t("common.other", "Other")}
-                      </option>
-                    </select>
+                      onChange={(v) => handleFeedbackTemplateChange(v)}
+                      options={[
+                        {
+                          value: "",
+                          label: t(
+                            "common.selectFeedback",
+                            "Select template...",
+                          ),
+                        },
+                        ...feedbackTemplates.map((template) => ({
+                          value: String(template.id),
+                          label: template.feedback_text,
+                        })),
+                        { value: "other", label: t("common.other", "Other") },
+                      ]}
+                    />
                   )}
                   {(showFeedbackTextarea || feedbackTemplates.length === 0) && (
                     <textarea
@@ -1334,25 +1339,25 @@ export const RequestDetailPage: React.FC = () => {
                     ) && <span className="text-red-500 ms-1">*</span>}
                   </label>
                   {commentTemplates.length > 0 && (
-                    <select
+                    <Select
+                      className="mb-3"
                       value={selectedCommentTemplate}
-                      onChange={(e) =>
-                        handleCommentTemplateChange(e.target.value)
-                      }
-                      className="w-full mb-3 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    >
-                      <option value="">
-                        {t("common.selectComment", "Select template...")}
-                      </option>
-                      {commentTemplates.map((template) => (
-                        <option key={template.id} value={template.id}>
-                          {template.comment_text}
-                        </option>
-                      ))}
-                      <option value="other">
-                        {t("common.other", "Other")}
-                      </option>
-                    </select>
+                      onChange={(v) => handleCommentTemplateChange(v)}
+                      options={[
+                        {
+                          value: "",
+                          label: t(
+                            "common.selectComment",
+                            "Select template...",
+                          ),
+                        },
+                        ...commentTemplates.map((template) => ({
+                          value: String(template.id),
+                          label: template.comment_text,
+                        })),
+                        { value: "other", label: t("common.other", "Other") },
+                      ]}
+                    />
                   )}
                   {(showCommentTextarea || commentTemplates.length === 0) && (
                     <textarea
@@ -1431,14 +1436,18 @@ export const RequestDetailPage: React.FC = () => {
               )}
 
               <div className="flex justify-end gap-3 pt-4 border-t border-[hsl(var(--border))]">
-                <Button variant="ghost" onClick={handleCloseTransitionModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  onClick={handleCloseTransitionModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   onClick={handleConfirmTransition}
-                  isLoading={
-                    transitionMutation.isPending || transitionUploading
-                  }
+                  loading={transitionMutation.isPending || transitionUploading}
                   disabled={transitionMutation.isPending || transitionUploading}
                   className="bg-emerald-600 hover:bg-emerald-700"
                 >
@@ -1474,24 +1483,25 @@ export const RequestDetailPage: React.FC = () => {
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                   {t("requests.selectAssignee")}
                 </label>
-                <select
+                <Select
                   value={selectedAssignee}
-                  onChange={(e) => setSelectedAssignee(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                >
-                  <option value="">{t("requests.selectUser")}</option>
-                  {users.map((user: UserType) => (
-                    <option key={user.id} value={user.id}>
-                      {user.first_name
+                  onChange={(v) => setSelectedAssignee(v)}
+                  options={[
+                    { value: "", label: t("requests.selectUser") },
+                    ...users.map((user: UserType) => ({
+                      value: String(user.id),
+                      label: user.first_name
                         ? `${user.first_name} ${user.last_name || ""}`
-                        : user.username}
-                    </option>
-                  ))}
-                </select>
+                        : user.username,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-[hsl(var(--border))]">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   onClick={() => {
                     setAssignModalOpen(false);
@@ -1501,9 +1511,10 @@ export const RequestDetailPage: React.FC = () => {
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   onClick={() => assignMutation.mutate(selectedAssignee)}
                   disabled={!selectedAssignee || assignMutation.isPending}
-                  isLoading={assignMutation.isPending}
+                  loading={assignMutation.isPending}
                   className="bg-emerald-600 hover:bg-emerald-700"
                 >
                   {t("requests.assign")}
@@ -1550,6 +1561,7 @@ export const RequestDetailPage: React.FC = () => {
             </div>
             <div className="flex justify-end gap-3 border-t border-[hsl(var(--border))] px-6 py-4">
               <Button
+                size="xl"
                 variant="outline"
                 onClick={() => setDeleteModalOpen(false)}
                 disabled={deleteMutation.isPending}
@@ -1557,11 +1569,12 @@ export const RequestDetailPage: React.FC = () => {
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 variant="destructive"
                 onClick={() => deleteMutation.mutate()}
-                isLoading={deleteMutation.isPending}
+                loading={deleteMutation.isPending}
                 disabled={deleteMutation.isPending}
-                leftIcon={
+                icon={
                   !deleteMutation.isPending ? (
                     <Trash2 className="h-4 w-4" />
                   ) : undefined

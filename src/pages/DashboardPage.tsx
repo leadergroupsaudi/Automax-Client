@@ -17,7 +17,6 @@ import {
   GitBranch,
   FileBarChart,
   ArrowRight,
-  Sparkles,
   FileText,
   MessageSquareWarning,
   HelpCircle,
@@ -36,8 +35,6 @@ interface NavigationCard {
   description: string;
   href: string;
   icon: React.ElementType;
-  gradient: string;
-  shadowColor: string;
   permissions: string[];
   // Optional license feature code. If set and the feature is not licensed,
   // the card is hidden. Undefined for cards that point at foundational
@@ -52,30 +49,17 @@ const resolveImageUrl = (url: string) => {
   return `/${url}`;
 };
 
-// Helper to get gradient classes by color name
-const getGradientClasses = (color: string) => {
-  const gradients: Record<string, string> = {
-    blue: "from-blue-500 to-cyan-500",
-    violet: "from-violet-500 to-purple-600",
-    emerald: "from-emerald-500 to-teal-600",
-    amber: "from-amber-500 to-orange-600",
-    rose: "from-rose-500 to-pink-600",
-    orange: "from-orange-500 to-red-600",
-  };
-  return gradients[color] || "from-blue-500 to-cyan-500";
-};
-
-const getShadowColor = (color: string) => {
-  const shadows: Record<string, string> = {
-    blue: "shadow-blue-500/20",
-    violet: "shadow-violet-500/20",
-    emerald: "shadow-emerald-500/20",
-    amber: "shadow-amber-500/20",
-    rose: "shadow-rose-500/20",
-    orange: "shadow-orange-500/20",
-  };
-  return shadows[color] || "shadow-blue-500/20";
-};
+// Module cards: neutral surface, theme colour only on the icon chip and hover,
+// so a theme change recolours the whole grid.
+const moduleCard =
+  "group relative flex min-h-[148px] w-full flex-col justify-between rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-5 text-start cursor-pointer transition-colors duration-200 hover:border-[hsl(var(--primary)/0.4)] hover:bg-[color-mix(in_oklab,hsl(var(--primary))_5%,hsl(var(--card)))]";
+const moduleIcon =
+  "flex size-10 items-center justify-center rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]";
+const moduleTitle =
+  "mt-4 text-base font-semibold leading-tight text-[hsl(var(--foreground))]";
+const moduleSubtitle = "mt-1 text-xs text-[hsl(var(--muted-foreground))]";
+const moduleArrow =
+  "size-4 shrink-0 text-[hsl(var(--muted-foreground))] transition-all duration-200 group-hover:text-[hsl(var(--primary))] ltr:group-hover:translate-x-0.5 rtl:-rotate-180 rtl:group-hover:-translate-x-0.5";
 
 export const DashboardPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -136,8 +120,6 @@ export const DashboardPage: React.FC = () => {
       description: t("dashboard.usersRolesPermissions"),
       href: "/admin",
       icon: Settings,
-      gradient: "from-[#7C3AED] to-[#A855F7]",
-      shadowColor: "shadow-violet-500/20",
       permissions: [PERMISSIONS.DASHBOARD_ADMIN],
     },
     {
@@ -146,8 +128,6 @@ export const DashboardPage: React.FC = () => {
       description: t("dashboard.createTrackManage"),
       href: incidentsHref,
       icon: AlertTriangle,
-      gradient: "from-[#5997F8] to-[#2968CC]",
-      shadowColor: "shadow-blue-500/20",
       permissions: [PERMISSIONS.DASHBOARD_INCIDENTS],
       licenseFeature: "incidents",
     },
@@ -160,8 +140,6 @@ export const DashboardPage: React.FC = () => {
       ),
       href: requestsHref,
       icon: FileText,
-      gradient: "from-[#73C54F] to-[#469822]",
-      shadowColor: "shadow-emerald-500/20",
       permissions: [PERMISSIONS.DASHBOARD_REQUESTS],
       // Requests are a record-type variant of incidents and share the feature code.
       licenseFeature: "incidents",
@@ -175,8 +153,6 @@ export const DashboardPage: React.FC = () => {
       ),
       href: complaintsHref,
       icon: MessageSquareWarning,
-      gradient: "from-[#EF9D39] to-[#C17B26]",
-      shadowColor: "shadow-amber-600/20",
       permissions: [PERMISSIONS.DASHBOARD_COMPLAINTS],
       licenseFeature: "complaints",
     },
@@ -189,8 +165,6 @@ export const DashboardPage: React.FC = () => {
       ),
       href: queriesHref,
       icon: HelpCircle,
-      gradient: "from-[#DC68B2] to-[#B13283]",
-      shadowColor: "shadow-violet-500/20",
       permissions: [PERMISSIONS.DASHBOARD_QUERIES],
       licenseFeature: "queries",
     },
@@ -200,8 +174,6 @@ export const DashboardPage: React.FC = () => {
       description: t("dashboard.buildWorkflows"),
       href: "/workflows",
       icon: GitBranch,
-      gradient: "from-[#5C39EF] to-[#3B22A2]",
-      shadowColor: "shadow-rose-500/20",
       permissions: [PERMISSIONS.DASHBOARD_WORKFLOWS],
       licenseFeature: "workflows",
     },
@@ -211,8 +183,6 @@ export const DashboardPage: React.FC = () => {
       description: t("dashboard.viewReportsLogs"),
       href: "/reports",
       icon: FileBarChart,
-      gradient: "from-[#5ABEAA] to-[#25A78E]",
-      shadowColor: "shadow-orange-600/20",
       permissions: [PERMISSIONS.REPORTS_VIEW],
       licenseFeature: "reports",
     },
@@ -222,8 +192,6 @@ export const DashboardPage: React.FC = () => {
       description: t("dashboard.viewCall"),
       href: "/call-centre",
       icon: PhoneCallIcon,
-      gradient: "from-[#EF5C39] to-[#9D3A22]",
-      shadowColor: "shadow-orange-500/20",
       permissions: [PERMISSIONS.DASHBOARD_CALL_CENTRE],
       licenseFeature: "call_centre",
     },
@@ -236,18 +204,14 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/dispatcher",
       icon: Radio,
-      gradient: "from-[#38BDF8] to-[#0369A1]",
-      shadowColor: "shadow-sky-500/20",
       permissions: [PERMISSIONS.DASHBOARD_DISPATCHER],
     },
     {
       title: t("dashboard.goalManagement"),
       subtitle: t("dashboard.trackAchieve"),
-      description: t("setGoalsTrackMetrics"),
+      description: t("dashboard.setGoalsTrackMetrics"),
       href: "/goals",
       icon: Target,
-      gradient: "from-[#0EA5E9] to-[#0369A1]",
-      shadowColor: "shadow-sky-500/20",
       permissions: [PERMISSIONS.DASHBOARD_GOALS],
       licenseFeature: "goals",
     },
@@ -260,8 +224,6 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/eo",
       icon: Briefcase,
-      gradient: "from-[#6366F1] to-[#4338CA]",
-      shadowColor: "shadow-indigo-500/20",
       // The backend issues no `dashboard:eo` permission (checked against
       // internal/database/postgres.go), so the card is gated on eo:view.
       permissions: [PERMISSIONS.EO_VIEW],
@@ -332,14 +294,11 @@ export const DashboardPage: React.FC = () => {
       {/* Welcome Section */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-linear-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-xl">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
           <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
             {t("dashboard.welcome")}, {user?.first_name || user?.username}
           </h1>
         </div>
-        <p className="text-[hsl(var(--muted-foreground))] ml-12">
+        <p className="text-[hsl(var(--muted-foreground))] ">
           {t("dashboard.whatToWorkOn")}
         </p>
       </div>
@@ -350,49 +309,20 @@ export const DashboardPage: React.FC = () => {
           {/* Internal navigation cards */}
           {visibleCards.map((card) => {
             return (
-              <Link
-                key={card.title}
-                to={card.href}
-                className={`
-                  group relative overflow-hidden rounded-2xl p-5
-                  bg-linear-to-b ${card.gradient}
-                  shadow-lg
-                  hover:shadow-xl hover:scale-[1.02]
-                  transition-all duration-300 ease-out
-                  min-h-[160px] flex flex-col justify-between
-                `}
-              >
-                {/* Background decoration */}
-                <div className="absolute -top-4 -end-4 w-24 h-24 opacity-10">
-                  <card.icon className="w-full h-full" strokeWidth={0.5} />
-                </div>
-
-                {/* Content */}
-                <div className="relative z-10">
-                  <div className="p-2.5 bg-white/20 backdrop-blur-sm rounded-xl w-fit mb-3">
-                    <card.icon className="w-6 h-6 text-white" />
+              <Link key={card.title} to={card.href} className={moduleCard}>
+                <div>
+                  <div className={moduleIcon}>
+                    <card.icon className="size-5" />
                   </div>
-                  <h2 className="text-lg font-bold text-white leading-tight">
-                    {card.title}
-                  </h2>
-                  <p className="text-white/90 text-xs font-medium mt-0.5">
-                    {card.subtitle}
-                  </p>
+                  <h2 className={moduleTitle}>{card.title}</h2>
+                  <p className={moduleSubtitle}>{card.subtitle}</p>
                 </div>
 
-                {/* Arrow indicator */}
-                <div className="relative z-10 flex items-center justify-between mt-3">
-                  <p className="text-white/90 text-xs hidden sm:block">
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <p className="hidden text-xs text-[hsl(var(--muted-foreground))] sm:block">
                     {card.description}
                   </p>
-                  <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-white/20 group-hover:rtl:-translate-x-1 group-hover:ltr:translate-x-1 transition-all ms-auto">
-                    <ArrowRight className="w-4 h-4 text-white rtl:-rotate-180" />
-                  </div>
-                </div>
-
-                {/* Hover shine effect */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
+                  <ArrowRight className={`${moduleArrow} ms-auto`} />
                 </div>
               </Link>
             );
@@ -401,8 +331,6 @@ export const DashboardPage: React.FC = () => {
           {/* Application link cards */}
           {applicationLinks.map((appLink) => {
             const AppIcon = getIconComponent(appLink.icon);
-            const gradient = getGradientClasses(appLink.color);
-            const shadowColor = getShadowColor(appLink.color);
             const hasImage =
               Boolean(appLink.image_url) && !brokenImages.has(appLink.id);
             const localizedAppLink = getLocalizedApplicationsLinks(appLink);
@@ -410,73 +338,40 @@ export const DashboardPage: React.FC = () => {
               <button
                 key={appLink.id}
                 onClick={() => handleAppLinkClick(appLink)}
-                className={`
-                  group relative overflow-hidden rounded-2xl p-5
-                  bg-linear-to-br ${gradient}
-                  shadow-lg ${shadowColor}
-                  hover:shadow-xl hover:scale-[1.02]
-                  transition-all duration-300 ease-out
-                  min-h-[160px] flex flex-col justify-between
-                  text-start w-full cursor-pointer
-                `}
+                className={moduleCard}
               >
-                {/* Background decoration */}
-                <div className="absolute -top-4 -end-4 w-24 h-24 opacity-10">
-                  {hasImage ? (
-                    <img
-                      src={resolveImageUrl(appLink.image_url)}
-                      alt=""
-                      className="w-full h-full object-contain"
-                      onError={() => handleImageError(appLink.id)}
-                    />
-                  ) : (
-                    <AppIcon className="w-full h-full" strokeWidth={0.5} />
-                  )}
-                </div>
-
                 {/* Group / external-link indicator */}
-                <div className="absolute top-3 end-3 p-1 bg-white/20 rounded-md">
+                <div className="absolute top-4 end-4 text-[hsl(var(--muted-foreground))]">
                   {appLink.children && appLink.children.length > 0 ? (
-                    <Layers className="w-3 h-3 text-white" />
+                    <Layers className="size-3.5" />
                   ) : (
-                    <ExternalLink className="w-3 h-3 text-white" />
+                    <ExternalLink className="size-3.5" />
                   )}
                 </div>
 
-                {/* Content */}
-                <div className="relative z-10">
-                  <div className="p-2.5 bg-white/20 backdrop-blur-sm rounded-xl w-fit mb-3">
+                <div>
+                  <div className={moduleIcon}>
                     {hasImage ? (
                       <img
                         src={resolveImageUrl(appLink.image_url)}
                         alt={appLink.name}
-                        className="w-6 h-6 object-contain"
+                        className="size-5 object-contain"
                         onError={() => handleImageError(appLink.id)}
                       />
                     ) : (
-                      <AppIcon className="w-6 h-6 text-white" />
+                      <AppIcon className="size-5" />
                     )}
                   </div>
-                  <h2 className="text-lg font-bold text-white leading-tight">
-                    {localizedAppLink.name}
-                  </h2>
+                  <h2 className={moduleTitle}>{localizedAppLink.name}</h2>
                   {localizedAppLink.description && (
-                    <p className="text-white/90 text-xs font-medium mt-0.5 line-clamp-1">
+                    <p className={`${moduleSubtitle} line-clamp-1`}>
                       {localizedAppLink.description}
                     </p>
                   )}
                 </div>
 
-                {/* Arrow indicator */}
-                <div className="relative z-10 flex items-center justify-end mt-3">
-                  <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-white/20 group-hover:rtl:-translate-x-1 group-hover:ltr:translate-x-1 transition-all ms-auto">
-                    <ArrowRight className="w-4 h-4 text-white rtl:-rotate-180" />
-                  </div>
-                </div>
-
-                {/* Hover shine effect */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
+                <div className="mt-4 flex items-center justify-end">
+                  <ArrowRight className={moduleArrow} />
                 </div>
               </button>
             );

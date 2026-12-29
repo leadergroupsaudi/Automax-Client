@@ -21,7 +21,8 @@ import {
   Settings,
 } from "lucide-react";
 import { RichTextEditor } from "../../components/RichTextEditor";
-import { Button, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
@@ -31,7 +32,7 @@ import { DateFormats } from "@/constants/dateFormat";
 import { cn } from "@/lib/utils";
 import { Input } from "@/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
-import { Select } from "@/components/ui/SelectInput";
+import { Select } from "@/components/form";
 import { format } from "date-fns";
 import { PERMISSIONS } from "@/constants/permissions";
 import usePermissions from "@/hooks/usePermissions";
@@ -647,6 +648,7 @@ export const CommunicationsPage: React.FC = () => {
         {canUpdate ? (
           <div className="p-4">
             <Button
+              size="xl"
               onClick={() => {
                 resetCompose();
                 setComposeChannel("email");
@@ -654,7 +656,7 @@ export const CommunicationsPage: React.FC = () => {
                 setIsNewEmail(true);
               }}
               className="w-full"
-              leftIcon={<Plus className="w-5 h-5" />}
+              icon={<Plus className="w-5 h-5" />}
             >
               <span>{t("email.compose", "Compose")}</span>
             </Button>
@@ -712,7 +714,7 @@ export const CommunicationsPage: React.FC = () => {
                     { label: "Draft", value: "draft" },
                     { label: "Trash", value: "trash" },
                   ]}
-                  size="sm"
+                  size="default"
                 />
               </FieldWrapper> */}
               <FieldWrapper label={t("incidents.status")}>
@@ -733,7 +735,7 @@ export const CommunicationsPage: React.FC = () => {
                     { label: t("common.sent"), value: "sent" },
                     { label: t("common.failed"), value: "failed" },
                   ]}
-                  size="sm"
+                  size="default"
                 />
               </FieldWrapper>
               <FieldWrapper label={t("goals.create.fields.startDate")}>
@@ -1561,7 +1563,7 @@ export const CommunicationsPage: React.FC = () => {
               </div>
               <div className="px-6 py-4 border-t border-border flex justify-end gap-3">
                 <div className="flex gap-3">
-                  <Button variant={"ghost"} onClick={closeCompose}>
+                  <Button size="xl" variant={"ghost"} onClick={closeCompose}>
                     {t("common.cancel", "Cancel")}
                   </Button>
                   <button

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
   Search,
@@ -11,6 +12,7 @@ import {
   ArrowDownRight,
   Pencil,
   Info,
+  FileText,
 } from "lucide-react";
 import {
   useKpiBenchmarks,
@@ -20,7 +22,8 @@ import {
   useKpiCardDefinitions,
 } from "../../../hooks/useKpi";
 import { kpiComposedApi } from "../../../api/kpi";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import {
   Modal,
   ModalHeader,
@@ -76,6 +79,7 @@ const DEFAULT_FORM: KpiBenchmarkRequest = {
 
 export const KpiBenchmarkPage: React.FC = () => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = useState("");
@@ -349,7 +353,7 @@ export const KpiBenchmarkPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <Button onClick={openCreateForm}>
+        <Button size="xl" onClick={openCreateForm}>
           <Plus className="w-4 h-4" />
           {t("kpi.benchmarks.addBenchmark")}
         </Button>
@@ -366,18 +370,16 @@ export const KpiBenchmarkPage: React.FC = () => {
             className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
           />
         </div>
-        <select
+        <Select
           value={zoneFilter}
-          onChange={(e) => setZoneFilter(e.target.value)}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">{t("kpi.benchmarks.allZones")}</option>
-          {zones.map((z) => (
-            <option key={z} value={z}>
-              {z}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setZoneFilter(v)}
+          size="default"
+          className="w-48"
+          options={[
+            { value: "", label: t("kpi.benchmarks.allZones") },
+            ...zones.map((z) => ({ value: z, label: z })),
+          ]}
+        />
         <input
           type="number"
           value={yearFilter}
@@ -454,7 +456,12 @@ export const KpiBenchmarkPage: React.FC = () => {
                 {items.map((b: KpiBenchmark) => (
                   <tr
                     key={b.id}
-                    onClick={() => setSelected(b)}
+                    onClick={() => {
+                      queryClient.invalidateQueries({
+                        queryKey: ["kpi", "benchmarks"],
+                      });
+                      setSelected(b);
+                    }}
                     className="border-b border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
                   >
                     <td className="px-6 py-4 text-sm font-mono text-slate-900 dark:text-white">
@@ -560,27 +567,29 @@ export const KpiBenchmarkPage: React.FC = () => {
                 {t("kpi.targets.form.kpiCode")}
                 <span className="text-red-500 ms-0.5">*</span>
               </label>
-              <select
+              <Select
+                invalid={submitted && !!formErrors.kpi_code}
                 value={formData.kpi_code}
-                onChange={(e) => {
-                  const sel = cardOptions.find(
-                    (c) => c.code === e.target.value,
-                  );
+                onChange={(v) => {
+                  const sel = cardOptions.find((c) => c.code === v);
                   setFormData({
                     ...formData,
-                    kpi_code: e.target.value,
+                    kpi_code: v,
                     kpi_type: (sel?.type as any) ?? formData.kpi_type,
                   });
                 }}
-                className={`w-full px-3 py-2 text-sm rounded-lg border ${errBorder("kpi_code")} bg-white dark:bg-slate-800 text-slate-900 dark:text-white`}
-              >
-                <option value="">-- {t("kpi.targets.form.kpiCode")} --</option>
-                {cardOptions.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+                className="w-full"
+                options={[
+                  {
+                    value: "",
+                    label: `-- ${t("kpi.targets.form.kpiCode")} --`,
+                  },
+                  ...cardOptions.map((c) => ({
+                    value: c.code,
+                    label: c.label,
+                  })),
+                ]}
+              />
               {showError("kpi_code")}
             </div>
             <div>
@@ -588,21 +597,22 @@ export const KpiBenchmarkPage: React.FC = () => {
                 {t("kpi.targets.form.kpiType")}
                 <span className="text-red-500 ms-0.5">*</span>
               </label>
-              <select
+              <Select
+                invalid={submitted && !!formErrors.kpi_type}
                 value={formData.kpi_type}
-                onChange={(e) =>
-                  setFormData({ ...formData, kpi_type: e.target.value as any })
+                onChange={(v) =>
+                  setFormData({ ...formData, kpi_type: v as any })
                 }
-                className={`w-full px-3 py-2 text-sm rounded-lg border ${errBorder("kpi_type")} bg-white dark:bg-slate-800 text-slate-900 dark:text-white`}
-              >
-                <option value="strategic">
-                  {t("kpi.dictionary.strategic")}
-                </option>
-                <option value="operational">
-                  {t("kpi.dictionary.operational")}
-                </option>
-                <option value="award">{t("kpi.dictionary.award")}</option>
-              </select>
+                className="w-full"
+                options={[
+                  { value: "strategic", label: t("kpi.dictionary.strategic") },
+                  {
+                    value: "operational",
+                    label: t("kpi.dictionary.operational"),
+                  },
+                  { value: "award", label: t("kpi.dictionary.award") },
+                ]}
+              />
               {showError("kpi_type")}
             </div>
             <div>
@@ -779,10 +789,11 @@ export const KpiBenchmarkPage: React.FC = () => {
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={closeForm}>
+          <Button size="xl" variant="outline" onClick={closeForm}>
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleSubmit}
             disabled={
               isSaving ||
@@ -887,8 +898,34 @@ export const KpiBenchmarkPage: React.FC = () => {
                 </div>
               ))}
             </div>
+            {/* Notes section */}
+            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <FileText className="w-4 h-4 text-blue-500" />
+                <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                  {t("kpi.benchmarks.notes")}
+                </span>
+              </div>
+              {selected.notes?.trim() ? (
+                <p
+                  className="text-sm text-slate-700 dark:text-slate-300 overflow-y-auto"
+                  style={{ maxHeight: "6rem", whiteSpace: "pre-wrap" }}
+                >
+                  {selected.notes}
+                </p>
+              ) : (
+                <p className="text-sm italic text-slate-400 dark:text-slate-500">
+                  {t("kpi.benchmarks.noNotes")}
+                </p>
+              )}
+            </div>
+
             <div className="flex justify-end pt-2">
-              <Button variant="outline" onClick={() => setSelected(null)}>
+              <Button
+                size="xl"
+                variant="outline"
+                onClick={() => setSelected(null)}
+              >
                 {t("common.close")}
               </Button>
             </div>

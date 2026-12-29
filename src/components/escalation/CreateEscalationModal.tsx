@@ -14,7 +14,7 @@ import {
   MessageSquare,
   Languages,
 } from "lucide-react";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import MultiTreeSelect from "../ui/MultiTreeSelect";
 import type { TreeNode } from "../ui/HierarchicalTreeSelect";
 import {
@@ -33,7 +33,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "../../stores/authStore";
 import MultiSelect from "../ui/MultiSelect";
-import Select from "../ui/SelectInput";
+import { Select } from "@/components/form";
 import { toast } from "sonner";
 import TargetPicker from "./TargetPicker";
 import type { TargetEntry } from "./TargetPicker";
@@ -604,23 +604,26 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                   {t("escalation.reportFrequency")}
                 </label>
 
-                <select
+                <Select
                   value={frequency}
-                  onChange={(e) => setFrequency(e.target.value)}
-                  className="w-full h-9 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-                >
-                  <option value="hourly">{t("escalation.hourly")}</option>
-                  <option value="every_6_hours">
-                    {t("escalation.every6Hours")}
-                  </option>
-                  <option value="every_12_hours">
-                    {t("escalation.every12Hours")}
-                  </option>
-                  <option value="daily">{t("escalation.daily")}</option>
-                  <option value="weekly">{t("escalation.weekly")}</option>
-                  <option value="bi_weekly">{t("escalation.biWeekly")}</option>
-                  <option value="monthly">{t("escalation.monthly")}</option>
-                </select>
+                  onChange={(v) => setFrequency(v)}
+                  className="w-full"
+                  options={[
+                    { value: "hourly", label: t("escalation.hourly") },
+                    {
+                      value: "every_6_hours",
+                      label: t("escalation.every6Hours"),
+                    },
+                    {
+                      value: "every_12_hours",
+                      label: t("escalation.every12Hours"),
+                    },
+                    { value: "daily", label: t("escalation.daily") },
+                    { value: "weekly", label: t("escalation.weekly") },
+                    { value: "bi_weekly", label: t("escalation.biWeekly") },
+                    { value: "monthly", label: t("escalation.monthly") },
+                  ]}
+                />
               </div>
               <div className="space-y-2">
                 <label className="block text-xs font-medium text-muted-foreground">
@@ -665,23 +668,24 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                       "Email Notification Template",
                     )}
                   </label>
-                  <select
+                  <Select
                     value={emailTemplateCode}
-                    onChange={(e) => setEmailTemplateCode(e.target.value)}
-                    className="w-full h-9 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-                  >
-                    <option value="">
-                      {t(
-                        "escalation.defaultTemplate",
-                        "— None (nothing will be sent) —",
-                      )}
-                    </option>
-                    {emailTemplates.map((tpl) => (
-                      <option key={tpl.id} value={tpl.code}>
-                        {tpl.name} ({tpl.code})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setEmailTemplateCode(v)}
+                    className="w-full"
+                    options={[
+                      {
+                        value: "",
+                        label: t(
+                          "escalation.defaultTemplate",
+                          "— None (nothing will be sent) —",
+                        ),
+                      },
+                      ...emailTemplates.map((tpl) => ({
+                        value: tpl.code,
+                        label: `${tpl.name} (${tpl.code})`,
+                      })),
+                    ]}
+                  />
                   {emailTemplateCode && (
                     <p className="text-xs text-muted-foreground">
                       {emailTemplates.find((t) => t.code === emailTemplateCode)
@@ -698,23 +702,24 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                     <MessageSquare className="w-3 h-3 inline me-1" />
                     {t("escalation.smsTemplate", "SMS Notification Template")}
                   </label>
-                  <select
+                  <Select
                     value={smsTemplateCode}
-                    onChange={(e) => setSmsTemplateCode(e.target.value)}
-                    className="w-full h-9 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-                  >
-                    <option value="">
-                      {t(
-                        "escalation.defaultTemplate",
-                        "— None (nothing will be sent) —",
-                      )}
-                    </option>
-                    {smsTemplates.map((tpl) => (
-                      <option key={tpl.id} value={tpl.code}>
-                        {tpl.name} ({tpl.code})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setSmsTemplateCode(v)}
+                    className="w-full"
+                    options={[
+                      {
+                        value: "",
+                        label: t(
+                          "escalation.defaultTemplate",
+                          "— None (nothing will be sent) —",
+                        ),
+                      },
+                      ...smsTemplates.map((tpl) => ({
+                        value: tpl.code,
+                        label: `${tpl.name} (${tpl.code})`,
+                      })),
+                    ]}
+                  />
                   {smsTemplateCode && (
                     <p className="text-xs text-muted-foreground truncate">
                       {smsTemplates.find((t) => t.code === smsTemplateCode)
@@ -775,6 +780,8 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
           <Button
+            className="text-muted-foreground"
+            size="xl"
             variant="ghost"
             onClick={onClose}
             disabled={createMutation.isPending}
@@ -782,10 +789,11 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleSubmit}
             disabled={createMutation.isPending || updateMutation.isPending}
-            isLoading={createMutation.isPending || updateMutation.isPending}
-            leftIcon={
+            loading={createMutation.isPending || updateMutation.isPending}
+            icon={
               !createMutation.isPending ? (
                 <CheckCircle2 className="w-4 h-4" />
               ) : undefined

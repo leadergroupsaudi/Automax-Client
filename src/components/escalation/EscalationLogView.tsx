@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import { classificationApi } from "@/api/admin";
 import { escalationLogApi } from "@/api/escalationLogs";
 import { AppPagination } from "@/components/ui/AppPagination";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useDebounce } from "@/hooks/useDebounce";
 import usePermissions from "@/hooks/usePermissions";
@@ -255,10 +256,10 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
   const refreshButton = (
     <Button
       variant="outline"
-      size="sm"
+      size="lg"
       onClick={() => refetch()}
-      isLoading={isRefetching}
-      leftIcon={<RefreshCw className={compact ? "w-3 h-3" : "w-4 h-4"} />}
+      loading={isRefetching}
+      icon={<RefreshCw className={compact ? "w-3 h-3" : "w-4 h-4"} />}
       className={compact ? "h-7 px-2.5 text-xs gap-1.5" : undefined}
     >
       {t("common.refresh")}
@@ -268,10 +269,10 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
   const exportButton = hasPermission(PERMISSIONS.ESCALATION_LOGS_EXPORT) ? (
     <Button
       variant="outline"
-      size="sm"
+      size="lg"
       onClick={handleExport}
       disabled={isExporting}
-      leftIcon={<Download className={compact ? "w-3 h-3" : "w-4 h-4"} />}
+      icon={<Download className={compact ? "w-3 h-3" : "w-4 h-4"} />}
       className={compact ? "h-7 px-2.5 text-xs gap-1.5" : undefined}
     >
       {isExporting ? t("common.exporting") : t("escalation.breachLog.export")}
@@ -301,9 +302,9 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant={showFilters ? "default" : "outline"}
-                size="sm"
+                size="lg"
                 onClick={() => setShowFilters((prev) => !prev)}
-                leftIcon={<Filter className="w-4 h-4" />}
+                icon={<Filter className="w-4 h-4" />}
               >
                 {t("escalation.breachLog.filters")}
               </Button>
@@ -342,40 +343,42 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("escalation.breachLog.classification")}
                 </label>
-                <select
+                <Select
+                  size="default"
                   value={draftFilters.classification_id || ""}
-                  onChange={(e) =>
-                    setField("classification_id", e.target.value)
-                  }
-                  className={inputClass}
-                >
-                  <option value="">
-                    {t("escalation.breachLog.allClassifications")}
-                  </option>
-                  {classifications.map((classification) => (
-                    <option key={classification.id} value={classification.id}>
-                      {classification.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setField("classification_id", v)}
+                  options={[
+                    {
+                      value: "",
+                      label: t("escalation.breachLog.allClassifications"),
+                    },
+                    ...classifications.map((classification) => ({
+                      value: String(classification.id),
+                      label: classification.name,
+                    })),
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("escalation.breachLog.type")}
                 </label>
-                <select
+                <Select
+                  size="default"
                   value={draftFilters.escalation_type || ""}
-                  onChange={(e) => setField("escalation_type", e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="">{t("escalation.breachLog.allTypes")}</option>
-                  <option value="state_sla">
-                    {t("escalation.breachLog.stateSla")}
-                  </option>
-                  <option value="global_sla">
-                    {t("escalation.breachLog.globalSla")}
-                  </option>
-                </select>
+                  onChange={(v) => setField("escalation_type", v)}
+                  options={[
+                    { value: "", label: t("escalation.breachLog.allTypes") },
+                    {
+                      value: "state_sla",
+                      label: t("escalation.breachLog.stateSla"),
+                    },
+                    {
+                      value: "global_sla",
+                      label: t("escalation.breachLog.globalSla"),
+                    },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
@@ -402,14 +405,14 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
               <div className="flex justify-end gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-6">
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   onClick={clearFilters}
                   disabled={!hasActiveFilters}
-                  leftIcon={<X className="w-4 h-4" />}
+                  icon={<X className="w-4 h-4" />}
                 >
                   {t("common.clear")}
                 </Button>
-                <Button size="sm" onClick={applyFilters}>
+                <Button size="lg" onClick={applyFilters}>
                   {t("common.apply")}
                 </Button>
               </div>
@@ -433,8 +436,9 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
               {(error as Error)?.message || t("escalation.breachLog.loadError")}
             </p>
             <Button
+              size="xl"
               onClick={() => refetch()}
-              leftIcon={<RefreshCw className="w-4 h-4" />}
+              icon={<RefreshCw className="w-4 h-4" />}
             >
               {t("common.retry")}
             </Button>

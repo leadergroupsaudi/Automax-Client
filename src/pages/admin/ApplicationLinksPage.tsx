@@ -18,6 +18,7 @@ import {
   Layers,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { AVAILABLE_ICONS } from "../../constants/applicationLinkIcons";
@@ -464,29 +465,30 @@ const ApplicationLinksPage: React.FC = () => {
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1">
                   {t("applicationLinks.parentGroup", "Parent Group")}
                 </label>
-                <select
+                <Select
                   value={formData.parent_id ?? ""}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setFormData({
                       ...formData,
-                      parent_id: e.target.value || null,
+                      parent_id: v || null,
                     })
                   }
-                  className={getInputClassName()}
-                >
-                  <option value="">
-                    {t("applicationLinks.noParent", "None (root card)")}
-                  </option>
-                  {links
-                    .filter((l) => !l.parent_id && l.id !== editingId)
-                    .map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {i18n.language === "ar" && l.name_ar
-                          ? l.name_ar
-                          : l.name}
-                      </option>
-                    ))}
-                </select>
+                  options={[
+                    {
+                      value: "",
+                      label: t("applicationLinks.noParent", "None (root card)"),
+                    },
+                    ...links
+                      .filter((l) => !l.parent_id && l.id !== editingId)
+                      .map((l) => ({
+                        value: String(l.id),
+                        label:
+                          i18n.language === "ar" && l.name_ar
+                            ? l.name_ar
+                            : l.name,
+                      })),
+                  ]}
+                />
                 <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
                   {formData.parent_id
                     ? t(
@@ -647,38 +649,28 @@ const ApplicationLinksPage: React.FC = () => {
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1">
                   {t("applicationLinks.icon")}
                 </label>
-                <select
+                <Select
                   value={formData.icon}
-                  onChange={(e) =>
-                    setFormData({ ...formData, icon: e.target.value })
-                  }
-                  className={getInputClassName()}
-                >
-                  {AVAILABLE_ICONS.map((icon) => (
-                    <option key={icon} value={icon}>
-                      {icon}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setFormData({ ...formData, icon: v })}
+                  options={AVAILABLE_ICONS.map((icon) => ({
+                    value: icon,
+                    label: icon,
+                  }))}
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1">
                   {t("applicationLinks.color")}
                 </label>
-                <select
+                <Select
                   value={formData.color}
-                  onChange={(e) =>
-                    setFormData({ ...formData, color: e.target.value })
-                  }
-                  className={getInputClassName()}
-                >
-                  {AVAILABLE_COLORS.map((color) => (
-                    <option key={color.value} value={color.value}>
-                      {t(color.nameKey)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setFormData({ ...formData, color: v })}
+                  options={AVAILABLE_COLORS.map((color) => ({
+                    value: color.value,
+                    label: t(color.nameKey),
+                  }))}
+                />
               </div>
 
               <div>

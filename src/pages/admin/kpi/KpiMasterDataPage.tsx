@@ -69,9 +69,8 @@ import { useGoals } from "../../../hooks/useGoals";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { PERMISSIONS } from "../../../constants/permissions";
 import { Modal } from "../../../components/ui/Modal";
-import { Input } from "../../../components/ui/Input";
-import { Button } from "../../../components/ui/Button";
-import { Select } from "../../../components/ui/SelectInput";
+import { Button } from "@/ui/button";
+import { Select, Input } from "@/components/form";
 import { departmentApi } from "../../../api/admin";
 import { exportToExcel as exportToExcelUtil } from "../../../utils/exportExcel";
 import type {
@@ -1220,10 +1219,19 @@ export const KpiMasterDataPage: React.FC = () => {
           )}
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleSave} isLoading={saving} disabled={saving}>
+            <Button
+              size="xl"
+              onClick={handleSave}
+              loading={saving}
+              disabled={saving}
+            >
               {modalItem ? t("common.save") : t("common.create")}
             </Button>
           </div>
@@ -1303,18 +1311,18 @@ function MasterTable<T extends { id: string }>({
         <div className="flex gap-2 mt-4">
           {canManage && onAdd && (
             <Button
-              leftIcon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
               onClick={onAdd}
-              size="sm"
+              size="lg"
             >
               {t("common.add")}
             </Button>
           )}
           {onImport && (
             <Button
-              leftIcon={<Upload className="w-4 h-4" />}
+              icon={<Upload className="w-4 h-4" />}
               onClick={onImport}
-              size="sm"
+              size="lg"
               variant="secondary"
             >
               {t("common.import")}
@@ -1331,9 +1339,9 @@ function MasterTable<T extends { id: string }>({
         <div className="px-6 pt-4 pb-2 flex justify-end gap-2">
           {onExport && (
             <Button
-              leftIcon={<Download className="w-4 h-4" />}
+              icon={<Download className="w-4 h-4" />}
               onClick={onExport}
-              size="sm"
+              size="lg"
               variant="secondary"
             >
               {t("common.export")}
@@ -1341,19 +1349,15 @@ function MasterTable<T extends { id: string }>({
           )}
           {onImport && (
             <Button
-              leftIcon={<Upload className="w-4 h-4" />}
+              icon={<Upload className="w-4 h-4" />}
               onClick={onImport}
-              size="sm"
+              size="lg"
               variant="secondary"
             >
               {t("common.import")}
             </Button>
           )}
-          <Button
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={onAdd}
-            size="sm"
-          >
+          <Button icon={<Plus className="w-4 h-4" />} onClick={onAdd} size="lg">
             {t("common.add")}
           </Button>
         </div>

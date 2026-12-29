@@ -19,7 +19,8 @@ import {
   Search,
   Star,
 } from "lucide-react";
-import { Button, TreeSelect } from "../ui";
+import { TreeSelect } from "../ui";
+import { Button } from "@/ui/button";
 import type { TreeSelectNode } from "../ui";
 import { incidentApi, classificationApi, workflowApi } from "../../api/admin";
 import type {
@@ -1263,9 +1264,11 @@ export const ConvertToRequestModal: React.FC<ConvertToRequestModalProps> = ({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
           <Button
+            className="text-muted-foreground"
+            size="xl"
             variant="ghost"
             onClick={currentStepIndex === 0 ? onClose : handleBack}
-            leftIcon={
+            icon={
               currentStepIndex > 0 ? (
                 <ChevronLeft className="w-4 h-4" />
               ) : undefined
@@ -1276,10 +1279,11 @@ export const ConvertToRequestModal: React.FC<ConvertToRequestModalProps> = ({
 
           {currentStep === "review" ? (
             <Button
+              size="xl"
               onClick={handleConvert}
               disabled={!canProceed() || convertMutation.isPending}
-              isLoading={convertMutation.isPending}
-              leftIcon={
+              loading={convertMutation.isPending}
+              icon={
                 !convertMutation.isPending ? (
                   <CheckCircle2 className="w-4 h-4" />
                 ) : undefined
@@ -1288,12 +1292,9 @@ export const ConvertToRequestModal: React.FC<ConvertToRequestModalProps> = ({
               {t("requests.convert")}
             </Button>
           ) : (
-            <Button
-              onClick={handleNext}
-              disabled={!canProceed()}
-              rightIcon={<ChevronRight className="w-4 h-4" />}
-            >
+            <Button size="xl" onClick={handleNext} disabled={!canProceed()}>
               {t("common.next")}
+              {<ChevronRight className="w-4 h-4" />}
             </Button>
           )}
         </div>

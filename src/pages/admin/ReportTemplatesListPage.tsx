@@ -28,11 +28,14 @@ import type {
   VisualReportTemplate as ReportTemplate,
   GenerateReportRequest,
 } from "../../types/reportTemplate";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { BrandingImageUpload } from "@/components/settings/BrandingImageUpload";
 import { settingsApi } from "@/api/settings";
 import { resolveLogoUrl } from "@/utils/publicUrl";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
+import { Select } from "@/components/form";
 import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
@@ -66,9 +69,12 @@ const ReportTemplatesListPage: React.FC = () => {
 
   const limit = 20;
 
+  const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearch);
+
   const { data, isLoading } = useQuery({
-    queryKey: ["report-templates", page, search],
-    queryFn: () => listTemplates({ search, page, limit }),
+    queryKey: ["report-templates", page, searchFilter],
+    queryFn: () => listTemplates({ search: searchFilter, page, limit }),
   });
 
   const leftLogo = useQuery({
@@ -271,6 +277,7 @@ const ReportTemplatesListPage: React.FC = () => {
           </p>
         </div>
         <Button
+          size="xl"
           onClick={() => navigate("/reports/templates/new/edit")}
           className="flex items-center gap-2 px-4 py-2"
         >
@@ -331,6 +338,7 @@ const ReportTemplatesListPage: React.FC = () => {
             </p>
             <p className="text-sm mt-1">{t("reports.createFirstTemplate")}</p>
             <Button
+              size="xl"
               className="mt-4"
               onClick={() => navigate("/reports/templates/new/edit")}
             >
@@ -589,29 +597,29 @@ const ReportTemplatesListPage: React.FC = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   {t("reports.statusOptional")}
                 </label>
-                <select
+                <Select
                   value={exportFilters.status || ""}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setExportFilters((prev) => ({
                       ...prev,
-                      status: e.target.value || undefined,
+                      status: v || undefined,
                     }))
                   }
-                  className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">
-                    {t("goals.detail.evidence.allStatuses")}
-                  </option>
-                  <option value="open">{t("incidents.open")}</option>
-                  <option value="in_progress">
-                    {t("incidents.inProgress")}
-                  </option>
-                  <option value="pending">
-                    {t("goals.approvals.tabPending")}
-                  </option>
-                  <option value="resolved">{t("incidents.resolved")}</option>
-                  <option value="closed">{t("common.closed")}</option>
-                </select>
+                  options={[
+                    {
+                      value: "",
+                      label: t("goals.detail.evidence.allStatuses"),
+                    },
+                    { value: "open", label: t("incidents.open") },
+                    { value: "in_progress", label: t("incidents.inProgress") },
+                    {
+                      value: "pending",
+                      label: t("goals.approvals.tabPending"),
+                    },
+                    { value: "resolved", label: t("incidents.resolved") },
+                    { value: "closed", label: t("common.closed") },
+                  ]}
+                />
               </div>
 
               {/* Export Format */}

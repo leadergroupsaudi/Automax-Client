@@ -20,7 +20,8 @@ import {
   ExternalLink,
   Plus,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { MultiTreeSelect } from "../../components/ui/MultiTreeSelect";
 import CallablePhone from "../../components/common/CallablePhone";
 import {
@@ -360,8 +361,9 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
             {t("complaints.errorLoading")}
           </p>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -394,19 +396,17 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isFetching}
-            leftIcon={
-              !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-            }
+            loading={isFetching}
+            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
           >
             {t("common.refresh")}
           </Button>
           {canCreateComplaint && (
             <Button
-              size="sm"
-              leftIcon={<Plus className="w-4 h-4" />}
+              size="lg"
+              icon={<Plus className="w-4 h-4" />}
               onClick={() => setShowCreateModal(true)}
               className="bg-linear-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
             >
@@ -435,8 +435,8 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
             {!isScopedList && (
               <Button
                 variant={showFilters ? "secondary" : "outline"}
-                size="sm"
-                leftIcon={<Filter className="w-4 h-4" />}
+                size="lg"
+                icon={<Filter className="w-4 h-4" />}
                 onClick={() => setShowFilters(!showFilters)}
               >
                 {t("common.filters")}
@@ -446,7 +446,12 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
               </Button>
             )}
             {hasActiveFilters && canViewAllComplaints && !isScopedList && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
+              <Button
+                className="text-muted-foreground"
+                variant="ghost"
+                size="lg"
+                onClick={clearFilters}
+              >
                 {t("common.clear")}
               </Button>
             )}
@@ -454,8 +459,8 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
             <div className="relative" ref={columnConfigRef}>
               <Button
                 variant={showColumnConfig ? "secondary" : "outline"}
-                size="sm"
-                leftIcon={<Settings2 className="w-4 h-4" />}
+                size="lg"
+                icon={<Settings2 className="w-4 h-4" />}
                 onClick={() => setShowColumnConfig(!showColumnConfig)}
               >
                 {t("common.columns")}
@@ -537,91 +542,87 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.workflow")}
               </label>
-              <select
+              <Select
                 value={filter.workflow_id || ""}
-                onChange={(e) =>
-                  handleFilterChange("workflow_id", e.target.value || undefined)
+                onChange={(v) =>
+                  handleFilterChange("workflow_id", v || undefined)
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-              >
-                <option value="">{t("common.allWorkflows")}</option>
-                {workflowsData?.data?.map((workflow: Workflow) => (
-                  <option key={workflow.id} value={workflow.id}>
-                    {workflow.name}
-                  </option>
-                ))}
-              </select>
+                size="default"
+                className="w-full"
+                options={[
+                  { value: "", label: t("common.allWorkflows") },
+                  ...(workflowsData?.data?.map((workflow: Workflow) => ({
+                    value: String(workflow.id),
+                    label: workflow.name,
+                  })) ?? []),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.state")}
               </label>
-              <select
+              <Select
                 value={filter.current_state_id || ""}
-                onChange={(e) =>
-                  handleFilterChange(
-                    "current_state_id",
-                    e.target.value || undefined,
-                  )
+                onChange={(v) =>
+                  handleFilterChange("current_state_id", v || undefined)
                 }
                 disabled={!canViewAllComplaints && hasUrlFilter}
-                className={cn(
-                  "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500",
-                  !canViewAllComplaints &&
-                    hasUrlFilter &&
-                    "opacity-60 cursor-not-allowed",
-                )}
-              >
-                <option value="">{t("common.allStates")}</option>
-                {uniqueStates.map((state: WorkflowState) => (
-                  <option key={state.id} value={state.id}>
-                    {state.name}
-                  </option>
-                ))}
-              </select>
+                size="default"
+                className="w-full"
+                options={[
+                  { value: "", label: t("common.allStates") },
+                  ...uniqueStates.map((state: WorkflowState) => ({
+                    value: String(state.id),
+                    label: state.name,
+                  })),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.channel")}
               </label>
-              <select
+              <Select
                 value={filter.channel || ""}
-                onChange={(e) =>
-                  handleFilterChange("channel", e.target.value || undefined)
-                }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-              >
-                <option value="">{t("common.allChannels")}</option>
-                <option value="Web">{t("channels.web")}</option>
-                <option value="IVR">{t("channels.ivr")}</option>
-                <option value="WhatsApp Chatbot">
-                  {t("channels.whatsappChatbot")}
-                </option>
-                <option value="mobile">{t("channels.mobile")}</option>
-                <option value="Chatbot">{t("channels.chatbot")}</option>
-                <option value="sms">{t("channels.sms")}</option>
-              </select>
+                onChange={(v) => handleFilterChange("channel", v || undefined)}
+                size="default"
+                className="w-full"
+                options={[
+                  { value: "", label: t("common.allChannels") },
+                  { value: "Web", label: t("channels.web") },
+                  { value: "IVR", label: t("channels.ivr") },
+                  {
+                    value: "WhatsApp Chatbot",
+                    label: t("channels.whatsappChatbot"),
+                  },
+                  { value: "mobile", label: t("channels.mobile") },
+                  { value: "Chatbot", label: t("channels.chatbot") },
+                  { value: "sms", label: t("channels.sms") },
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.assignee")}
               </label>
-              <select
+              <Select
                 value={filter.assignee_id || ""}
-                onChange={(e) =>
-                  handleFilterChange("assignee_id", e.target.value || undefined)
+                onChange={(v) =>
+                  handleFilterChange("assignee_id", v || undefined)
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-              >
-                <option value="">{t("common.allAssignees")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {user.first_name
+                size="default"
+                className="w-full"
+                options={[
+                  { value: "", label: t("common.allAssignees") },
+                  ...(usersData?.data?.map((user: UserType) => ({
+                    value: String(user.id),
+                    label: user.first_name
                       ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username}
-                  </option>
-                ))}
-              </select>
+                      : user.username,
+                  })) ?? []),
+                ]}
+              />
             </div>
             <MultiTreeSelect
               data={departmentsData?.data || []}
@@ -669,23 +670,25 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.priority")}
               </label>
-              <select
-                value={filter.priority ?? ""}
-                onChange={(e) =>
+              <Select
+                value={String(filter.priority ?? "")}
+                onChange={(v) =>
                   handleFilterChange(
                     "priority",
-                    e.target.value === "" ? undefined : Number(e.target.value),
+                    v === "" ? undefined : Number(v),
                   )
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-              >
-                <option value="">{t("common.allPriorities")}</option>
-                <option value="1">{t("priorities.critical")}</option>
-                <option value="2">{t("priorities.high")}</option>
-                <option value="3">{t("priorities.medium")}</option>
-                <option value="4">{t("priorities.low")}</option>
-                <option value="5">{t("priorities.veryLow")}</option>
-              </select>
+                size="default"
+                className="w-full"
+                options={[
+                  { value: "", label: t("common.allPriorities") },
+                  { value: "1", label: t("priorities.critical") },
+                  { value: "2", label: t("priorities.high") },
+                  { value: "3", label: t("priorities.medium") },
+                  { value: "4", label: t("priorities.low") },
+                  { value: "5", label: t("priorities.veryLow") },
+                ]}
+              />
             </div>
           </div>
         )}
@@ -716,12 +719,13 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
                 : t("complaints.noComplaintsYet")}
             </p>
             {hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
+              <Button size="xl" variant="outline" onClick={clearFilters}>
                 {t("common.clearFilters")}
               </Button>
             ) : canCreateComplaint ? (
               <Button
-                leftIcon={<Plus className="w-4 h-4" />}
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => setShowCreateModal(true)}
                 className="bg-linear-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
               >
@@ -988,9 +992,10 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
                       {isColumnVisible("actions") && (
                         <td className="px-6 py-4 text-end">
                           <Button
+                            className="text-muted-foreground"
                             variant="ghost"
-                            size="sm"
-                            leftIcon={<Eye className="w-4 h-4" />}
+                            size="lg"
+                            icon={<Eye className="w-4 h-4" />}
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/complaints/${complaint.id}`);

@@ -18,7 +18,10 @@ import {
   X,
   Languages,
 } from "lucide-react";
-import { Button, Input, Card } from "../components/ui";
+import { Card } from "../components/ui";
+import { Button } from "@/ui/button";
+import { Input, RadioGroup, Switch } from "@/components/form";
+import { useTheme, type ThemePreference } from "@/hooks/useTheme";
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { setLanguage, getCurrentLanguage, supportedLanguages } from "../i18n";
@@ -42,6 +45,9 @@ export const SettingsPage: React.FC = () => {
 
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
+  // Same preference the header theme toggle changes.
+  const { preference: themePreference, setPreference: setThemePreference } =
+    useTheme();
   const isADUser = user?.is_ad_user;
 
   const passwordSchema = useMemo(
@@ -207,12 +213,8 @@ export const SettingsPage: React.FC = () => {
       title: t("settings.appearance"),
       icon: Moon,
       description: t("settings.appearanceDesc"),
+      themePicker: true,
       items: [
-        {
-          label: t("settings.darkMode"),
-          description: t("settings.darkModeDesc"),
-          enabled: false,
-        },
         {
           label: t("settings.compactView"),
           description: t("settings.compactViewDesc"),
@@ -355,7 +357,7 @@ export const SettingsPage: React.FC = () => {
                 type="password"
                 placeholder={t("settings.enterCurrentPassword")}
                 error={errors.old_password?.message}
-                leftIcon={<Key className="w-5 h-5" />}
+                leftIcon={<Key />}
                 disabled={isADUser}
                 {...register("old_password")}
               />
@@ -366,7 +368,7 @@ export const SettingsPage: React.FC = () => {
                   type="password"
                   placeholder={t("settings.createStrongPassword")}
                   error={errors.new_password?.message}
-                  leftIcon={<Lock className="w-5 h-5" />}
+                  leftIcon={<Lock />}
                   disabled={isADUser}
                   {...register("new_password")}
                 />
@@ -396,15 +398,15 @@ export const SettingsPage: React.FC = () => {
                 type="password"
                 placeholder={t("settings.confirmYourPassword")}
                 error={errors.confirm_password?.message}
-                leftIcon={<Lock className="w-5 h-5" />}
+                leftIcon={<Lock />}
                 disabled={isADUser}
                 {...register("confirm_password")}
               />
 
               <Button
                 type="submit"
-                isLoading={isPasswordLoading}
-                leftIcon={!isPasswordLoading && <Key className="w-4 h-4" />}
+                loading={isPasswordLoading}
+                icon={<Key />}
                 disabled={isADUser}
               >
                 {t("settings.changePassword")}
@@ -430,6 +432,36 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               <div className="space-y-4">
+                {"themePicker" in group && group.themePicker && (
+                  <div className="p-4 bg-background rounded-xl">
+                    <RadioGroup
+                      label={t("settings.themeMode", "Theme")}
+                      hint={t(
+                        "settings.themeModeDesc",
+                        "System follows your device appearance setting.",
+                      )}
+                      orientation="horizontal"
+                      value={themePreference}
+                      onChange={(value) =>
+                        setThemePreference(value as ThemePreference)
+                      }
+                      options={[
+                        {
+                          value: "light",
+                          label: t("settings.themeLight", "Light"),
+                        },
+                        {
+                          value: "dark",
+                          label: t("settings.themeDark", "Dark"),
+                        },
+                        {
+                          value: "system",
+                          label: t("settings.themeSystem", "System"),
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
                 {group.items.map((item, index) => (
                   <div
                     key={index}
@@ -441,18 +473,7 @@ export const SettingsPage: React.FC = () => {
                         {item.description}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        item.enabled ? "bg-blue-600" : "bg-gray-300"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
-                          item.enabled ? "translate-x-6" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
+                    <Switch checked={item.enabled} />
                   </div>
                 ))}
               </div>
@@ -573,7 +594,7 @@ export const SettingsPage: React.FC = () => {
                       size="sm"
                       className="mt-4"
                       onClick={() => setShowDeleteConfirm(true)}
-                      leftIcon={<Trash2 className="w-4 h-4" />}
+                      icon={<Trash2 />}
                     >
                       {t("settings.deleteAccount")}
                     </Button>
@@ -588,7 +609,7 @@ export const SettingsPage: React.FC = () => {
                           variant="destructive"
                           size="sm"
                           onClick={handleDeleteAccount}
-                          isLoading={isDeleting}
+                          loading={isDeleting}
                         >
                           {t("settings.yesDeleteAccount")}
                         </Button>

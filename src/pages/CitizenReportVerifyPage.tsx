@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, AlertCircle, FileText } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { CitizenReportApi } from "@/api/admin";
 import { useMutation } from "@tanstack/react-query";
 
@@ -258,9 +258,10 @@ export function CitizenReportVerifyPage() {
         </div>
 
         <Button
+          size="xl"
           type="submit"
           className="w-full"
-          isLoading={mutation.isPending}
+          loading={mutation.isPending}
           disabled={!allFilled || mutation.isPending}
         >
           {t("citizenReport.verifyAndView", "Verify & View Report")}

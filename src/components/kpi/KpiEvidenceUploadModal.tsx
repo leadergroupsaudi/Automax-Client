@@ -10,6 +10,7 @@ import {
 } from "../../hooks/useKpi";
 import { AttachmentPreview, FileIcon } from "../common/AttachmentPreview";
 import { getFileCategory } from "../../utils/fileCategory";
+import { Select } from "@/components/form";
 
 interface KpiEvidenceUploadModalProps {
   kpiType: string;
@@ -284,20 +285,16 @@ export const KpiEvidenceUploadModal: React.FC<KpiEvidenceUploadModalProps> = ({
             >
               Evidence Type
             </label>
-            <select
+            <Select
               id="kpi-evidence-type-select"
               value={evidenceType}
-              onChange={(e) =>
-                setEvidenceType(e.target.value as KpiEvidenceType)
-              }
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            >
-              {KPI_EVIDENCE_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setEvidenceType(v as KpiEvidenceType)}
+              className="w-full"
+              options={KPI_EVIDENCE_TYPE_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+              }))}
+            />
           </div>
 
           {/* Comment */}
@@ -329,19 +326,19 @@ export const KpiEvidenceUploadModal: React.FC<KpiEvidenceUploadModalProps> = ({
                 Metric{" "}
                 <span className="text-slate-400 font-normal">(optional)</span>
               </label>
-              <select
+              <Select
                 id="kpi-evidence-metric-select"
                 value={metricId}
-                onChange={(e) => setMetricId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                <option value="">No specific metric</option>
-                {metrics.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setMetricId(v)}
+                className="w-full"
+                options={[
+                  { value: "", label: "No specific metric" },
+                  ...metrics.map((m) => ({
+                    value: String(m.id),
+                    label: m.name,
+                  })),
+                ]}
+              />
             </div>
           )}
 

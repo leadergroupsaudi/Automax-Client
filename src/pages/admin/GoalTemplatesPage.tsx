@@ -30,6 +30,7 @@ import {
   METRIC_TYPE_OPTIONS,
   COLLABORATOR_ROLE_OPTIONS,
 } from "../../types/goal";
+import { Select } from "@/components/form";
 
 export const GoalTemplatesPage: React.FC = () => {
   const { t } = useTranslation();
@@ -447,21 +448,16 @@ function TemplateFormModal({
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("goals.templates.form.priorityLabel")}
               </label>
-              <select
+              <Select
                 value={priority}
-                onChange={(e) =>
-                  setPriority(
-                    e.target.value as "Critical" | "High" | "Medium" | "Low",
-                  )
+                onChange={(v) =>
+                  setPriority(v as "Critical" | "High" | "Medium" | "Low")
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-              >
-                {GOAL_PRIORITY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={GOAL_PRIORITY_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+              />
             </div>
           </div>
 
@@ -513,19 +509,16 @@ function TemplateFormModal({
                       onChange={(e) => updateMetric(i, "name", e.target.value)}
                       className="flex-1 rounded border border-slate-300 px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white"
                     />
-                    <select
+                    <Select
+                      size="sm"
+                      className="w-32"
                       value={m.metric_type}
-                      onChange={(e) =>
-                        updateMetric(i, "metric_type", e.target.value)
-                      }
-                      className="rounded border border-slate-300 px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    >
-                      {METRIC_TYPE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(v) => updateMetric(i, "metric_type", v)}
+                      options={METRIC_TYPE_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                      }))}
+                    />
                     <input
                       type="number"
                       placeholder={t("goals.templates.form.target")}
@@ -584,23 +577,22 @@ function TemplateFormModal({
                     key={i}
                     className="flex items-center gap-1 p-1.5 rounded-lg bg-slate-50 dark:bg-slate-900/30"
                   >
-                    <select
+                    <Select
+                      size="sm"
+                      className="w-36"
                       value={c.role}
-                      onChange={(e) => {
+                      onChange={(v) => {
                         const updated = [...collaborators];
                         updated[i] = {
-                          role: e.target.value as CollaboratorRole,
+                          role: v as CollaboratorRole,
                         };
                         setCollaborators(updated);
                       }}
-                      className="rounded border border-slate-300 px-2 py-1 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                    >
-                      {COLLABORATOR_ROLE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                      options={COLLABORATOR_ROLE_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                      }))}
+                    />
                     <button
                       type="button"
                       onClick={() => removeCollaboratorRole(i)}

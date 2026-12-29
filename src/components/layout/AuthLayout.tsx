@@ -114,19 +114,21 @@ export const AuthLayout: React.FC = () => {
         className={`hidden lg:flex lg:w-1/2 relative overflow-hidden ${
           isEpmDark
             ? "bg-linear-to-br from-epm-background-start via-epm-background-middle to-epm-background-end"
-            : "bg-linear-to-br from-blue-600 via-blue-700 to-indigo-800"
+            : // Follows the theme colours from system settings (--primary, --accent),
+              // darkened towards the end so white text stays readable.
+              "bg-[linear-gradient(135deg,hsl(var(--primary))_0%,color-mix(in_oklab,hsl(var(--primary))_75%,black)_55%,color-mix(in_oklab,hsl(var(--accent))_55%,black)_100%)]"
         }`}
       >
         <div className="absolute inset-0 opacity-100">
           {/* Background Pattern */}
           <div
-            className={`absolute top-0 left-0 w-96 h-96  rounded-full -translate-x-1/2 -translate-y-1/2 ${isEpmDark ? "bg-epm-circle" : "bg-login-circle"}`}
+            className={`absolute top-0 left-0 w-96 h-96  rounded-full -translate-x-1/2 -translate-y-1/2 ${isEpmDark ? "bg-epm-circle" : "bg-white/[0.07]"}`}
           />
           <div
-            className={`absolute bottom-0 right-0 w-lg h-128 ${isEpmDark ? "bg-epm-circle" : "bg-login-circle"} rounded-full translate-x-1/3 translate-y-1/3`}
+            className={`absolute bottom-0 right-0 w-lg h-128 ${isEpmDark ? "bg-epm-circle" : "bg-white/[0.07]"} rounded-full translate-x-1/3 translate-y-1/3`}
           />
           <div
-            className={`absolute top-1/2 left-1/2 w-64 h-64 rounded-full -translate-x-1/2 -translate-y-1/2 ${isEpmDark ? "bg-epm-circle" : "bg-login-circle"}`}
+            className={`absolute top-1/2 left-1/2 w-64 h-64 rounded-full -translate-x-1/2 -translate-y-1/2 ${isEpmDark ? "bg-epm-circle" : "bg-white/[0.07]"}`}
           />
         </div>
 
@@ -151,13 +153,13 @@ export const AuthLayout: React.FC = () => {
                   className={
                     isEpmDark
                       ? "bg-linear-to-r from-epm-gradient-start via-epm-gradient-middle to-epm-gradient-end bg-clip-text text-transparent"
-                      : "text-blue-200"
+                      : "text-[color-mix(in_oklab,hsl(var(--primary))_30%,white)]"
                   }
                 >
                   {t("navigation.workflowAutomation")}
                 </span>
               </h1>
-              <p className="mt-6 text-lg text-blue-100 max-w-md leading-relaxed">
+              <p className="mt-6 text-lg text-white/85 max-w-md leading-relaxed">
                 {t("navigation.theCompletePlatformForManagingYourBusiness")}
               </p>
             </div>
@@ -170,7 +172,7 @@ export const AuthLayout: React.FC = () => {
                     {feature.icon}
                   </div>
                   <span
-                    className={`font-medium ${isEpmDark ? "text-gray-300" : "text-blue-100"}`}
+                    className={`font-medium ${isEpmDark ? "text-gray-300" : "text-white/85"}`}
                   >
                     {feature.text}
                   </span>
@@ -179,7 +181,7 @@ export const AuthLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-blue-200 text-sm">
+          <div className="text-white/70 text-sm">
             {window.APP_CONFIG?.APP_VERSION || "1.0.2"} ©{" "}
             {new Date().getFullYear()} Automax. All rights reserved.
           </div>
@@ -188,7 +190,7 @@ export const AuthLayout: React.FC = () => {
 
       {/* Right Panel - Auth Forms */}
       <div
-        className={`flex-1 flex flex-col ${isEpmDark ? "bg-login-right-panel-4" : ""}`}
+        className={`flex-1 flex flex-col ${isEpmDark ? "bg-login-right-panel-4" : theme === "dark" ? "" : "bg-white"}`}
       >
         {/* Top Bar with Language Switcher */}
         <div className="flex items-center justify-between p-6">

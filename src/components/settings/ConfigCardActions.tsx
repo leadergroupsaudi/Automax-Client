@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
 
 interface Props {
   dirty: boolean;
@@ -36,7 +36,7 @@ export function ConfigCardActions({
       <Button
         type="button"
         disabled={!dirty || disabled}
-        isLoading={saving}
+        loading={saving}
         onClick={onSave}
       >
         {saveLabel}

@@ -14,7 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import { DatePickerWithRange } from "@/ui/date-range-picker";
 import { incidentApi } from "../../api/admin";
 import type { Email } from "../../types";
@@ -187,11 +187,12 @@ export const CommunicationHistory: React.FC<CommunicationHistoryProps> = ({
           />
         </div>
         <Button
+          className="text-muted-foreground"
           variant="ghost"
-          size="sm"
+          size="lg"
           onClick={() => refetch()}
           disabled={isFetching}
-          leftIcon={
+          icon={
             <RefreshCw
               className={cn("w-4 h-4", isFetching && "animate-spin")}
             />

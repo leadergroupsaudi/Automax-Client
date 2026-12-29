@@ -8,7 +8,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { getApiErrorMessage } from "@/utils/apiError";
@@ -342,11 +342,12 @@ export function AudioPlayer({
 
       {/* Play/Pause Button */}
       <Button
+        size="xl"
         variant="ghost"
         onClick={togglePlayPause}
         disabled={playBusy}
         aria-busy={playBusy}
-        className="h-10 w-10 shrink-0 rounded-full bg-primary/90 hover:bg-primary text-white p-0"
+        className="text-muted-foreground h-10 w-10 shrink-0 rounded-full bg-primary/90 hover:bg-primary text-white p-0"
       >
         {playBusy ? (
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -390,7 +391,12 @@ export function AudioPlayer({
 
       {/* Volume Control */}
       <div className="hidden sm:flex items-center gap-1">
-        <Button variant="ghost" onClick={toggleMute} className="h-8 w-8 p-0">
+        <Button
+          size="xl"
+          variant="ghost"
+          onClick={toggleMute}
+          className="text-muted-foreground h-8 w-8 p-0"
+        >
           {isMuted ? (
             <VolumeX className="h-4 w-4" />
           ) : (
@@ -412,11 +418,12 @@ export function AudioPlayer({
 
       {/* Download Button */}
       <Button
+        size="xl"
         variant="ghost"
         onClick={handleDownload}
         disabled={isDownloading}
         aria-busy={isDownloading}
-        className="h-8 w-8 shrink-0 p-0"
+        className="text-muted-foreground h-8 w-8 shrink-0 p-0"
         title={t("common.download")}
       >
         {isDownloading ? (

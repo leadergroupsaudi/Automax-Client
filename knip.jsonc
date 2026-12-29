@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema-jsonc.json",
+  // Enforced: no unused files or dependencies (ticket acceptance criteria).
+  // Unused exports/types are not enforced yet (several hundred; separate cleanup).
+  "include": ["files", "dependencies", "unlisted", "binaries"],
+  "entry": ["src/main.tsx", "e2e/**/*.ts"],
+  // Justified ignore: public/config.js is runtime config, loaded by index.html via <script>
+  // and cache-busted by docker-entrypoint.sh. No source file imports it.
+  "ignore": ["public/config.js"]
+}

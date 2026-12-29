@@ -9,7 +9,7 @@ import {
   Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import type { ReportFieldDefinition } from "../../types";
 import { renderStyledCell, getNestedValue } from "./ReportPreview";
 import i18n from "@/i18n";
@@ -432,15 +432,19 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] shrink-0">
-          <Button variant="outline" onClick={onClose} disabled={isExporting}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={onClose}
+            disabled={isExporting}
+          >
             {t("reports.exportDialog.cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleExport}
-            isLoading={isExporting}
-            leftIcon={
-              !isExporting ? <Download className="w-4 h-4" /> : undefined
-            }
+            loading={isExporting}
+            icon={!isExporting ? <Download className="w-4 h-4" /> : undefined}
           >
             {isExporting
               ? t("reports.exportDialog.exporting")

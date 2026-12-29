@@ -25,7 +25,8 @@ import type {
   ValidationRules,
 } from "../../types";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 
@@ -569,8 +570,9 @@ export const LookupsPage: React.FC = () => {
                 </p>
                 {canCreateLookup && (
                   <Button
+                    size="xl"
                     onClick={openCreateValueModal}
-                    leftIcon={<Plus className="w-4 h-4" />}
+                    icon={<Plus className="w-4 h-4" />}
                   >
                     {t("lookups.addValue")}
                   </Button>
@@ -717,10 +719,16 @@ export const LookupsPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end gap-3">
-                <Button variant="ghost" onClick={() => setDeleteConfirm(null)}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  onClick={() => setDeleteConfirm(null)}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={() => {
                     if (deleteConfirm.type === "category") {
@@ -729,7 +737,7 @@ export const LookupsPage: React.FC = () => {
                       deleteValueMutation.mutate(deleteConfirm.id);
                     }
                   }}
-                  isLoading={
+                  loading={
                     deleteCategoryMutation.isPending ||
                     deleteValueMutation.isPending
                   }
@@ -880,27 +888,25 @@ export const LookupsPage: React.FC = () => {
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("lookups.fieldType")}
                   </label>
-                  <select
+                  <Select
                     value={categoryFormData.field_type}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setCategoryFormData({
                         ...categoryFormData,
-                        field_type: e.target.value as FieldType,
+                        field_type: v as FieldType,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
                     disabled={editingCategory?.is_system}
-                  >
-                    <option value="select">{t("common.selectDropdown")}</option>
-                    <option value="multiselect">
-                      {t("lookups.multiSelect")}
-                    </option>
-                    <option value="text">{t("lookups.text")}</option>
-                    <option value="textarea">{t("lookups.textarea")}</option>
-                    <option value="number">{t("lookups.number")}</option>
-                    <option value="date">{t("common.date")}</option>
-                    <option value="checkbox">{t("lookups.checkbox")}</option>
-                  </select>
+                    options={[
+                      { value: "select", label: t("common.selectDropdown") },
+                      { value: "multiselect", label: t("lookups.multiSelect") },
+                      { value: "text", label: t("lookups.text") },
+                      { value: "textarea", label: t("lookups.textarea") },
+                      { value: "number", label: t("lookups.number") },
+                      { value: "date", label: t("common.date") },
+                      { value: "checkbox", label: t("lookups.checkbox") },
+                    ]}
+                  />
                   {categoryFormData.field_type !== "select" &&
                     categoryFormData.field_type !== "multiselect" &&
                     editingCategory &&
@@ -1094,6 +1100,8 @@ export const LookupsPage: React.FC = () => {
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   type="button"
                   onClick={closeCategoryModal}
@@ -1101,12 +1109,13 @@ export const LookupsPage: React.FC = () => {
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
+                  loading={
                     createCategoryMutation.isPending ||
                     updateCategoryMutation.isPending
                   }
-                  leftIcon={
+                  icon={
                     !(
                       createCategoryMutation.isPending ||
                       updateCategoryMutation.isPending
@@ -1338,16 +1347,23 @@ export const LookupsPage: React.FC = () => {
 
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" type="button" onClick={closeValueModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeValueModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
+                  loading={
                     createValueMutation.isPending ||
                     updateValueMutation.isPending
                   }
-                  leftIcon={
+                  icon={
                     !(
                       createValueMutation.isPending ||
                       updateValueMutation.isPending

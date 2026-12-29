@@ -39,7 +39,8 @@ import {
   type UnitType,
 } from "../../api/dispatcher";
 import { DispatchIcon } from "./DispatchIcon";
-import { Button, Select, TreeSelect, type TreeNode } from "../../components/ui";
+import { TreeSelect, type TreeNode } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { DatePicker } from "../../components/ui/Datepicker";
 import {
   userApi,
@@ -56,6 +57,7 @@ import { cn } from "@/lib/utils";
 import { apiErrorMessage } from "./apiError";
 import { STATUS_LABELS } from "./unitStatus";
 import type { TreeSelectNode } from "../../utils/treeUtils";
+import { Select } from "@/components/form";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 export type UnitManagementKind = "units" | "unitTypes" | "fireStations";
@@ -64,10 +66,10 @@ const PAGE_SIZE = 10;
 
 // ─────────────────── Shared Users-style table shell ───────────────────
 
-const Th: React.FC<{ children?: React.ReactNode; actions?: boolean }> = ({
-  children,
-  actions,
-}) => (
+export const Th: React.FC<{
+  children?: React.ReactNode;
+  actions?: boolean;
+}> = ({ children, actions }) => (
   <th
     className={cn(
       "px-6 py-4",
@@ -82,10 +84,10 @@ const Th: React.FC<{ children?: React.ReactNode; actions?: boolean }> = ({
   </th>
 );
 
-type EntityPerm = "UNITS" | "UNIT_TYPES" | "FIRE_STATIONS";
+export type EntityPerm = "UNITS" | "UNIT_TYPES" | "FIRE_STATIONS";
 
 /** Hover "…" button in the sticky actions column, opening an Edit/Delete menu. */
-const RowActions: React.FC<{
+export const RowActions: React.FC<{
   id: string;
   entity: EntityPerm;
   onEdit: () => void;
@@ -188,7 +190,7 @@ const RowActions: React.FC<{
   );
 };
 
-const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
+export const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
   const { t } = useTranslation();
   return active ? (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))] rounded-full">
@@ -203,7 +205,7 @@ const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
   );
 };
 
-const TableShell: React.FC<{
+export const TableShell: React.FC<{
   icon: LucideIcon;
   entity: EntityPerm;
   title: string;
@@ -272,7 +274,11 @@ const TableShell: React.FC<{
         </div>
         <div className="flex flex-wrap items-center justify-start lg:justify-end gap-3">
           {canCreate && (
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={onAdd}>
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={onAdd}
+            >
               {addLabel}
             </Button>
           )}
@@ -322,13 +328,12 @@ const TableShell: React.FC<{
               </button>
             )}
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
+              size="lg"
               onClick={onRefresh}
-              isLoading={isFetching}
-              leftIcon={
-                !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-              }
+              loading={isFetching}
+              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
             >
               {t("common.refresh", "Refresh")}
             </Button>
@@ -436,9 +441,10 @@ const TableShell: React.FC<{
   );
 };
 
-const cell = "px-6 py-4 text-sm text-[hsl(var(--foreground))]";
+export const cell = "px-6 py-4 text-sm text-[hsl(var(--foreground))]";
 const mutedCell = "px-6 py-4 text-sm text-[hsl(var(--muted-foreground))]";
-const rowCls = "hover:bg-[hsl(var(--muted)/0.5)] transition-colors group";
+export const rowCls =
+  "hover:bg-[hsl(var(--muted)/0.5)] transition-colors group";
 
 const useDebouncedValue = <T,>(value: T, ms: number): T => {
   const [v, setV] = useState(value);
@@ -650,7 +656,7 @@ const UnitsTable: React.FC = () => {
               <Select
                 label={t("unitManagement.unitType", "Unit Type")}
                 value={fType}
-                onChange={(e) => reset(setFType)(e.target.value)}
+                onChange={(v) => reset(setFType)(v)}
                 placeholder={t("common.all", "All")}
                 options={unitTypes.map((x) => ({ value: x.id, label: x.name }))}
               />
@@ -670,7 +676,7 @@ const UnitsTable: React.FC = () => {
               <Select
                 label={t("unitManagement.driver", "Driver")}
                 value={fDriver}
-                onChange={(e) => reset(setFDriver)(e.target.value)}
+                onChange={(v) => reset(setFDriver)(v)}
                 placeholder={t("common.all", "All")}
                 options={drivers.map((d) => ({
                   value: d.id,
@@ -696,7 +702,7 @@ const UnitsTable: React.FC = () => {
               <Select
                 label={t("unitManagement.status", "Status")}
                 value={fStatus}
-                onChange={(e) => reset(setFStatus)(e.target.value)}
+                onChange={(v) => reset(setFStatus)(v)}
                 placeholder={t("common.all", "All")}
                 options={RESOURCE_STATUSES.map((s) => ({
                   value: s,
@@ -877,8 +883,8 @@ const UnitTypesTable: React.FC = () => {
             <Select
               label={t("unitManagement.status", "Status")}
               value={fStatus}
-              onChange={(e) => {
-                setFStatus(e.target.value);
+              onChange={(v) => {
+                setFStatus(v);
                 setPage(1);
               }}
               placeholder={t("common.all", "All")}
@@ -1068,8 +1074,8 @@ const FireStationsTable: React.FC = () => {
             <Select
               label={t("unitManagement.status", "Status")}
               value={fStatus}
-              onChange={(e) => {
-                setFStatus(e.target.value);
+              onChange={(v) => {
+                setFStatus(v);
                 setPage(1);
               }}
               placeholder={t("common.all", "All")}

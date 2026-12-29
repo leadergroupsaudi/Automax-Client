@@ -136,16 +136,16 @@ export const NafathApproval: React.FC<NafathApprovalProps> = ({
       <button
         type="button"
         onClick={cancel}
-        className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+        className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
         {t("auth.backToLogin")}
       </button>
 
       {expired !== null ? (
         <div className="space-y-4 text-center" role="alert">
           <Clock className="w-8 h-8 mx-auto text-amber-600" />
-          <p className="text-base font-medium text-slate-900">
+          <p className="text-base font-medium text-[hsl(var(--foreground))]">
             {expired || t("auth.nafathExpired")}
           </p>
           {restartError && (
@@ -170,10 +170,10 @@ export const NafathApproval: React.FC<NafathApprovalProps> = ({
         <>
           <div className="text-center space-y-2">
             <Smartphone className="w-8 h-8 mx-auto text-emerald-600" />
-            <h4 className="text-2xl font-semibold text-slate-900">
+            <h4 className="text-2xl font-semibold text-[hsl(var(--foreground))]">
               {t("auth.nafathOpenApp")}
             </h4>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[hsl(var(--muted-foreground))]">
               {t("auth.nafathPickNumber")}
             </p>
           </div>
@@ -189,7 +189,7 @@ export const NafathApproval: React.FC<NafathApprovalProps> = ({
             </span>
           </div>
 
-          <div className="space-y-2 text-center text-sm text-slate-500">
+          <div className="space-y-2 text-center text-sm text-[hsl(var(--muted-foreground))]">
             {approving ? (
               <p className="flex items-center justify-center gap-2 font-medium text-emerald-700">
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -207,7 +207,7 @@ export const NafathApproval: React.FC<NafathApprovalProps> = ({
             type="button"
             onClick={cancel}
             disabled={approving}
-            className="w-full rounded-xl border border-slate-200 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="w-full rounded-xl border border-[hsl(var(--border))] py-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors disabled:opacity-50"
           >
             {t("auth.nafathCancel")}
           </button>

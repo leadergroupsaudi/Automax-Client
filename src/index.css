@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @config "../tailwind.config.ts";
 @source "../index.html";
 @source "./**/*.{js,ts,jsx,tsx}";
@@ -170,6 +172,17 @@
 @layer base {
   * {
     @apply border-[hsl(var(--border))];
+  }
+
+  /* Browser autofill paints its own (blue) box. Inside an input group (icon inputs) that
+     box covers only the text part, so paint it over with the field background. */
+  [data-slot="input-group-control"]:-webkit-autofill,
+  [data-slot="input-group-control"]:-webkit-autofill:hover,
+  [data-slot="input-group-control"]:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset !important;
+    box-shadow: 0 0 0 1000px hsl(var(--background)) inset !important;
+    -webkit-text-fill-color: hsl(var(--foreground));
+    caret-color: hsl(var(--foreground));
   }
 
   html {
@@ -773,4 +786,141 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
   background:
     linear-gradient(hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.3)),
     hsl(var(--card)) !important;
+}
+
+/* App splash: animated Automax logo shown while system settings load
+   (src/components/common/AppSplash.tsx). */
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  /* Theme tokens: the light/dark class is set before React renders
+     (hooks/useTheme), and a saved brand theme repaints this with the app. */
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  animation: app-splash-in 0.3s ease-out both;
+}
+
+.app-splash--leaving {
+  animation: app-splash-out 0.3s ease-in forwards;
+  pointer-events: none;
+}
+
+.app-splash__logo {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 4px;
+}
+
+/* Letters rise and brighten one after another, looping like a wave. */
+.app-splash__letter {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: app-splash-wave 1.8s ease-in-out infinite both;
+}
+
+.app-splash__tagline {
+  opacity: 0.7;
+  animation: app-splash-in 0.6s 0.4s ease-out both;
+}
+
+/* Soft light sweep across the wordmark. */
+.app-splash__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.35) 50%,
+    transparent 70%
+  );
+  mix-blend-mode: overlay;
+  transform: translateX(-100%);
+  animation: app-splash-shine 2.4s 0.6s ease-in-out infinite;
+}
+
+/* Thin indeterminate progress bar in the logo colour. */
+.app-splash__bar {
+  position: relative;
+  width: 140px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 15%, transparent);
+}
+
+.app-splash__bar span {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: currentColor;
+  animation: app-splash-bar 1.2s ease-in-out infinite;
+}
+
+@keyframes app-splash-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes app-splash-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes app-splash-wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes app-splash-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes app-splash-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-splash__letter,
+  .app-splash__shine,
+  .app-splash__bar span {
+    animation: none;
+  }
+  .app-splash__letter {
+    opacity: 1;
+  }
+  .app-splash__shine {
+    display: none;
+  }
+  .app-splash__bar span {
+    width: 100%;
+    opacity: 0.5;
+  }
 }

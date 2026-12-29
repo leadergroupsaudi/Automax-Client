@@ -12,6 +12,7 @@ import { MultiSelect } from "../../components/ui/MultiSelect";
 import { MultiTreeSelect } from "../../components/ui/MultiTreeSelect";
 import type { TreeNode } from "../../components/ui/HierarchicalTreeSelect";
 import i18n from "@/i18n";
+import { Select } from "@/components/form";
 import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 
 interface FilterBuilderProps {
@@ -136,15 +137,17 @@ const FilterRow: React.FC<FilterRowProps> = ({
     // Boolean field
     if (fieldType === "boolean") {
       return (
-        <select
+        <Select
           value={String(filter.value ?? "")}
-          onChange={(e) => handleValueChange(e.target.value === "true")}
-          className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-        >
-          <option value="">{t("reports.filterBuilder.selectValue")}</option>
-          <option value="true">{t("reports.filterBuilder.yes")}</option>
-          <option value="false">{t("reports.filterBuilder.no")}</option>
-        </select>
+          onChange={(v) => handleValueChange(v === "true")}
+          size="default"
+          className="flex-1"
+          placeholder={t("reports.filterBuilder.selectValue")}
+          options={[
+            { value: "true", label: t("reports.filterBuilder.yes") },
+            { value: "false", label: t("reports.filterBuilder.no") },
+          ]}
+        />
       );
     }
 
@@ -174,23 +177,23 @@ const FilterRow: React.FC<FilterRowProps> = ({
 
       // Single select dropdown
       return (
-        <select
+        <Select
           value={String(filter.value ?? "")}
-          onChange={(e) => {
+          onChange={(v) => {
             const opt = selectedField.options?.find(
-              (o) => String(o.value) === e.target.value,
+              (o) => String(o.value) === v,
             );
-            handleValueChange(opt?.value ?? e.target.value);
+            handleValueChange(opt?.value ?? v);
           }}
-          className="flex-1 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-        >
-          <option value="">{t("reports.filterBuilder.selectValue")}</option>
-          {selectedField.options.map((opt) => (
-            <option key={String(opt.value)} value={String(opt.value)}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          size="default"
+          className="flex-1"
+          placeholder={t("reports.filterBuilder.selectValue")}
+          clearable
+          options={selectedField.options.map((opt) => ({
+            value: String(opt.value),
+            label: opt.label,
+          }))}
+        />
       );
     }
 
@@ -292,20 +295,20 @@ const FilterRow: React.FC<FilterRowProps> = ({
     <div className="relative flex items-center gap-2 p-3 bg-[hsl(var(--muted)/0.3)] rounded-lg overflow-visible">
       {/* Field selector */}
       {enableAddFilter ? (
-        <select
+        <Select
           value={filter.field}
-          onChange={(e) => handleFieldChange(e.target.value)}
-          className="w-40 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-        >
-          <option value="">{t("reports.filterBuilder.selectField")}</option>
-          {fields
+          onChange={(v) => handleFieldChange(v)}
+          size="default"
+          className="w-40 shrink-0"
+          placeholder={t("reports.filterBuilder.selectField")}
+          options={fields
             .filter((f) => f.filterable && !f.hidden)
-            .map((f) => (
-              <option key={f.field} value={f.field}>
-                {i18n.language === "ar" && f.label_ar ? f.label_ar : f.label}
-              </option>
-            ))}
-        </select>
+            .map((f) => ({
+              value: f.field,
+              label:
+                i18n.language === "ar" && f.label_ar ? f.label_ar : f.label,
+            }))}
+        />
       ) : (
         <span className="text-[10px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider w-1/3 shrink-0 truncate">
           {i18n.language === "ar" && selectedField?.label_ar
@@ -412,22 +415,22 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
           <span className="text-sm font-semibold">
             {t("reports.filterBuilder.timestampKey")}
           </span>
-          <select
-            onChange={(e) => {
-              onTimestampKeyChange(e.target.value);
-              setTimestampKey(e.target.value);
+          <Select
+            onChange={(v) => {
+              onTimestampKeyChange(v);
+              setTimestampKey(v);
             }}
             value={timestampKey}
-            className="border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] px-3 py-2 bg-background"
-          >
-            {filterableFields
+            size="default"
+            className="w-56"
+            options={filterableFields
               .filter((x) => x.type === "datetime" || x.type === "date")
-              .map((t) => (
-                <option key={t.field} value={t.field}>
-                  {i18n.language === "ar" && t.label_ar ? t.label_ar : t.label}
-                </option>
-              ))}
-          </select>
+              .map((t) => ({
+                value: t.field,
+                label:
+                  i18n.language === "ar" && t.label_ar ? t.label_ar : t.label,
+              }))}
+          />
         </div>
       )}
       {/* Filters list */}

@@ -22,7 +22,7 @@ import {
   type CallRecordingHistoryEntry,
   type RecordingActivity,
 } from "../../api/admin";
-import Select from "@/components/ui/SelectInput";
+import { Select } from "@/components/form";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { DatePickerWithRange } from "@/ui/date-range-picker";
 import { useDebounce } from "@/hooks/useDebounce";

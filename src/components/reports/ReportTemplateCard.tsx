@@ -24,7 +24,8 @@ import {
   Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button, Modal, ModalBody, ModalHeader } from "@/components/ui";
+import { Modal, ModalBody, ModalHeader } from "@/components/ui";
+import { Button } from "@/ui/button";
 import type {
   ReportTemplate,
   ReportDataSource,
@@ -695,12 +696,10 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
           <Button
             onClick={generateReport}
             disabled={!canGenerate || isGenerating}
-            isLoading={isGenerating}
+            loading={isGenerating}
             className="flex-1 h-11 rounded-xl font-bold shadow-lg shadow-[hsl(var(--primary)/0.2)] hover:shadow-[hsl(var(--primary)/0.3)] transition-all active:scale-[0.98]"
-            size="sm"
-            leftIcon={
-              !isGenerating && <Play className="w-4 h-4 fill-current" />
-            }
+            size="lg"
+            icon={!isGenerating && <Play className="w-4 h-4 fill-current" />}
           >
             {t("reports.generateReport")}
           </Button>
@@ -709,10 +708,10 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
             onClick={() => setShowExportDialog(true)}
             disabled={isGenerating}
             variant="outline"
-            isLoading={isGenerating}
+            loading={isGenerating}
             className="flex-1 h-11 rounded-xl font-bold hover:bg-[hsl(var(--muted))] transition-all active:scale-[0.98]"
-            size="sm"
-            leftIcon={!isGenerating && <Download className="w-4 h-4" />}
+            size="lg"
+            icon={!isGenerating && <Download className="w-4 h-4" />}
           >
             {t("reports.export")}
           </Button>
@@ -754,12 +753,12 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
 
         <Button
           variant="ghost"
-          size="sm"
-          className="w-full text-xs font-bold uppercase tracking-widest h-10 hover:bg-[hsl(var(--primary)/0.1)] hover:text-[hsl(var(--primary))] transition-all rounded-lg"
+          size="lg"
+          className="text-muted-foreground w-full text-xs font-bold uppercase tracking-widest h-10 hover:bg-[hsl(var(--primary)/0.1)] hover:text-[hsl(var(--primary))] transition-all rounded-lg"
           onClick={() => onEdit(template)}
-          rightIcon={<Edit2 className="w-3 h-3 ml-2" />}
         >
           {t("reports.openReportBuilder")}
+          {<Edit2 className="w-3 h-3 ml-2" />}
         </Button>
       </div>
       <Modal

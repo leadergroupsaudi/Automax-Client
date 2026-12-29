@@ -1,15 +1,9 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronDown,
-  Clock,
-  RefreshCw,
-  TriangleAlert,
-  User,
-  XCircle,
-} from "lucide-react";
+import { Clock, RefreshCw, TriangleAlert, User, XCircle } from "lucide-react";
 import { cn, getLocalizedName } from "@/lib/utils";
+import { Select } from "@/components/form";
 import { rejectionLogApi } from "../../../../api/admin";
 import type {
   IncidentRejectionLog,
@@ -104,20 +98,17 @@ export function RejectionHistoryTab({
           </div>
           <div className="h-4 w-px bg-[hsl(var(--muted))]" />
           <div className="relative">
-            <select
-              value={stageFilter ?? ""}
-              onChange={(e) => setStageFilter(e.target.value || null)}
-              className="appearance-none bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] hover:border-[hsl(var(--border))] rounded-lg ps-3 pe-7 py-1 text-xs text-[hsl(var(--foreground))] shadow-sm transition-all focus:outline-none cursor-pointer"
+            <Select
               aria-label={t("incidents.allStages")}
-            >
-              <option value="">{t("incidents.allStages")}</option>
-              {stages.map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute end-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+              value={stageFilter ?? ""}
+              onChange={(v) => setStageFilter(v || null)}
+              size="sm"
+              className="w-auto min-w-36"
+              options={[
+                { value: "", label: t("incidents.allStages") },
+                ...stages.map(([id, label]) => ({ value: id, label })),
+              ]}
+            />
           </div>
         </div>
         <div className="flex items-center gap-2">

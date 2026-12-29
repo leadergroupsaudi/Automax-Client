@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Save } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
 import type { IncidentDraftCompletion } from "@/api/incidentDrafts";
 
 /** Save as Draft / Save Draft button, shared by both forms. */
@@ -82,10 +82,11 @@ export function DraftFormActions({
       )}
 
       <Button
+        size="xl"
         type="submit"
         className="w-full"
-        leftIcon={<Save className="w-4 h-4" />}
-        isLoading={isSubmitting}
+        icon={<Save className="w-4 h-4" />}
+        loading={isSubmitting}
         disabled={submitDisabled || isSavingDraft}
       >
         {isDraft
@@ -94,10 +95,11 @@ export function DraftFormActions({
       </Button>
       {onSaveDraft && (
         <Button
+          size="xl"
           type="button"
           variant="outline"
           className={`w-full ${SAVE_DRAFT_CLASS}`}
-          isLoading={isSavingDraft}
+          loading={isSavingDraft}
           disabled={isSubmitting}
           onClick={onSaveDraft}
         >
@@ -110,6 +112,7 @@ export function DraftFormActions({
       {isDraft ? (
         <div className="grid grid-cols-2 gap-3">
           <Button
+            size="xl"
             type="button"
             variant="outline"
             disabled={busy}
@@ -118,6 +121,7 @@ export function DraftFormActions({
             {t("drafts.backToDrafts", "Back to Drafts")}
           </Button>
           <Button
+            size="xl"
             type="button"
             variant="outline"
             className={DELETE_DRAFT_CLASS}
@@ -130,6 +134,7 @@ export function DraftFormActions({
       ) : (
         <>
           <Button
+            size="xl"
             type="button"
             variant="outline"
             className="w-full"

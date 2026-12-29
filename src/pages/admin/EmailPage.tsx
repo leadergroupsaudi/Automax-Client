@@ -23,10 +23,13 @@ import {
 } from "lucide-react";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAuthStore } from "@/stores/authStore";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 type Folder = "inbox" | "sent" | "drafts" | "trash";
@@ -65,14 +68,17 @@ export const EmailPage: React.FC = () => {
   });
 
   // Fetch Emails
+  const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearchTerm);
+
   const { data: emailData, isLoading } = useQuery({
     // Language in the key so the list refetches in the new language
-    queryKey: ["emails", currentFolder, page, searchTerm, i18n.language],
+    queryKey: ["emails", currentFolder, page, searchFilter, i18n.language],
     queryFn: () => {
       const filter: EmailFilter = {
         page,
         limit: 50,
-        search: searchTerm,
+        search: searchFilter,
         channel: "email",
         // For drafts, the same /notifications endpoint is used with category='draft'
         category: currentFolder === "drafts" ? "draft" : currentFolder,
@@ -529,13 +535,14 @@ export const EmailPage: React.FC = () => {
       <div className="w-64 bg-card border-r border-border flex flex-col hidden md:flex">
         <div className="p-4">
           <Button
+            size="xl"
             onClick={() => {
               resetCompose();
               setIsComposeOpen(true);
               setIsNewEmail(true);
             }}
             className="w-full"
-            leftIcon={<Plus className="w-5 h-5" />}
+            icon={<Plus className="w-5 h-5" />}
           >
             <span>{t("email.compose")}</span>
           </Button>
@@ -582,19 +589,21 @@ export const EmailPage: React.FC = () => {
             >
               {t("email.compose")}
             </button>
-            <select
+            <Select
               value={currentFolder}
-              onChange={(e) => {
-                setCurrentFolder(e.target.value as Folder);
+              onChange={(v) => {
+                setCurrentFolder(v as Folder);
                 setSelectedEmail(null);
               }}
-              className="bg-slate-50 border border-border rounded-lg px-2 text-sm"
-            >
-              <option value="inbox">{t("email.inbox")}</option>
-              <option value="sent">{t("email.sent")}</option>
-              <option value="drafts">{t("email.drafts")}</option>
-              <option value="trash">{t("email.trash")}</option>
-            </select>
+              size="default"
+              className="w-32 shrink-0"
+              options={[
+                { value: "inbox", label: t("email.inbox") },
+                { value: "sent", label: t("email.sent") },
+                { value: "drafts", label: t("email.drafts") },
+                { value: "trash", label: t("email.trash") },
+              ]}
+            />
           </div>
 
           <div className="relative">
@@ -1052,7 +1061,7 @@ export const EmailPage: React.FC = () => {
                 </button>
 
                 <div className="flex gap-3">
-                  <Button variant={"ghost"} onClick={closeCompose}>
+                  <Button size="xl" variant={"ghost"} onClick={closeCompose}>
                     {t("common.cancel")}
                   </Button>
                   <button

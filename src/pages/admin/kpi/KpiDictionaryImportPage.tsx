@@ -22,6 +22,7 @@ import type {
   KpiImportOptions,
   KpiImportResult,
 } from "../../../types/kpi";
+import { Select } from "@/components/form";
 
 export type KpiImportPageApi = {
   validate: (
@@ -592,38 +593,37 @@ export const KpiImportPage: React.FC<{ config: KpiImportPageConfig }> = ({
             ) : (
               <div>
                 <div className="flex gap-2 p-3 flex-wrap">
-                  <select
+                  <Select
                     value={actionFilter}
-                    onChange={(e) => setActionFilter(e.target.value)}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
-                  >
-                    <option value="">{t(`${ns}.allActions`)}</option>
-                    {(
-                      [
-                        "create",
-                        "update",
-                        "skip",
-                        "reject",
-                        "rolled_back",
-                      ] as const
-                    ).map((a) => (
-                      <option key={a} value={a}>
-                        {actionLabel(a)}
-                      </option>
-                    ))}
-                  </select>
-                  <select
+                    onChange={(v) => setActionFilter(v)}
+                    size="default"
+                    className="w-48"
+                    options={[
+                      { value: "", label: t(`${ns}.allActions`) },
+                      ...(
+                        [
+                          "create",
+                          "update",
+                          "skip",
+                          "reject",
+                          "rolled_back",
+                        ] as const
+                      ).map((a) => ({ value: a, label: actionLabel(a) })),
+                    ]}
+                  />
+                  <Select
                     value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
-                  >
-                    <option value="">{t(`${ns}.allCategories`)}</option>
-                    {config.categories.map((c) => (
-                      <option key={c} value={c}>
-                        {catLabel(c)}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setCategoryFilter(v)}
+                    size="default"
+                    className="w-48"
+                    options={[
+                      { value: "", label: t(`${ns}.allCategories`) },
+                      ...config.categories.map((c) => ({
+                        value: c,
+                        label: catLabel(c),
+                      })),
+                    ]}
+                  />
                 </div>
                 <div className="max-h-[28rem] overflow-auto">
                   <table className="w-full text-sm">

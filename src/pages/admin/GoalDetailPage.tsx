@@ -77,6 +77,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
 import { useDocumentSearch } from "../../hooks/useDocuments";
 import type { DmsFile } from "../../types/document";
+import { Select } from "@/components/form";
 import { ModuleLink } from "../../components/common/ModuleLink";
 import { useCalendarDate } from "../../hooks/useCalendarDate";
 import { useConfirm } from "@/components/common/ConfirmProvider";
@@ -834,22 +835,21 @@ export const GoalDetailPage: React.FC = () => {
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     {t("goals.detail.metrics.typeLabel")}
                   </label>
-                  <select
+                  <Select
                     value={newMetric.metric_type}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setNewMetric({
                         ...newMetric,
-                        metric_type: e.target.value as MetricType,
+                        metric_type: v as MetricType,
                       })
                     }
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    {METRIC_TYPE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    size="default"
+                    className="w-full"
+                    options={METRIC_TYPE_OPTIONS.map((opt) => ({
+                      value: opt.value,
+                      label: opt.label,
+                    }))}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -1074,48 +1074,53 @@ export const GoalDetailPage: React.FC = () => {
                 />
               </div>
               {/* Type filter */}
-              <select
+              <Select
                 value={evidenceTypeFilter}
-                onChange={(e) =>
-                  setEvidenceTypeFilter(e.target.value as EvidenceType | "")
-                }
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="">{t("goals.detail.evidence.allTypes")}</option>
-                {EVIDENCE_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setEvidenceTypeFilter(v as EvidenceType | "")}
+                size="default"
+                className="w-full sm:w-48"
+                options={[
+                  { value: "", label: t("goals.detail.evidence.allTypes") },
+                  ...EVIDENCE_TYPE_OPTIONS.map((opt) => ({
+                    value: opt.value,
+                    label: opt.label,
+                  })),
+                ]}
+              />
               {/* Status filter */}
-              <select
+              <Select
                 value={evidenceStatusFilter}
-                onChange={(e) => setEvidenceStatusFilter(e.target.value)}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="">
-                  {t("goals.detail.evidence.allStatuses")}
-                </option>
-                <option value="Draft">
-                  {t("goals.detail.evidence.statusDraft")}
-                </option>
-                <option value="Submitted">
-                  {t("goals.detail.evidence.statusSubmitted")}
-                </option>
-                <option value="In_Review">
-                  {t("goals.detail.evidence.statusL1Review")}
-                </option>
-                <option value="Approved">
-                  {t("goals.detail.evidence.statusApproved")}
-                </option>
-                <option value="Rejected">
-                  {t("goals.detail.evidence.statusRejected")}
-                </option>
-                <option value="Changes_Requested">
-                  {t("goals.detail.evidence.statusChangesRequested")}
-                </option>
-              </select>
+                onChange={(v) => setEvidenceStatusFilter(v)}
+                size="default"
+                className="w-full sm:w-48"
+                options={[
+                  { value: "", label: t("goals.detail.evidence.allStatuses") },
+                  {
+                    value: "Draft",
+                    label: t("goals.detail.evidence.statusDraft"),
+                  },
+                  {
+                    value: "Submitted",
+                    label: t("goals.detail.evidence.statusSubmitted"),
+                  },
+                  {
+                    value: "In_Review",
+                    label: t("goals.detail.evidence.statusL1Review"),
+                  },
+                  {
+                    value: "Approved",
+                    label: t("goals.detail.evidence.statusApproved"),
+                  },
+                  {
+                    value: "Rejected",
+                    label: t("goals.detail.evidence.statusRejected"),
+                  },
+                  {
+                    value: "Changes_Requested",
+                    label: t("goals.detail.evidence.statusChangesRequested"),
+                  },
+                ]}
+              />
             </div>
           </div>
 

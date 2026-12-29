@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { integrationApi } from "../../api/integration";
+import { Select } from "@/components/form";
 import type {
   IntegrationScript,
   IntegrationScriptRequest,
@@ -595,17 +596,14 @@ export const IntegrationScriptsPage: React.FC = () => {
                         <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                           Auth Type
                         </label>
-                        <select
+                        <Select
                           value={authConfig.type || "none"}
-                          onChange={(e) => setAuthField("type", e.target.value)}
-                          className={inputCls}
-                        >
-                          {AUTH_TYPES.map((t) => (
-                            <option key={t.value} value={t.value}>
-                              {t.label}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(v) => setAuthField("type", v)}
+                          options={AUTH_TYPES.map((t) => ({
+                            value: t.value,
+                            label: t.label,
+                          }))}
+                        />
                       </div>
 
                       {authConfig.type === "api_key" && (

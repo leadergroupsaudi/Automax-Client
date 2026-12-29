@@ -11,12 +11,12 @@ import {
 import { toast } from "sonner";
 import type { KpiMasterDataEntityType } from "../../types/kpi";
 import { KPI_ROOT_FOLDER_OPTIONS } from "../../types/kpi";
-import { Select } from "../ui/Input";
 import {
   useKpiDocumentaAnchor,
   useKpiDocumentaFolders,
   useCreateKpiDocumentaFolder,
 } from "../../hooks/useKpi";
+import { Select } from "@/components/form";
 
 interface DocumentaFolderPickerProps {
   isOpen: boolean;
@@ -133,8 +133,8 @@ export const DocumentaFolderPicker: React.FC<DocumentaFolderPickerProps> = ({
           <Select
             label={t("kpi.folderPicker.rootFolder")}
             value={rootFolder}
-            onChange={(e) => {
-              setRootFolder(e.target.value as KpiMasterDataEntityType);
+            onChange={(v) => {
+              setRootFolder(v as KpiMasterDataEntityType);
               setCrumbs([]);
             }}
             options={KPI_ROOT_FOLDER_OPTIONS}

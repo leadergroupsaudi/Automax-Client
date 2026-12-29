@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "../ui/Button";
-import { Input, Textarea } from "../ui/Input";
+import { Button } from "@/ui/button";
 import {
   Modal,
   ModalHeader,
@@ -16,6 +15,7 @@ import type {
   KpiEntryComponentValue,
   KpiEntryCorrectionType,
 } from "../../types/kpi";
+import { Input, Textarea } from "@/components/form";
 
 interface Props {
   entry: KpiEntry | null;
@@ -247,13 +247,14 @@ export function CorrectEntryModal({ entry, onClose }: Props) {
         )}
       </ModalBody>
       <ModalFooter>
-        <Button variant="outline" onClick={onClose}>
+        <Button size="xl" variant="outline" onClick={onClose}>
           Cancel
         </Button>
         <Button
+          size="xl"
           variant={type === "reversal" ? "destructive" : "default"}
           disabled={!canSubmit}
-          isLoading={createCorrection.isPending}
+          loading={createCorrection.isPending}
           onClick={submit}
         >
           {type === "reversal" ? "Create Reversal" : "Create Adjustment"}

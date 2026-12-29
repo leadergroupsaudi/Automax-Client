@@ -5,6 +5,7 @@ import { Key, Filter, Search, Info } from "lucide-react";
 import { permissionApi } from "../../api/admin";
 import type { Permission } from "../../types";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/form";
 
 const actionColors: Record<string, string> = {
   create: "from-[hsl(var(--success))] to-teal-500",
@@ -136,19 +137,20 @@ export const PermissionsPage: React.FC = () => {
           {/* Module Filter */}
           <div className="flex items-center gap-3">
             <Filter className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <select
+            <Select
               value={selectedModule}
-              onChange={(e) => setSelectedModule(e.target.value)}
-              className="px-4 py-2.5 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-            >
-              <option value="">{t("permissions.allModules")}</option>
-              {modulesData?.data?.map((module: string) => (
-                <option key={module} value={module}>
-                  {module.charAt(0).toUpperCase() +
-                    module.slice(1).replace(/-/g, " ")}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setSelectedModule(v)}
+              className="w-48"
+              options={[
+                { value: "", label: t("permissions.allModules") },
+                ...(modulesData?.data ?? []).map((module: string) => ({
+                  value: module,
+                  label:
+                    module.charAt(0).toUpperCase() +
+                    module.slice(1).replace(/-/g, " "),
+                })),
+              ]}
+            />
           </div>
 
           {/* Total count */}

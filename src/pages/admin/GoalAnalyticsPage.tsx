@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Select } from "@/components/form";
 import {
   Target,
   TrendingUp,
@@ -428,22 +429,25 @@ export function GoalAnalyticsPage() {
               <Building2 className="w-3.5 h-3.5" />
               {t("goals.analytics.filters.department")}
             </label>
-            <select
+            <Select
+              size="default"
               value={departmentId}
-              onChange={(e) => setDepartmentId(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-700 dark:text-slate-300 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-            >
-              {isAdmin && (
-                <option value="">
-                  {t("goals.analytics.filters.allDepartments")}
-                </option>
-              )}
-              {departments.map((dept) => (
-                <option key={dept.id} value={dept.id}>
-                  {dept.name}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setDepartmentId(v)}
+              options={[
+                ...(isAdmin
+                  ? [
+                      {
+                        value: "",
+                        label: t("goals.analytics.filters.allDepartments"),
+                      },
+                    ]
+                  : []),
+                ...departments.map((dept) => ({
+                  value: String(dept.id),
+                  label: dept.name,
+                })),
+              ]}
+            />
           </div>
 
           {/* Period start */}

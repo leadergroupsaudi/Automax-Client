@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Flame, MapPin, Phone, Search } from "lucide-react";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import {
   Modal,
   ModalBody,
@@ -200,13 +200,14 @@ export function FireStationAlertModal({
       </ModalBody>
 
       <ModalFooter className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline" onClick={onProceed} disabled={busy}>
+        <Button size="xl" variant="outline" onClick={onProceed} disabled={busy}>
           {t("dispatcher.withoutAlerting", "Without alerting")}
         </Button>
         <Button
+          size="xl"
           onClick={() => alertMutation.mutate()}
           disabled={busy || selectedIds.length === 0}
-          isLoading={busy}
+          loading={busy}
         >
           {t("dispatcher.alertFireStation", "Alert fire station")}
         </Button>

@@ -17,12 +17,8 @@ import {
   Loader2,
 } from "lucide-react";
 import {
-  Button,
   Card,
-  Input,
   PhoneNumberInput,
-  Select,
-  Textarea,
   TreeSelect,
   ModalHeader,
   ModalTitle,
@@ -30,6 +26,7 @@ import {
   ModalBody,
   ModalFooter,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { LocationPicker } from "../../components/ui/LocationPicker";
 import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { TreeSelectNode, LocationData } from "../../components/ui";
@@ -100,6 +97,7 @@ import {
 import { isZkffClient } from "@/utils/zkff";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
+import { Input, Select, Textarea } from "@/components/form";
 
 const statusBadgeColor: any = {
   online: "bg-green-500",
@@ -1983,8 +1981,9 @@ export function IncidentCreatePage() {
       {!draftId && (
         <div className="flex items-center gap-4">
           <Button
+            className="text-muted-foreground"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => draftCtl.leaveTo(leavePath)}
           >
             <ArrowLeft className="w-4 h-4" />
@@ -2200,13 +2199,10 @@ export function IncidentCreatePage() {
                       "Cooperation Status",
                     )}
                     value={formData.cooperation_status || ""}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       handleChange(
                         "cooperation_status",
-                        (e.target.value || "") as
-                          | ""
-                          | "cooperative"
-                          | "uncooperative",
+                        (v || "") as "" | "cooperative" | "uncooperative",
                       )
                     }
                     required={workflowRequiredFields.includes(
@@ -2398,13 +2394,10 @@ export function IncidentCreatePage() {
                           "Cooperation Status",
                         )}
                         value={formData.cooperation_status || ""}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           handleChange(
                             "cooperation_status",
-                            (e.target.value || "") as
-                              | ""
-                              | "cooperative"
-                              | "uncooperative",
+                            (v || "") as "" | "cooperative" | "uncooperative",
                           )
                         }
                         required={workflowRequiredFields.includes(
@@ -2491,11 +2484,8 @@ export function IncidentCreatePage() {
                 <Select
                   label={t("incidents.source")}
                   value={formData.source || ""}
-                  onChange={(e) =>
-                    handleChange(
-                      "source",
-                      (e.target.value as string) || undefined,
-                    )
+                  onChange={(v) =>
+                    handleChange("source", (v as string) || undefined)
                   }
                   options={[
                     { value: "", label: t("incidents.selectSource") },
@@ -2730,7 +2720,7 @@ export function IncidentCreatePage() {
               <Select
                 label={t("incidents.workflow")}
                 value={formData.workflow_id || ""}
-                onChange={(e) => handleChange("workflow_id", e.target.value)}
+                onChange={(v) => handleChange("workflow_id", v)}
                 error={errors.workflow_id}
                 options={workflowOptions}
                 required
@@ -2763,9 +2753,7 @@ export function IncidentCreatePage() {
                     <Select
                       label={t("incidents.assignee")}
                       value={formData.assignee_id || ""}
-                      onChange={(e) =>
-                        handleChange("assignee_id", e.target.value)
-                      }
+                      onChange={(v) => handleChange("assignee_id", v)}
                       options={[
                         { value: "", label: t("incidents.selectAssignee") },
                         ...matchingUsers.map((u) => ({
@@ -2804,7 +2792,7 @@ export function IncidentCreatePage() {
                           handleChange("assignee_id", value)
                         }
                       >
-                        <SelectTrigger className="w-full" size="md">
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder={t("incidents.unassigned")}>
                             {selectedAssignee?.label ||
                               t("incidents.selectAssignee")}
@@ -2847,9 +2835,7 @@ export function IncidentCreatePage() {
                     <Select
                       label={t("incidents.department")}
                       value={formData.department_id || ""}
-                      onChange={(e) =>
-                        handleChange("department_id", e.target.value)
-                      }
+                      onChange={(v) => handleChange("department_id", v)}
                       options={departmentOptions}
                       required={workflowRequiredFields.includes(
                         "department_id",
@@ -2952,6 +2938,7 @@ export function IncidentCreatePage() {
         </ModalBody>
         <ModalFooter>
           <Button
+            size="xl"
             variant="outline"
             onClick={() => setShowLocationOption(false)}
           >

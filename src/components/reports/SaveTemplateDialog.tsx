@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { X, Save, Globe, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import type { ReportTemplate } from "../../types";
 
 interface SaveTemplateDialogProps {
@@ -246,13 +246,19 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={onClose}
+            disabled={isSaving}
+          >
             {t("reports.saveDialog.cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleSave}
-            isLoading={isSaving}
-            leftIcon={!isSaving ? <Save className="w-4 h-4" /> : undefined}
+            loading={isSaving}
+            icon={!isSaving ? <Save className="w-4 h-4" /> : undefined}
           >
             {isSaving
               ? t("reports.saveDialog.saving")

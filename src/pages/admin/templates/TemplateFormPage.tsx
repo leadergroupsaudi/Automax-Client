@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Button, Card, Input, Select, Textarea } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { Button } from "@/ui/button";
 
 import { notificationTemplateApi } from "@/api/admin";
 
@@ -19,6 +20,7 @@ import {
 } from "@/constants/template";
 import { toast } from "sonner";
 import { useSettings } from "@/contexts/SettingsContext";
+import { Input, Select, Textarea } from "@/components/form";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const apiError = error as {
@@ -436,7 +438,7 @@ export default function TemplateFormPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="outline" size="icon-xl" onClick={() => navigate(-1)}>
             <ArrowLeft className="w-4 h-4" />
           </Button>
 
@@ -488,7 +490,7 @@ export default function TemplateFormPage() {
           <Select
             label={t("notificationTemplates.form.channel")}
             value={formData.channel}
-            onChange={(e) => setField("channel", e.target.value)}
+            onChange={(v) => setField("channel", v)}
             options={channelOptions}
             required
           />
@@ -496,7 +498,7 @@ export default function TemplateFormPage() {
           <Select
             label={t("notificationTemplates.form.module")}
             value={formData.module_type}
-            onChange={(e) => setField("module_type", e.target.value)}
+            onChange={(v) => setField("module_type", v)}
             options={moduleOptions}
             required
           />
@@ -504,7 +506,7 @@ export default function TemplateFormPage() {
           <Select
             label={t("notificationTemplates.form.action")}
             value={formData.action_type}
-            onChange={(e) => setField("action_type", e.target.value)}
+            onChange={(v) => setField("action_type", v)}
             options={actionOptions}
             required
           />
@@ -512,7 +514,7 @@ export default function TemplateFormPage() {
           <Select
             label={t("notificationTemplates.form.status")}
             value={formData.is_active?.toString()}
-            onChange={(e) => setField("is_active", e.target.value === "true")}
+            onChange={(v) => setField("is_active", v === "true")}
             options={[
               {
                 label: t("notificationTemplates.status.active"),
@@ -543,7 +545,7 @@ export default function TemplateFormPage() {
             <Select
               label={t("notificationTemplates.form.language")}
               value={formData.language}
-              onChange={(e) => setField("language", e.target.value)}
+              onChange={(v) => setField("language", v)}
               options={languageOptions}
             />
           </div>
@@ -749,12 +751,7 @@ export default function TemplateFormPage() {
                         "Map to system value",
                       )}
                       value={mappedTo}
-                      onChange={(e) =>
-                        setDefault(
-                          name,
-                          e.target.value ? `{{${e.target.value}}}` : "",
-                        )
-                      }
+                      onChange={(v) => setDefault(name, v ? `{{${v}}}` : "")}
                       options={[
                         {
                           label: t(
@@ -811,8 +808,9 @@ export default function TemplateFormPage() {
               }
             />
             <Button
+              size="xl"
               type="button"
-              leftIcon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
               onClick={addVariable}
             >
               {t("notificationTemplates.form.addVariable", "Add")}
@@ -823,8 +821,9 @@ export default function TemplateFormPage() {
 
       <div className="flex justify-end">
         <Button
-          leftIcon={<Save className="w-4 h-4" />}
-          isLoading={mutation.isPending}
+          size="xl"
+          icon={<Save className="w-4 h-4" />}
+          loading={mutation.isPending}
           onClick={handleSubmit}
         >
           {isEdit

@@ -22,13 +22,8 @@ import {
   type UnitStatusKey,
   type UnitTypeInput,
 } from "../../api/dispatcher";
-import {
-  Button,
-  Input,
-  Select,
-  TreeSelect,
-  type TreeNode,
-} from "../../components/ui";
+import { TreeSelect, type TreeNode } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { DatePicker } from "../../components/ui/Datepicker";
 import { departmentApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
@@ -36,6 +31,7 @@ import { Section } from "./UnitFormPage";
 import { STATUS_LABELS } from "./unitStatus";
 import { parseApiError } from "./apiError";
 import { DispatchIcon } from "./DispatchIcon";
+import { Input, Select } from "@/components/form";
 
 const MAX_ICON_BYTES = 2 * 1024 * 1024;
 const ICON_TYPES = ["image/png", "image/jpeg", "image/svg+xml"];
@@ -357,9 +353,7 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
         <Select
           label={t("unitManagement.status", "Status")}
           value={String(form.is_active)}
-          onChange={(e) =>
-            setForm((f) => ({ ...f, is_active: e.target.value === "true" }))
-          }
+          onChange={(v) => setForm((f) => ({ ...f, is_active: v === "true" }))}
           options={[
             { value: "true", label: t("unitManagement.active", "Active") },
             { value: "false", label: t("unitManagement.inactive", "Inactive") },
@@ -399,18 +393,19 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
-                size="sm"
-                isLoading={uploading}
-                leftIcon={<ImagePlus className="w-4 h-4" />}
+                size="lg"
+                loading={uploading}
+                icon={<ImagePlus className="w-4 h-4" />}
                 onClick={() => fileRef.current?.click()}
               >
                 {t("unitManagement.uploadImage", "Upload Image")}
               </Button>
               {form.icon && (
                 <Button
+                  className="text-muted-foreground"
                   variant="ghost"
-                  size="sm"
-                  leftIcon={<Trash2 className="w-4 h-4" />}
+                  size="lg"
+                  icon={<Trash2 className="w-4 h-4" />}
                   onClick={() => {
                     setForm((f) => ({ ...f, icon: undefined }));
                     setLocalPreview(undefined);
@@ -515,12 +510,13 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
       </Section>
 
       <div className="flex justify-end gap-3 pb-6">
-        <Button variant="outline" onClick={goBack}>
+        <Button size="xl" variant="outline" onClick={goBack}>
           {t("common.cancel", "Cancel")}
         </Button>
         <Button
+          size="xl"
           onClick={onSave}
-          isLoading={saveMutation.isPending}
+          loading={saveMutation.isPending}
           disabled={uploading}
         >
           {t("common.save", "Save")}

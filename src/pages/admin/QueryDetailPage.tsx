@@ -33,8 +33,9 @@ import {
   Radio,
   Search,
 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { TreeSelect } from "../../components/ui/TreeSelect";
+import { Select } from "@/components/form";
 import { MiniWorkflowView } from "../../components/workflow";
 import { RevisionHistory } from "../../components/incidents";
 import CallablePhone from "../../components/common/CallablePhone";
@@ -808,8 +809,9 @@ export const QueryDetailPage: React.FC = () => {
             {t("queries.notFoundDesc")}
           </p>
           <Button
+            size="xl"
             onClick={() => navigate("/queries")}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
+            icon={<ArrowLeft className="w-4 h-4" />}
           >
             {t("common.backToList")}
           </Button>
@@ -866,9 +868,9 @@ export const QueryDetailPage: React.FC = () => {
               <Button
                 key={transition.transition.id}
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={() => handleTransitionClick(transition)}
-                leftIcon={<Play className="w-4 h-4" />}
+                icon={<Play className="w-4 h-4" />}
               >
                 {transition.transition.name}
               </Button>
@@ -876,20 +878,21 @@ export const QueryDetailPage: React.FC = () => {
           {isClosed && (
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => evaluateMutation.mutate()}
-              isLoading={evaluateMutation.isPending}
-              leftIcon={<ThumbsUp className="w-4 h-4" />}
+              loading={evaluateMutation.isPending}
+              icon={<ThumbsUp className="w-4 h-4" />}
             >
               {t("queries.evaluate")} ({query.evaluation_count || 0})
             </Button>
           )}
           <Button
+            className="text-muted-foreground"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isRefetching}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            loading={isRefetching}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.refresh")}
           </Button>
@@ -1022,10 +1025,11 @@ export const QueryDetailPage: React.FC = () => {
                       rows={2}
                     />
                     <Button
+                      size="xl"
                       onClick={() => addCommentMutation.mutate()}
-                      isLoading={addCommentMutation.isPending}
+                      loading={addCommentMutation.isPending}
                       disabled={!commentText.trim()}
-                      leftIcon={<Send className="w-4 h-4" />}
+                      icon={<Send className="w-4 h-4" />}
                       className="bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600"
                     >
                       {t("common.send")}
@@ -2467,7 +2471,7 @@ export const QueryDetailPage: React.FC = () => {
                       <div className="p-2 bg-[hsl(var(--muted)/0.5)] rounded-lg space-y-3">
                         <div className="space-y-3">
                           {feedbackTemplates?.length ? (
-                            <select
+                            <Select
                               value={
                                 feedbackTemplates.some(
                                   (tpl: any) =>
@@ -2477,8 +2481,8 @@ export const QueryDetailPage: React.FC = () => {
                                   ? transitionFeedbackComment
                                   : ""
                               }
-                              onChange={(e) => {
-                                setTransitionFeedbackComment(e.target.value);
+                              onChange={(v) => {
+                                setTransitionFeedbackComment(v);
                                 if (transitionErrors.feedback) {
                                   setTransitionErrors((prev) => ({
                                     ...prev,
@@ -2486,17 +2490,13 @@ export const QueryDetailPage: React.FC = () => {
                                   }));
                                 }
                               }}
-                              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                            >
-                              <option value="">
-                                {t("common.selectFeedback")}
-                              </option>
-                              {feedbackTemplates.map((tpl: any) => (
-                                <option key={tpl.id} value={tpl.feedback_text}>
-                                  {tpl.feedback_text}
-                                </option>
-                              ))}
-                            </select>
+                              placeholder={t("common.selectFeedback")}
+                              clearable
+                              options={feedbackTemplates.map((tpl: any) => ({
+                                value: tpl.feedback_text,
+                                label: tpl.feedback_text,
+                              }))}
+                            />
                           ) : (
                             <textarea
                               value={transitionFeedbackComment}
@@ -2545,14 +2545,14 @@ export const QueryDetailPage: React.FC = () => {
                             </label>
                             {fc.field_name === "priority" && (
                               <>
-                                <select
+                                <Select
                                   value={
                                     transitionFieldValues[fc.field_name] || ""
                                   }
-                                  onChange={(e) => {
+                                  onChange={(v) => {
                                     setTransitionFieldValues((prev) => ({
                                       ...prev,
-                                      [fc.field_name]: e.target.value,
+                                      [fc.field_name]: v,
                                     }));
                                     if (transitionErrors[fc.field_name])
                                       setTransitionErrors((prev) => ({
@@ -2560,27 +2560,25 @@ export const QueryDetailPage: React.FC = () => {
                                         [fc.field_name]: "",
                                       }));
                                   }}
-                                  className={`w-full px-3 py-2 text-sm bg-[hsl(var(--background))] border rounded-lg text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] ${transitionErrors[fc.field_name] ? "border-red-500" : "border-[hsl(var(--border))]"}`}
-                                >
-                                  <option value="">
-                                    {t("incidents.selectPriority")}
-                                  </option>
-                                  <option value="1">
-                                    {t("priorities.low")}
-                                  </option>
-                                  <option value="2">
-                                    {t("priorities.medium")}
-                                  </option>
-                                  <option value="3">
-                                    {t("priorities.high")}
-                                  </option>
-                                  <option value="4">
-                                    {t("priorities.urgent")}
-                                  </option>
-                                  <option value="5">
-                                    {t("priorities.critical")}
-                                  </option>
-                                </select>
+                                  placeholder={t("incidents.selectPriority")}
+                                  clearable
+                                  options={[
+                                    { value: "1", label: t("priorities.low") },
+                                    {
+                                      value: "2",
+                                      label: t("priorities.medium"),
+                                    },
+                                    { value: "3", label: t("priorities.high") },
+                                    {
+                                      value: "4",
+                                      label: t("priorities.urgent"),
+                                    },
+                                    {
+                                      value: "5",
+                                      label: t("priorities.critical"),
+                                    },
+                                  ]}
+                                />
                                 {transitionErrors[fc.field_name] && (
                                   <p className="text-xs text-red-500 mt-1">
                                     {transitionErrors[fc.field_name]}
@@ -2747,27 +2745,30 @@ export const QueryDetailPage: React.FC = () => {
                     <>
                       {!!commentTemplates?.length && (
                         <div className="mb-3">
-                          <select
-                            value={transitionComment}
-                            onChange={(e) => {
-                              setTransitionComment(e.target.value);
+                          <Select
+                            value={
+                              commentTemplates.some(
+                                (tpl: any) =>
+                                  tpl.comment_text === transitionComment,
+                              )
+                                ? transitionComment
+                                : ""
+                            }
+                            onChange={(v) => {
+                              setTransitionComment(v);
                               if (transitionErrors.comment)
                                 setTransitionErrors((prev) => ({
                                   ...prev,
                                   comment: "",
                                 }));
                             }}
-                            className="w-full px-4 py-3 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                          >
-                            <option value="">
-                              {t("common.selectComment")}
-                            </option>
-                            {commentTemplates.map((tpl: any) => (
-                              <option key={tpl.id} value={tpl.comment_text}>
-                                {tpl.comment_text}
-                              </option>
-                            ))}
-                          </select>
+                            placeholder={t("common.selectComment")}
+                            clearable
+                            options={commentTemplates.map((tpl: any) => ({
+                              value: tpl.comment_text,
+                              label: tpl.comment_text,
+                            }))}
+                          />
                         </div>
                       )}
 
@@ -2801,22 +2802,32 @@ export const QueryDetailPage: React.FC = () => {
 
                 {/* Wizard footer */}
                 <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                  <Button variant="ghost" onClick={closeTransitionModal}>
+                  <Button
+                    className="text-muted-foreground"
+                    size="xl"
+                    variant="ghost"
+                    onClick={closeTransitionModal}
+                  >
                     {t("incidents.cancel")}
                   </Button>
                   <div className="flex gap-2">
                     {transitionStep > 0 && (
-                      <Button variant="outline" onClick={handleStepBack}>
+                      <Button
+                        size="xl"
+                        variant="outline"
+                        onClick={handleStepBack}
+                      >
                         {t("common.back")}
                       </Button>
                     )}
                     <Button
+                      size="xl"
                       onClick={handleStepNext}
-                      isLoading={
+                      loading={
                         isLastStep &&
                         (transitionMutation.isPending || transitionUploading)
                       }
-                      leftIcon={
+                      icon={
                         isLastStep &&
                         !(
                           transitionMutation.isPending || transitionUploading

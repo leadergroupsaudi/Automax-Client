@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Filter, Settings2, Check, X } from "lucide-react";
-import { Button, Input } from "../ui";
+import { Button } from "@/ui/button";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
 import {
   workflowApi,
@@ -31,6 +31,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { CalendarDateInput } from "@/components/ui/CalendarDateInput";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 import { isNazahaClient } from "@/utils/nazaha";
+import { Input, Select } from "@/components/form";
 
 // Column configuration (shared across pages)
 export interface ColumnConfig {
@@ -608,8 +609,8 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
         <div className="flex items-center gap-2">
           <Button
             variant={showFilters ? "secondary" : "outline"}
-            size="sm"
-            leftIcon={<Filter className="w-4 h-4" />}
+            size="lg"
+            icon={<Filter className="w-4 h-4" />}
             onClick={() => setShowFilters(!showFilters)}
           >
             {t("common.filters")}
@@ -618,7 +619,12 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             )}
           </Button>
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={onClearFilters}>
+            <Button
+              className="text-muted-foreground"
+              variant="ghost"
+              size="lg"
+              onClick={onClearFilters}
+            >
               {t("common.clear")}
             </Button>
           )}
@@ -627,8 +633,8 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             <div className="relative" ref={columnConfigRef}>
               <Button
                 variant={showColumnDropdown ? "secondary" : "outline"}
-                size="sm"
-                leftIcon={<Settings2 className="w-4 h-4" />}
+                size="lg"
+                icon={<Settings2 className="w-4 h-4" />}
                 onClick={() => setShowColumnDropdown(!showColumnDropdown)}
               >
                 {t("common.columns")}
@@ -733,43 +739,36 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.workflow")}
             </label>
-            <select
+            <Select
               value={filter.workflow_id || ""}
-              onChange={(e) =>
-                onFilterChange("workflow_id", e.target.value || undefined)
-              }
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            >
-              <option value="">{t("common.allWorkflows")}</option>
-              {workflowsData?.data?.map((workflow: Workflow) => (
-                <option key={workflow.id} value={workflow.id}>
-                  {getLocalizedName(workflow)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => onFilterChange("workflow_id", v || undefined)}
+              options={[
+                { value: "", label: t("common.allWorkflows") },
+                ...(workflowsData?.data?.map((workflow: Workflow) => ({
+                  value: String(workflow.id),
+                  label: getLocalizedName(workflow),
+                })) ?? []),
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.state")}
             </label>
-            <select
+            <Select
               value={filter.current_state_id || ""}
-              onChange={(e) =>
-                onFilterChange("current_state_id", e.target.value || undefined)
+              onChange={(v) =>
+                onFilterChange("current_state_id", v || undefined)
               }
               disabled={disableStateFilter}
-              className={cn(
-                "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]",
-                disableStateFilter ? "opacity-60 cursor-not-allowed" : "",
-              )}
-            >
-              <option value="">{t("common.allStates")}</option>
-              {filteredStates.map((state: WorkflowState) => (
-                <option key={state.id} value={state.id}>
-                  {getLocalizedName(state)}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: t("common.allStates") },
+                ...filteredStates.map((state: WorkflowState) => ({
+                  value: String(state.id),
+                  label: getLocalizedName(state),
+                })),
+              ]}
+            />
           </div>
           {filter.current_state_id && searchParams && setSearchParams && (
             <div>
@@ -777,14 +776,15 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
                 {t("incidents.transition")}
               </label>
 
-              <select
+              <Select
                 value={
-                  filter.converted_to_request
-                    ? "__converted_to_request__"
-                    : filter.transition_id || ""
+                  isTransitionsLoading
+                    ? ""
+                    : filter.converted_to_request
+                      ? "__converted_to_request__"
+                      : filter.transition_id || ""
                 }
-                onChange={(e) => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   if (val === "__converted_to_request__") {
                     const params = new URLSearchParams(searchParams);
                     params.delete("transition_id");
@@ -801,27 +801,28 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
                   }
                 }}
                 disabled={isTransitionsLoading}
-                className={cn(
-                  "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]",
-                  isTransitionsLoading ? "opacity-60 cursor-not-allowed" : "",
-                )}
-              >
-                {isTransitionsLoading ? (
-                  <option>Loading...</option>
-                ) : (
-                  <>
-                    <option value="">{t("incidents.allTransitions")}</option>
-                    {availableTransitions?.data?.map((transition: any) => (
-                      <option key={transition.id} value={transition.id}>
-                        {getLocalizedName(transition)}
-                      </option>
-                    ))}
-                    <option value="__converted_to_request__">
-                      {t("incidents.convertToRequest", "Convert to Request")}
-                    </option>
-                  </>
-                )}
-              </select>
+                placeholder={isTransitionsLoading ? "Loading..." : undefined}
+                options={
+                  isTransitionsLoading
+                    ? []
+                    : [
+                        { value: "", label: t("incidents.allTransitions") },
+                        ...(availableTransitions?.data?.map(
+                          (transition: any) => ({
+                            value: String(transition.id),
+                            label: getLocalizedName(transition),
+                          }),
+                        ) ?? []),
+                        {
+                          value: "__converted_to_request__",
+                          label: t(
+                            "incidents.convertToRequest",
+                            "Convert to Request",
+                          ),
+                        },
+                      ]
+                }
+              />
             </div>
           )}
           {showAssigneeFilter && (
@@ -829,22 +830,19 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.assignee")}
               </label>
-              <select
+              <Select
                 value={filter.assignee_id || ""}
-                onChange={(e) =>
-                  onFilterChange("assignee_id", e.target.value || undefined)
-                }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              >
-                <option value="">{t("common.allAssignees")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {user.first_name
+                onChange={(v) => onFilterChange("assignee_id", v || undefined)}
+                options={[
+                  { value: "", label: t("common.allAssignees") },
+                  ...(usersData?.data?.map((user: UserType) => ({
+                    value: String(user.id),
+                    label: user.first_name
                       ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username}
-                  </option>
-                ))}
-              </select>
+                      : user.username,
+                  })) ?? []),
+                ]}
+              />
             </div>
           )}
           <MultiTreeSelect
@@ -889,25 +887,23 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.priority", "Priority")}
             </label>
-            <select
-              value={filter.priority ?? ""}
-              onChange={(e) =>
-                onFilterChange(
-                  "priority",
-                  e.target.value === "" ? undefined : Number(e.target.value),
-                )
+            <Select
+              value={String(filter.priority ?? "")}
+              onChange={(v) =>
+                onFilterChange("priority", v === "" ? undefined : Number(v))
               }
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            >
-              <option value="">
-                {t("common.allPriorities", "All Priorities")}
-              </option>
-              <option value="1">{t("priorities.critical", "Critical")}</option>
-              <option value="2">{t("priorities.high", "High")}</option>
-              <option value="3">{t("priorities.medium", "Medium")}</option>
-              <option value="4">{t("priorities.low", "Low")}</option>
-              <option value="5">{t("priorities.veryLow", "Very Low")}</option>
-            </select>
+              options={[
+                {
+                  value: "",
+                  label: t("common.allPriorities", "All Priorities"),
+                },
+                { value: "1", label: t("priorities.critical", "Critical") },
+                { value: "2", label: t("priorities.high", "High") },
+                { value: "3", label: t("priorities.medium", "Medium") },
+                { value: "4", label: t("priorities.low", "Low") },
+                { value: "5", label: t("priorities.veryLow", "Very Low") },
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
@@ -940,71 +936,69 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.slaStatus")}
             </label>
-            <select
+            <Select
               value={
                 filter.sla_breached === undefined
                   ? ""
                   : filter.sla_breached.toString()
               }
-              onChange={(e) =>
+              onChange={(v) =>
                 onFilterChange(
                   "sla_breached",
-                  e.target.value === "" ? undefined : e.target.value === "true",
+                  v === "" ? undefined : v === "true",
                 )
               }
               disabled={disableSlaFilter}
-              className={cn(
-                "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]",
-                disableSlaFilter && "opacity-60 cursor-not-allowed",
-              )}
-            >
-              <option value="">{t("common.all")}</option>
-              <option value="true">{t("common.breached")}</option>
-              <option value="false">{t("common.onTrack")}</option>
-            </select>
+              options={[
+                { value: "", label: t("common.all") },
+                { value: "true", label: t("common.breached") },
+                { value: "false", label: t("common.onTrack") },
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.source")}
             </label>
-            <select
+            <Select
               value={filter.source === undefined ? "" : filter.source}
-              onChange={(e) => onFilterChange("source", e.target.value)}
-              className={cn(
-                "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]",
-              )}
-            >
-              <option value="">{t("common.allSources")}</option>
-              {sourceOptions?.map((source) => (
-                <option value={source.value}>{source.label}</option>
-              ))}
-            </select>
+              onChange={(v) => onFilterChange("source", v)}
+              options={[
+                { value: "", label: t("common.allSources") },
+                ...(sourceOptions?.map((source) => ({
+                  value: source.value,
+                  label: source.label,
+                })) ?? []),
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("incidents.cooperationStatus", "Cooperation Status")}
             </label>
-            <select
+            <Select
               value={filter.cooperation_status || ""}
-              onChange={(e) =>
-                onFilterChange(
-                  "cooperation_status",
-                  e.target.value || undefined,
-                )
+              onChange={(v) =>
+                onFilterChange("cooperation_status", v || undefined)
               }
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            >
-              <option value="">{t("common.all", "All")}</option>
-              <option value="cooperative">
-                {t("incidents.cooperationStatus.cooperative", "Cooperative")}
-              </option>
-              <option value="uncooperative">
-                {t(
-                  "incidents.cooperationStatus.uncooperative",
-                  "Uncooperative",
-                )}
-              </option>
-            </select>
+              options={[
+                { value: "", label: t("common.all", "All") },
+                {
+                  value: "cooperative",
+                  label: t(
+                    "incidents.cooperationStatus.cooperative",
+                    "Cooperative",
+                  ),
+                },
+                {
+                  value: "uncooperative",
+                  label: t(
+                    "incidents.cooperationStatus.uncooperative",
+                    "Uncooperative",
+                  ),
+                },
+              ]}
+            />
           </div>
           {hasReporterPhonePermission ? (
             <div>

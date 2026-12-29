@@ -14,11 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import {
-  Button,
   Card,
-  Input,
-  Select,
-  Textarea,
   TreeSelect,
   ModalHeader,
   ModalTitle,
@@ -26,6 +22,7 @@ import {
   ModalBody,
   ModalFooter,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { LocationPicker } from "../../components/ui/LocationPicker";
 import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { TreeSelectNode, LocationData } from "../../components/ui";
@@ -60,6 +57,7 @@ import {
 import { Avatar, AvatarBadge, AvatarFallback } from "@/ui/avatar";
 import { VirtualizedList } from "@/components/ui/virtualized-list";
 import { getAvatarName, cn } from "@/lib/utils";
+import { Input, Select, Textarea } from "@/components/form";
 
 const statusBadgeColor: any = {
   online: "bg-green-500",
@@ -951,7 +949,11 @@ export function IncidentEditPage() {
         <p className="text-[hsl(var(--foreground))]">
           {t("incidents.notFound", "Incident not found.")}
         </p>
-        <Button variant="outline" onClick={() => navigate("/incidents")}>
+        <Button
+          size="xl"
+          variant="outline"
+          onClick={() => navigate("/incidents")}
+        >
           <ArrowLeft className="w-4 h-4 mr-2" />
           {t("common.back", "Back")}
         </Button>
@@ -963,8 +965,9 @@ export function IncidentEditPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Button
+          className="text-muted-foreground"
           variant="ghost"
-          size="sm"
+          size="lg"
           onClick={() => navigate(`/incidents/${id}`)}
         >
           <ArrowLeft className="w-4 h-4" />
@@ -1073,13 +1076,10 @@ export function IncidentEditPage() {
                       "Cooperation Status",
                     )}
                     value={formData.cooperation_status || ""}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       handleChange(
                         "cooperation_status",
-                        (e.target.value || "") as
-                          | ""
-                          | "cooperative"
-                          | "uncooperative",
+                        (v || "") as "" | "cooperative" | "uncooperative",
                       )
                     }
                     required={workflowRequiredFields.includes(
@@ -1446,9 +1446,7 @@ export function IncidentEditPage() {
                 <Select
                   label={t("incidents.department")}
                   value={formData.department_id || ""}
-                  onChange={(e) =>
-                    handleChange("department_id", e.target.value)
-                  }
+                  onChange={(v) => handleChange("department_id", v)}
                   options={departmentOptions}
                   required={workflowRequiredFields.includes("department_id")}
                   error={errors.department_id}
@@ -1474,14 +1472,16 @@ export function IncidentEditPage() {
               )}
               <div className="space-y-3">
                 <Button
+                  size="xl"
                   type="submit"
                   className="w-full"
-                  leftIcon={<Save className="w-4 h-4" />}
-                  isLoading={updateMutation.isPending}
+                  icon={<Save className="w-4 h-4" />}
+                  loading={updateMutation.isPending}
                 >
                   {t("incidents.saveChanges", "Save Changes")}
                 </Button>
                 <Button
+                  size="xl"
                   type="button"
                   variant="outline"
                   className="w-full"
@@ -1532,6 +1532,7 @@ export function IncidentEditPage() {
         </ModalBody>
         <ModalFooter>
           <Button
+            size="xl"
             variant="outline"
             onClick={() => setShowLocationOption(false)}
           >

@@ -4,6 +4,7 @@ import { X, ArrowRightLeft, Loader2 } from "lucide-react";
 import type { Goal, GoalStatus, BulkActionResponse } from "../../types/goal";
 import { VALID_GOAL_TRANSITIONS } from "../../types/goal";
 import { useBulkAction } from "../../hooks/useGoals";
+import { Select } from "@/components/form";
 
 interface BulkTransitionModalProps {
   selectedGoals: Goal[];
@@ -94,24 +95,23 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
                       "goals.components.bulk.transitionModal.targetStatusLabel",
                     )}
                   </label>
-                  <select
+                  <Select
                     value={targetStatus}
-                    onChange={(e) =>
-                      setTargetStatus(e.target.value as GoalStatus)
-                    }
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-sm text-slate-900 dark:text-white"
-                  >
-                    <option value="">
-                      {t(
-                        "goals.components.bulk.transitionModal.selectStatusPlaceholder",
-                      )}
-                    </option>
-                    {commonTransitions.map((s) => (
-                      <option key={s} value={s}>
-                        {t(`goals.components.badges.status.${s}`)}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setTargetStatus(v as GoalStatus)}
+                    className="w-full"
+                    options={[
+                      {
+                        value: "",
+                        label: t(
+                          "goals.components.bulk.transitionModal.selectStatusPlaceholder",
+                        ),
+                      },
+                      ...commonTransitions.map((s) => ({
+                        value: s,
+                        label: t(`goals.components.badges.status.${s}`),
+                      })),
+                    ]}
+                  />
                 </div>
               )}
             </>

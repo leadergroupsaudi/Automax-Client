@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { History } from "lucide-react";
-import { Button } from "../ui/Button";
-import { Input, Textarea } from "../ui/Input";
+import { Button } from "@/ui/button";
 import {
   Modal,
   ModalHeader,
@@ -21,6 +20,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { formatBaselinePeriod } from "../../types/kpi";
 import { BaselinePeriodPicker } from "./BaselinePeriodPicker";
 import type { KpiBaselineRevision, KpiMetric } from "../../types/kpi";
+import { Input, Textarea } from "@/components/form";
 import { useCalendarDate } from "../../hooks/useCalendarDate";
 
 const statusBadgeClass: Record<KpiBaselineRevision["status"], string> = {
@@ -121,7 +121,7 @@ export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
         </div>
         {canUpdateKpi() && (
           <Button
-            size="sm"
+            size="lg"
             variant="outline"
             disabled={hasPending}
             title={
@@ -164,7 +164,7 @@ export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
                   {canReview && (
                     <div className="flex gap-2">
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="outline"
                         onClick={() => {
                           setReviewComment("");
@@ -174,7 +174,7 @@ export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
                         Reject
                       </Button>
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="success"
                         onClick={() => {
                           setReviewComment("");
@@ -253,13 +253,18 @@ export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
           />
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={() => setShowRequest(false)}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={() => setShowRequest(false)}
+          >
             Cancel
           </Button>
           <Button
+            size="xl"
             variant="success"
             disabled={!canSubmitRequest}
-            isLoading={requestRevision.isPending}
+            loading={requestRevision.isPending}
             onClick={submitRequest}
           >
             Submit for Approval
@@ -291,12 +296,13 @@ export function BaselineRevisionPanel({ kpiType, kpiId, metric }: Props) {
           />
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={() => setReview(null)}>
+          <Button size="xl" variant="outline" onClick={() => setReview(null)}>
             Cancel
           </Button>
           <Button
+            size="xl"
             variant={review?.decision === "approve" ? "success" : "destructive"}
-            isLoading={reviewRevision.isPending}
+            loading={reviewRevision.isPending}
             onClick={submitReview}
           >
             {review?.decision === "approve" ? "Approve" : "Reject"}

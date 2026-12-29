@@ -9,10 +9,9 @@ import {
   periodTypeForFrequency,
   periodKeyPlaceholder,
 } from "../../utils/kpiPeriod";
-import { Button } from "../ui/Button";
+import { Button } from "@/ui/button";
 import { Modal } from "../ui/Modal";
-import { Input } from "../ui/Input";
-import { Select } from "../ui/SelectInput";
+import { Select, Input } from "@/components/form";
 
 interface AddPerformanceActualModalProps {
   isOpen: boolean;
@@ -102,13 +101,11 @@ export const AddPerformanceActualModal: React.FC<
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
             {t("kpi.targets.form.kpiCode")} *
           </label>
-          <select
+          <Select
             value={kpiCode}
-            onChange={(e) => {
-              const selected = cardOptions.find(
-                (c) => c.code === e.target.value,
-              );
-              setKpiCode(e.target.value);
+            onChange={(v) => {
+              const selected = cardOptions.find((c) => c.code === v);
+              setKpiCode(v);
               if (selected) {
                 setKpiType(selected.type);
                 const suggested =
@@ -116,15 +113,12 @@ export const AddPerformanceActualModal: React.FC<
                 if (suggested) setPeriodType(suggested);
               }
             }}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-          >
-            <option value="">-- Select KPI --</option>
-            {cardOptions.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+            className="w-full"
+            options={[
+              { value: "", label: "-- Select KPI --" },
+              ...cardOptions.map((c) => ({ value: c.code, label: c.label })),
+            ]}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -201,10 +195,14 @@ export const AddPerformanceActualModal: React.FC<
         />
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button variant="outline" onClick={handleClose}>
+          <Button size="xl" variant="outline" onClick={handleClose}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={handleSubmit} disabled={submitPerformance.isPending}>
+          <Button
+            size="xl"
+            onClick={handleSubmit}
+            disabled={submitPerformance.isPending}
+          >
             {submitPerformance.isPending ? "..." : t("common.save")}
           </Button>
         </div>

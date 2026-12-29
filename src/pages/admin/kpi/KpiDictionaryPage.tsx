@@ -26,6 +26,7 @@ import {
   useKpiAccess,
 } from "../../../hooks/useKpi";
 import { usePermissions } from "../../../hooks/usePermissions";
+import { Select } from "@/components/form";
 import type {
   PaginatedResponse,
   StrategicKPI,
@@ -295,21 +296,23 @@ export const KpiDictionaryPage: React.FC = () => {
           ))}
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          <select
+          <Select
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
+            onChange={(v) => {
+              setStatusFilter(v);
               setPage(1);
             }}
-            className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="reviewed">Reviewed</option>
-            <option value="approved">Approved</option>
-            <option value="active">Active</option>
-            <option value="closed">Closed</option>
-          </select>
+            size="default"
+            className="w-40"
+            options={[
+              { value: "", label: "All statuses" },
+              { value: "draft", label: "Draft" },
+              { value: "reviewed", label: "Reviewed" },
+              { value: "approved", label: "Approved" },
+              { value: "active", label: "Active" },
+              { value: "closed", label: "Closed" },
+            ]}
+          />
           <div className="relative">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input

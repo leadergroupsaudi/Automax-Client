@@ -16,10 +16,11 @@ import {
   Calendar,
   X,
   Eye,
-  ChevronDown,
   BarChart3,
 } from "lucide-react";
-import { Button, MultiSelect } from "../../components/ui";
+import { MultiSelect } from "../../components/ui";
+import { Select } from "@/components/form";
+import { Button } from "@/ui/button";
 import {
   DataTable,
   type DataTableColumn,
@@ -372,8 +373,9 @@ export const ActionLogsPage: React.FC = () => {
             {t("actionLogs.thereWasAnErrorLoadingTheAction")}
           </p>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -402,8 +404,8 @@ export const ActionLogsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            size="sm"
-            leftIcon={<BarChart3 className="w-4 h-4" />}
+            size="lg"
+            icon={<BarChart3 className="w-4 h-4" />}
             onClick={() => setShowStats(!showStats)}
           >
             {showStats ? t("actionLogs.hideStats") : t("actionLogs.showStats")}
@@ -496,8 +498,8 @@ export const ActionLogsPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Button
                 variant={showFilters ? "default" : "outline"}
-                size="sm"
-                leftIcon={<Filter className="w-4 h-4" />}
+                size="lg"
+                icon={<Filter className="w-4 h-4" />}
                 onClick={() => setShowFilters(!showFilters)}
               >
                 {t("common.filters")}
@@ -508,16 +510,22 @@ export const ActionLogsPage: React.FC = () => {
                 )}
               </Button>
               {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <Button
+                  className="text-muted-foreground"
+                  variant="ghost"
+                  size="lg"
+                  onClick={clearFilters}
+                >
                   {t("common.clear")}
                 </Button>
               )}
               <Button
+                className="text-muted-foreground"
                 variant="ghost"
-                size="sm"
+                size="lg"
                 onClick={() => refetch()}
-                isLoading={isFetching}
-                leftIcon={
+                loading={isFetching}
+                icon={
                   !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
                 }
               >
@@ -534,23 +542,18 @@ export const ActionLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("actionLogs.module")}
                 </label>
-                <div className="relative">
-                  <select
-                    value={filter.module || ""}
-                    onChange={(e) =>
-                      setFilter({ ...filter, module: e.target.value, page: 1 })
-                    }
-                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] appearance-none"
-                  >
-                    <option value="">{t("actionLogs.allModules")}</option>
-                    {filterOptionsData?.data?.modules?.map((module) => (
-                      <option key={module} value={module}>
-                        {module}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
-                </div>
+                <Select
+                  size="default"
+                  value={filter.module || ""}
+                  onChange={(v) => setFilter({ ...filter, module: v, page: 1 })}
+                  options={[
+                    { value: "", label: t("actionLogs.allModules") },
+                    ...(filterOptionsData?.data?.modules?.map((module) => ({
+                      value: module,
+                      label: module,
+                    })) ?? []),
+                  ]}
+                />
               </div>
 
               {/* Action Filter */}
@@ -558,23 +561,18 @@ export const ActionLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("actionLogs.action")}
                 </label>
-                <div className="relative">
-                  <select
-                    value={filter.action || ""}
-                    onChange={(e) =>
-                      setFilter({ ...filter, action: e.target.value, page: 1 })
-                    }
-                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] appearance-none"
-                  >
-                    <option value="">{t("actionLogs.allActions")}</option>
-                    {filterOptionsData?.data?.actions?.map((action) => (
-                      <option key={action} value={action}>
-                        {action}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
-                </div>
+                <Select
+                  size="default"
+                  value={filter.action || ""}
+                  onChange={(v) => setFilter({ ...filter, action: v, page: 1 })}
+                  options={[
+                    { value: "", label: t("actionLogs.allActions") },
+                    ...(filterOptionsData?.data?.actions?.map((action) => ({
+                      value: action,
+                      label: action,
+                    })) ?? []),
+                  ]}
+                />
               </div>
 
               {/* Role Filter */}
@@ -605,22 +603,19 @@ export const ActionLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("common.status")}
                 </label>
-                <div className="relative">
-                  <select
-                    value={filter.status || ""}
-                    onChange={(e) =>
-                      setFilter({ ...filter, status: e.target.value, page: 1 })
-                    }
-                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] appearance-none"
-                  >
-                    <option value="">
-                      {t("goals.detail.evidence.allStatuses")}
-                    </option>
-                    <option value="success">{t("common.success")}</option>
-                    <option value="failed">{t("common.failed")}</option>
-                  </select>
-                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
-                </div>
+                <Select
+                  size="default"
+                  value={filter.status || ""}
+                  onChange={(v) => setFilter({ ...filter, status: v, page: 1 })}
+                  options={[
+                    {
+                      value: "",
+                      label: t("goals.detail.evidence.allStatuses"),
+                    },
+                    { value: "success", label: t("common.success") },
+                    { value: "failed", label: t("common.failed") },
+                  ]}
+                />
               </div>
 
               {/* Start Date */}
@@ -663,23 +658,21 @@ export const ActionLogsPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("common.sort")}
                 </label>
-                <div className="relative">
-                  <select
-                    value={filter.sort || "desc"}
-                    onChange={(e) =>
-                      setFilter({
-                        ...filter,
-                        sort: e.target.value as "asc" | "desc",
-                        page: 1,
-                      })
-                    }
-                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] appearance-none"
-                  >
-                    <option value="desc">{t("common.newest")}</option>
-                    <option value="asc">{t("common.oldest")}</option>
-                  </select>
-                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
-                </div>
+                <Select
+                  size="default"
+                  value={filter.sort || "desc"}
+                  onChange={(v) =>
+                    setFilter({
+                      ...filter,
+                      sort: v as "asc" | "desc",
+                      page: 1,
+                    })
+                  }
+                  options={[
+                    { value: "desc", label: t("common.newest") },
+                    { value: "asc", label: t("common.oldest") },
+                  ]}
+                />
               </div>
             </div>
           )}
@@ -1070,7 +1063,12 @@ export const ActionLogsPage: React.FC = () => {
 
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" onClick={() => setSelectedLog(null)}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  onClick={() => setSelectedLog(null)}
+                >
                   {t("common.close")}
                 </Button>
               </div>

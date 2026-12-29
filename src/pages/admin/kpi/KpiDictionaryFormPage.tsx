@@ -14,14 +14,15 @@ import {
   useKpiAccess,
 } from "../../../hooks/useKpi";
 import { departmentApi } from "../../../api/admin";
-import { Button } from "../../../components/ui/Button";
-import { Input, Textarea, Select } from "../../../components/ui/Input";
+import { Button } from "@/ui/button";
 import { MultiSelect } from "../../../components/ui/MultiSelect";
 import { DocumentaFolderPicker } from "../../../components/kpi/DocumentaFolderPicker";
 import { KpiTaxonomyFields } from "../../../components/kpi/KpiTaxonomyFields";
 import type { StrategicKPIRequest, KPIOwnerType } from "../../../types/kpi";
+import { isKpiFrequencyLocked } from "../../../types/kpi";
 import { KpiNoAccess } from "../../../components/kpi/KpiNoAccess";
 import { isKpiAccessDenied } from "../../../utils/kpiAccess";
+import { Input, Textarea, Select } from "@/components/form";
 
 export const KpiDictionaryFormPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -122,6 +123,10 @@ export const KpiDictionaryFormPage: React.FC = () => {
       data_source: kpi.data_source ?? "",
     });
   }, [existingData]);
+
+  // Approved (or later) KPIs keep their frequency; the backend refuses a change.
+  const frequencyLocked =
+    isEdit && isKpiFrequencyLocked(existingData?.data?.activation_status);
 
   const handleChange =
     (field: string) =>
@@ -257,9 +262,8 @@ export const KpiDictionaryFormPage: React.FC = () => {
               onChange={(v) =>
                 setForm((prev) => ({
                   ...prev,
-                  owner_type: v.target.value as KPIOwnerType,
-                  owner_org_id:
-                    v.target.value === "internal" ? "" : prev.owner_org_id,
+                  owner_type: v as KPIOwnerType,
+                  owner_org_id: v === "internal" ? "" : prev.owner_org_id,
                 }))
               }
               options={[
@@ -277,7 +281,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
               label={`${t("kpi.dictionary.fieldOwnerDept")} *`}
               value={form.owner_dept_id}
               onChange={(v) =>
-                setForm((prev) => ({ ...prev, owner_dept_id: v.target.value }))
+                setForm((prev) => ({ ...prev, owner_dept_id: v }))
               }
               options={departments.map((d: any) => ({
                 value: d.id,
@@ -294,7 +298,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
               onChange={(v) =>
                 setForm((prev) => ({
                   ...prev,
-                  owning_agency_id: v.target.value,
+                  owning_agency_id: v,
                 }))
               }
               options={departments.map((d: any) => ({
@@ -310,7 +314,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
                 onChange={(v) =>
                   setForm((prev) => ({
                     ...prev,
-                    owner_org_id: v.target.value,
+                    owner_org_id: v,
                   }))
                 }
                 options={organizations.map((o: any) => ({
@@ -349,6 +353,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
                   : t("kpi.dictionary.evidenceNotConfigured")}
               </div>
               <Button
+                size="xl"
                 type="button"
                 variant="secondary"
                 onClick={() => setShowFolderPicker(true)}
@@ -361,7 +366,9 @@ export const KpiDictionaryFormPage: React.FC = () => {
           <Select
             label={t("kpi.dictionary.fieldClassification")}
             value={form.classification}
-            onChange={handleChange("classification")}
+            onChange={(v) =>
+              setForm((prev) => ({ ...prev, classification: v }))
+            }
             options={[
               { value: "kpi", label: i18n.language === "ar" ? "مؤشر" : "KPI" },
               {
@@ -380,9 +387,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
             <Select
               label={`${t("kpi.dictionary.fieldPolarity")} *`}
               value={form.polarity}
-              onChange={(v) =>
-                setForm((prev) => ({ ...prev, polarity: v.target.value }))
-              }
+              onChange={(v) => setForm((prev) => ({ ...prev, polarity: v }))}
               options={[
                 {
                   value: "ascending",
@@ -400,7 +405,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
               onChange={(v) =>
                 setForm((prev) => ({
                   ...prev,
-                  target_requirement: v.target.value,
+                  target_requirement: v,
                 }))
               }
               options={[
@@ -417,10 +422,16 @@ export const KpiDictionaryFormPage: React.FC = () => {
             <Select
               label={`${t("kpi.dictionary.fieldFrequency")} *`}
               value={form.reporting_frequency}
+              disabled={frequencyLocked}
+              hint={
+                frequencyLocked
+                  ? t("kpi.dictionary.frequencyLockedHint")
+                  : undefined
+              }
               onChange={(v) =>
                 setForm((prev) => ({
                   ...prev,
-                  reporting_frequency: v.target.value,
+                  reporting_frequency: v,
                 }))
               }
               options={[
@@ -493,9 +504,7 @@ export const KpiDictionaryFormPage: React.FC = () => {
           <Select
             label={t("kpi.dictionary.fieldDataSource")}
             value={form.data_source}
-            onChange={(v) =>
-              setForm((prev) => ({ ...prev, data_source: v.target.value }))
-            }
+            onChange={(v) => setForm((prev) => ({ ...prev, data_source: v }))}
             options={dataSources.map((d: any) => ({
               value: d.name_en,
               label: d.name_en,
@@ -506,15 +515,17 @@ export const KpiDictionaryFormPage: React.FC = () => {
 
         <div className="flex justify-end gap-3">
           <Button
+            size="xl"
             variant="outline"
             onClick={() => navigate("/goals/kpi/dictionary")}
           >
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             type="submit"
-            leftIcon={<Save className="w-4 h-4" />}
-            isLoading={isEdit ? updateKpi.isPending : createKpi.isPending}
+            icon={<Save className="w-4 h-4" />}
+            loading={isEdit ? updateKpi.isPending : createKpi.isPending}
           >
             {t("common.save")}
           </Button>

@@ -9,6 +9,8 @@ import {
 } from "../../api/attachmentConfig";
 import type { Settings } from "../../types";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/ui/button";
+import { Checkbox, Input, Select, Switch, Textarea } from "@/components/form";
 import { supportedLanguages } from "../../i18n";
 import {
   Save,
@@ -451,44 +453,35 @@ export const SettingsManagementPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.applicationName")}
-              </label>
-              <input
+              <Input
+                label={t("settings.applicationName")}
                 type="text"
                 name="app_name"
                 value={formData.app_name}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder={t("settings.eGAutomax")}
                 required
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.tagline")}
-              </label>
-              <input
+              <Input
+                label={t("settings.tagline")}
                 type="text"
                 name="app_tagline"
                 value={formData.app_tagline}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder={t("settings.eGStreamlineYourWorkflowAutomation")}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("common.description")}
-              </label>
-              <textarea
+              <Textarea
+                label={t("common.description")}
                 name="app_description"
                 value={formData.app_description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder={t("settings.shortDescriptionOfYourApplication")}
               />
             </div>
@@ -565,15 +558,12 @@ export const SettingsManagementPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.logoAltText")}
-              </label>
-              <input
+              <Input
+                label={t("settings.logoAltText")}
                 type="text"
                 name="logo_alt_text"
                 value={formData.logo_alt_text}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder={t("settings.forAccessibilityEGCompanyLogo")}
               />
             </div>
@@ -594,45 +584,36 @@ export const SettingsManagementPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2 flex items-center gap-2">
-                <Mail className="w-4 h-4" />
-                {t("settings.contactEmail")}
-              </label>
-              <input
+              <Input
+                label={t("settings.contactEmail")}
+                leftIcon={<Mail />}
                 type="email"
                 name="contact_email"
                 value={formData.contact_email}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 placeholder={t("settings.contactExampleCom")}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2 flex items-center gap-2">
-                <Phone className="w-4 h-4" />
-                {t("settings.contactPhone")}
-              </label>
-              <input
+              <Input
+                label={t("settings.contactPhone")}
+                leftIcon={<Phone />}
                 type="tel"
                 name="contact_phone"
                 value={formData.contact_phone}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 placeholder="+1 (555) 123-4567"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.copyrightText")}
-              </label>
-              <input
+              <Input
+                label={t("settings.copyrightText")}
                 type="text"
                 name="copyright_text"
                 value={formData.copyright_text}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 placeholder={t("settings.2024CompanyNameAllRightsReserved")}
               />
             </div>
@@ -650,17 +631,18 @@ export const SettingsManagementPage: React.FC = () => {
 
           <div className="space-y-6">
             {[1, 2, 3].map((num) => (
-              <div key={num} className="p-4 bg-[hsl(var(--muted))] rounded-lg">
+              <div
+                key={num}
+                className="p-4 border border-[hsl(var(--border))] rounded-lg"
+              >
                 <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] mb-3">
                   {t("settings.feature")}
                   {num}
                 </h3>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                      {t("incidents.incidentTitle")}
-                    </label>
-                    <input
+                    <Input
+                      label={t("incidents.incidentTitle")}
                       type="text"
                       name={`feature${num}_title`}
                       value={
@@ -669,15 +651,12 @@ export const SettingsManagementPage: React.FC = () => {
                         ] as string
                       }
                       onChange={handleChange}
-                      className="w-full px-3 py-2 rounded border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] text-sm"
                       placeholder={t("settings.featureTitle")}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                      {t("common.description")}
-                    </label>
-                    <textarea
+                    <Textarea
+                      label={t("common.description")}
                       name={`feature${num}_description`}
                       value={
                         formData[
@@ -686,7 +665,6 @@ export const SettingsManagementPage: React.FC = () => {
                       }
                       onChange={handleChange}
                       rows={2}
-                      className="w-full px-3 py-2 rounded border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] text-sm"
                       placeholder={t("settings.featureDescription")}
                     />
                   </div>
@@ -707,49 +685,40 @@ export const SettingsManagementPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.dateFormat")}
-              </label>
-              <input
+              <Input
+                label={t("settings.dateFormat")}
                 type="text"
                 name="date_format"
                 value={formData.date_format}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder={t("settings.yyyyMmDd")}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.timeFormat")}
-              </label>
-              <input
+              <Input
+                label={t("settings.timeFormat")}
                 type="text"
                 name="time_format"
                 value={formData.time_format}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder={t("settings.hhMmSs")}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-                {t("settings.defaultLanguage")}
-              </label>
-              <select
+              <Select
+                label={t("settings.defaultLanguage")}
                 name="default_language"
                 value={formData.default_language}
-                onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                {supportedLanguages.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.nativeName} ({lang.name}){lang.rtl ? " ←→" : ""}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  setFormData((prev) => ({ ...prev, default_language: value }))
+                }
+                options={supportedLanguages.map((lang) => ({
+                  value: lang.code,
+                  label: `${lang.nativeName} (${lang.name})${lang.rtl ? " ←→" : ""}`,
+                }))}
+              />
             </div>
           </div>
         </div>
@@ -843,66 +812,45 @@ export const SettingsManagementPage: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            <label className="flex items-start gap-3 p-4 bg-[hsl(var(--muted))] rounded-lg cursor-pointer">
-              <input
-                type="checkbox"
-                name="enable_totp_verification"
-                checked={formData.auth_setting.totp_enabled}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    auth_setting: {
-                      ...prev.auth_setting,
-                      totp_enabled: e.target.checked,
-                    },
-                  }))
-                }
-                className="mt-1 h-4 w-4 rounded border-[hsl(var(--border))] text-cyan-600 focus:ring-2 focus:ring-cyan-500"
-              />
-              <span className="flex-1">
-                <span className="block text-sm font-semibold text-[hsl(var(--foreground))]">
-                  {t(
-                    "settings.enableTotpVerification",
-                    "Enable TOTP Verification",
-                  )}
-                </span>
-                <span className="block text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                  {t(
-                    "settings.enableTotpVerificationDesc",
-                    "Require time-based one-time passcode verification during authentication.",
-                  )}
-                </span>
-              </span>
-            </label>
+            <Checkbox
+              name="enable_totp_verification"
+              className="w-full items-start rounded-lg border border-[hsl(var(--border))] p-4"
+              label={t(
+                "settings.enableTotpVerification",
+                "Enable TOTP Verification",
+              )}
+              description={t(
+                "settings.enableTotpVerificationDesc",
+                "Require time-based one-time passcode verification during authentication.",
+              )}
+              checked={formData.auth_setting.totp_enabled}
+              onChange={(checked) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  auth_setting: { ...prev.auth_setting, totp_enabled: checked },
+                }))
+              }
+            />
 
-            <label className="flex items-start gap-3 p-4 bg-[hsl(var(--muted))] rounded-lg cursor-pointer">
-              <input
-                type="checkbox"
-                name="show_forgot_password"
-                checked={formData.auth_setting.show_forgot_password}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    auth_setting: {
-                      ...prev.auth_setting,
-                      show_forgot_password: e.target.checked,
-                    },
-                  }))
-                }
-                className="mt-1 h-4 w-4 rounded border-[hsl(var(--border))] text-cyan-600 focus:ring-2 focus:ring-cyan-500"
-              />
-              <span className="flex-1">
-                <span className="block text-sm font-semibold text-[hsl(var(--foreground))]">
-                  {t("settings.showForgotPassword", "Show Forgot Password")}
-                </span>
-                <span className="block text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                  {t(
-                    "settings.showForgotPasswordDesc",
-                    "Show the forgot password link on the login page.",
-                  )}
-                </span>
-              </span>
-            </label>
+            <Checkbox
+              name="show_forgot_password"
+              className="w-full items-start rounded-lg border border-[hsl(var(--border))] p-4"
+              label={t("settings.showForgotPassword", "Show Forgot Password")}
+              description={t(
+                "settings.showForgotPasswordDesc",
+                "Show the forgot password link on the login page.",
+              )}
+              checked={formData.auth_setting.show_forgot_password}
+              onChange={(checked) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  auth_setting: {
+                    ...prev.auth_setting,
+                    show_forgot_password: checked,
+                  },
+                }))
+              }
+            />
           </div>
         </div>
         {/* Feature Toggles Section */}
@@ -923,7 +871,7 @@ export const SettingsManagementPage: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 bg-[hsl(var(--muted))] rounded-lg">
+            <div className="flex items-center justify-between gap-4 p-4 border border-[hsl(var(--border))] rounded-lg">
               <div className="flex-1">
                 <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
                   {t("settings.manualEvaluateButton", "Manual Evaluate Button")}
@@ -935,30 +883,15 @@ export const SettingsManagementPage: React.FC = () => {
                   )}
                 </p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={formData.show_evaluate_button}
-                onClick={() =>
+              <Switch
+                checked={formData.show_evaluate_button}
+                onChange={(checked) =>
                   setFormData((prev) => ({
                     ...prev,
-                    show_evaluate_button: !prev.show_evaluate_button,
+                    show_evaluate_button: checked,
                   }))
                 }
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 ${
-                  formData.show_evaluate_button
-                    ? "bg-violet-600"
-                    : "bg-gray-300 dark:bg-gray-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    formData.show_evaluate_button
-                      ? "translate-x-6"
-                      : "translate-x-1"
-                  }`}
-                />
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -973,7 +906,7 @@ export const SettingsManagementPage: React.FC = () => {
             )}
           </p>
           <div className="flex items-center gap-3">
-            <input
+            <Input
               type="number"
               min={1}
               max={3650}
@@ -984,21 +917,22 @@ export const SettingsManagementPage: React.FC = () => {
                   error_log_retention_value: Number(e.target.value),
                 }))
               }
-              className="w-28 px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
+              wrapperClassName="w-28"
             />
-            <select
+            <Select
+              wrapperClassName="w-32"
               value={formData.error_log_retention_unit}
-              onChange={(e) =>
+              onChange={(value) =>
                 setFormData((prev) => ({
                   ...prev,
-                  error_log_retention_unit: e.target.value as "days" | "months",
+                  error_log_retention_unit: value as "days" | "months",
                 }))
               }
-              className="px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-            >
-              <option value="days">{t("settings.days", "Days")}</option>
-              <option value="months">{t("settings.months", "Months")}</option>
-            </select>
+              options={[
+                { value: "days", label: t("settings.days", "Days") },
+                { value: "months", label: t("settings.months", "Months") },
+              ]}
+            />
           </div>
         </div>
 
@@ -1013,28 +947,26 @@ export const SettingsManagementPage: React.FC = () => {
               : t("settings.allChangesSaved", "All changes saved")}
           </p>
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={discardSettings}
               disabled={!isSettingsDirty || isBusy}
-              className="px-5 py-2.5 rounded-lg border border-[hsl(var(--border))] text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t("common.discard", "Discard")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={!isSettingsDirty || isBusy}
-              className="px-6 py-2.5 bg-gradient-to-r from-primary to-accent text-white rounded-lg hover:from-accent hover:to-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-medium shadow-lg shadow-violet-500/30"
+              size="lg"
+              disabled={!isSettingsDirty}
+              loading={isBusy}
+              icon={<Save />}
             >
-              {isBusy ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Save className="w-5 h-5" />
-              )}
               {isBusy
                 ? t("common.saving", "Saving...")
                 : t("settings.saveSettings", "Save Settings")}
-            </button>
+            </Button>
           </div>
         </div>
       </form>

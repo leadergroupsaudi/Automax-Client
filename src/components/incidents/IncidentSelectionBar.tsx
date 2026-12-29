@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Share2 } from "lucide-react";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 
 interface IncidentSelectionBarProps {
   count: number;
@@ -49,9 +49,9 @@ export function IncidentSelectionBar({
         <div className="flex flex-wrap items-center gap-2">
           {canShare && (
             <Button
-              size="xs"
+              size="default"
               onClick={onShare}
-              leftIcon={<Share2 className="h-3.5 w-3.5" />}
+              icon={<Share2 className="h-3.5 w-3.5" />}
             >
               {t("incidents.sharePdf")}
             </Button>

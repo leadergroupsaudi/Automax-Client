@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FileBarChart, Plus, Loader2 } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import {
   classificationApi,
   departmentApi,
@@ -353,8 +354,9 @@ export const ReportTemplatesPage: React.FC = () => {
 
         {canCreateReport && (
           <Button
+            size="xl"
             onClick={() => navigate("/reports/builder")}
-            leftIcon={<Plus className="w-4 h-4" />}
+            icon={<Plus className="w-4 h-4" />}
           >
             {t("reports.newReport")}
           </Button>
@@ -363,25 +365,26 @@ export const ReportTemplatesPage: React.FC = () => {
 
       {/* Filters */}
       <div className="flex items-center gap-3">
-        <select
+        <Select
+          size="default"
+          className="w-56"
           value={filterSource}
-          onChange={(e) => {
-            const value = e.target.value as ReportDataSource | "";
+          onChange={(v) => {
+            const value = v as ReportDataSource | "";
             setFilterSource(value);
             const next = new URLSearchParams(searchParams);
             if (value) next.set("data_source", value);
             else next.delete("data_source");
             setSearchParams(next, { replace: true });
           }}
-          className="px-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-        >
-          <option value="">{t("reports.allDataSources")}</option>
-          {Object.entries(dataSourceInfo).map(([key, info]) => (
-            <option key={key} value={key}>
-              {t(info.labelKey)}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: t("reports.allDataSources") },
+            ...Object.entries(dataSourceInfo).map(([key, info]) => ({
+              value: key,
+              label: t(info.labelKey),
+            })),
+          ]}
+        />
 
         <span className="text-sm text-[hsl(var(--muted-foreground))]">
           {templates.length !== 1
@@ -404,7 +407,7 @@ export const ReportTemplatesPage: React.FC = () => {
           <p className="text-[hsl(var(--muted-foreground))] mb-4">
             {t("reports.createFirstTemplate")}
           </p>
-          <Button onClick={() => navigate("/reports/builder")}>
+          <Button size="xl" onClick={() => navigate("/reports/builder")}>
             {t("reports.createReport")}
           </Button>
         </div>

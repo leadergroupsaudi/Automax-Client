@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Fingerprint } from "lucide-react";
-import { Button, Input } from "../ui";
+import { Button } from "@/ui/button";
 import { ssoApi } from "../../api/sso";
 import { useAuthStore } from "../../stores/authStore";
 import type { User } from "../../types";
+import { Input } from "@/components/form";
 
 interface SSOLoginFormProps {
   onSwitchToRegular: () => void;
@@ -84,14 +85,9 @@ export const SSOLoginForm: React.FC<SSOLoginFormProps> = ({
           leftIcon={<Fingerprint className="w-5 h-5" />}
         />
 
-        <Button
-          type="submit"
-          size="lg"
-          fullWidth
-          isLoading={isLoading}
-          rightIcon={!isLoading && <ArrowRight className="w-5 h-5" />}
-        >
+        <Button className="w-full" type="submit" size="2xl" loading={isLoading}>
           {t("auth.signIn")}
+          {!isLoading && <ArrowRight className="w-5 h-5 rtl:-rotate-180" />}
         </Button>
       </form>
 

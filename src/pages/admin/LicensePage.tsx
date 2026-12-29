@@ -16,7 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
 import {
   useLicenseStatus,
   useActivateLicense,
@@ -214,7 +214,7 @@ export const LicensePage: React.FC = () => {
           <div className="flex gap-2">
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               onClick={() => setShowActivationForm(!showActivationForm)}
             >
               <RefreshCw className="w-4 h-4 mr-1.5" />
@@ -222,7 +222,7 @@ export const LicensePage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
               onClick={() => setShowDeactivateConfirm(true)}
             >
@@ -299,6 +299,7 @@ export const LicensePage: React.FC = () => {
 
           <div className="flex gap-2 pt-2">
             <Button
+              size="xl"
               onClick={handleActivate}
               disabled={
                 activateMutation.isPending || !licenseKey.trim() || !jwks.trim()
@@ -310,6 +311,7 @@ export const LicensePage: React.FC = () => {
             </Button>
             {showActivationForm && (
               <Button
+                size="xl"
                 variant="outline"
                 onClick={() => setShowActivationForm(false)}
               >
@@ -582,12 +584,14 @@ export const LicensePage: React.FC = () => {
             </p>
             <div className="flex gap-2 justify-end">
               <Button
+                size="xl"
                 variant="outline"
                 onClick={() => setShowDeactivateConfirm(false)}
               >
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 className="bg-red-600 hover:bg-red-700 text-white"
                 onClick={handleDeactivate}
                 disabled={deactivateMutation.isPending}

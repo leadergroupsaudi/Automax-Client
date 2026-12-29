@@ -19,16 +19,13 @@ import {
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
-  Button,
-  Select,
-  Input,
-  Checkbox,
   Modal,
   ModalHeader,
   ModalTitle,
   ModalBody,
   ModalFooter,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { momraApi } from "../../api/momra";
 import type {
   MOMRAStatusMapping,
@@ -38,6 +35,7 @@ import { workflowApi } from "../../api/admin";
 import type { IntegrationExecutionLog } from "../../api/integration";
 import type { ApiResponse } from "../../types";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { Select, Input, Checkbox } from "@/components/form";
 import { useCalendarDate } from "@/hooks/useCalendarDate";
 
 // Docs: docs/MOMRA_Outbound_Integration_Spec_v1.0.md
@@ -105,11 +103,11 @@ const SyncCard: React.FC<SyncCardProps> = ({
       </p>
     )}
     <Button
-      size="sm"
+      size="lg"
       variant="outline"
       onClick={onSync}
-      isLoading={isPending}
-      leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+      loading={isPending}
+      icon={<RefreshCw className="w-3.5 h-3.5" />}
     >
       Sync now
     </Button>
@@ -359,10 +357,10 @@ export const MOMRAIntegrationPage: React.FC = () => {
       </div>
       <Button
         variant="secondary"
-        size="sm"
+        size="lg"
         onClick={() => syncAll.mutate()}
-        isLoading={syncAll.isPending}
-        leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+        loading={syncAll.isPending}
+        icon={<RefreshCw className="w-3.5 h-3.5" />}
       >
         Run all three in order
       </Button>
@@ -382,16 +380,16 @@ export const MOMRAIntegrationPage: React.FC = () => {
             <div className="w-56">
               <Select
                 value={selectedWorkflowId}
-                onChange={(e) => setSelectedWorkflowId(e.target.value)}
+                onChange={(v) => setSelectedWorkflowId(v)}
                 placeholder="Select a workflow"
                 options={workflows.map((w) => ({ value: w.id, label: w.name }))}
               />
             </div>
             <Button
-              size="sm"
+              size="lg"
               disabled={!selectedWorkflowId}
               onClick={openCreateForm}
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
+              icon={<Plus className="w-3.5 h-3.5" />}
             >
               Add mapping
             </Button>
@@ -575,13 +573,13 @@ export const MOMRAIntegrationPage: React.FC = () => {
                         <div className="flex items-center justify-end gap-2">
                           {log.status === "failed" && (
                             <Button
-                              size="xs"
+                              size="default"
                               variant="outline"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 retryMutation.mutate(log.id);
                               }}
-                              isLoading={
+                              loading={
                                 retryMutation.isPending &&
                                 retryMutation.variables === log.id
                               }
@@ -662,7 +660,7 @@ export const MOMRAIntegrationPage: React.FC = () => {
                 label="Workflow state"
                 required
                 value={form.state_id}
-                onChange={(e) => setForm({ ...form, state_id: e.target.value })}
+                onChange={(v) => setForm({ ...form, state_id: v })}
                 placeholder="Select a state"
                 options={workflowStates.map((s) => ({
                   value: s.id,
@@ -682,27 +680,30 @@ export const MOMRAIntegrationPage: React.FC = () => {
               <Checkbox
                 label="This is a closure status (sets ClosureFlag = Yes)"
                 checked={form.is_closure_status}
-                onChange={(e) =>
-                  setForm({ ...form, is_closure_status: e.target.checked })
+                onChange={(checked) =>
+                  setForm({ ...form, is_closure_status: checked })
                 }
               />
               <Checkbox
                 label="Active"
                 checked={form.is_active}
-                onChange={(e) =>
-                  setForm({ ...form, is_active: e.target.checked })
-                }
+                onChange={(checked) => setForm({ ...form, is_active: checked })}
               />
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={() => setFormOpen(false)}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={() => setFormOpen(false)}
+          >
             Cancel
           </Button>
           <Button
+            size="xl"
             onClick={submitForm}
-            isLoading={createMutation.isPending || updateMutation.isPending}
+            loading={createMutation.isPending || updateMutation.isPending}
           >
             Save
           </Button>

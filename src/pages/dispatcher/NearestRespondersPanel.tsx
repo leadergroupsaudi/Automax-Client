@@ -10,7 +10,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "../../components/ui";
+import { Button } from "@/ui/button";
 import type { IncidentMapMarker } from "../../components/dispatcher/incidentMap.types";
 import { useMapProvider } from "../../utils/mapProvider";
 import {
@@ -361,7 +361,7 @@ export function NearestRespondersPanel({
                 : t("dispatcher.routeByOsrm", "Road routes by OpenStreetMap")}
             </span>
             {selected?.kind === "station" ? (
-              <Button size="sm" className="ms-auto" onClick={alertSelected}>
+              <Button size="lg" className="ms-auto" onClick={alertSelected}>
                 {t("dispatcher.alertTarget", "Alert {{name}}", {
                   name: selected.name,
                 })}

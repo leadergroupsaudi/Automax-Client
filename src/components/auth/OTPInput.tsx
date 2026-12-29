@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { getOtpSendErrorMessage, otpApi } from "@/api/otp";
@@ -248,7 +248,7 @@ export const OTPInput = ({
   return (
     <form onSubmit={handleVerifyOtp} noValidate>
       <div className="mb-6">
-        <label className="mb-3 block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="mb-3 block text-sm font-medium text-[hsl(var(--foreground))]">
           {t("auth.verificationCode")}
         </label>
 
@@ -272,15 +272,15 @@ export const OTPInput = ({
                 h-12 w-full rounded-xl border-2
                 text-center text-lg font-bold
                 outline-none transition-all
-                focus:border-blue-500
+                focus:border-[hsl(var(--primary))]
                 focus:ring-4
-                focus:ring-blue-500/10
+                focus:ring-[hsl(var(--primary)/0.12)]
                 ${
                   fieldError
-                    ? "border-red-400 bg-red-50 text-red-700"
+                    ? "border-red-400 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
                     : digit
-                      ? "border-blue-500 bg-blue-50 text-blue-700"
-                      : "border-gray-300 bg-white text-gray-900"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.08)] text-[hsl(var(--foreground))]"
+                      : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))]"
                 }
               `}
               aria-label={`${t("auth.digit")} ${index + 1}`}
@@ -294,9 +294,10 @@ export const OTPInput = ({
       </div>
 
       <Button
+        size="xl"
         type="submit"
         className="w-full"
-        isLoading={verifyOtpMutation.isPending}
+        loading={verifyOtpMutation.isPending}
         disabled={!allDigitsFilled || verifyOtpMutation.isPending}
       >
         {verifyOtpMutation.isPending
@@ -306,12 +307,12 @@ export const OTPInput = ({
 
       <div className="mt-5 flex justify-center">
         {timer > 0 ? (
-          <div className="flex items-center gap-2 text-sm text-slate-500">
+          <div className="flex items-center gap-2 text-sm text-[hsl(var(--muted-foreground))]">
             <Clock className="h-4 w-4" />
 
             <span>{t("auth.resendIn")}</span>
 
-            <span className="font-semibold text-slate-700">
+            <span className="font-semibold text-[hsl(var(--foreground))]">
               00:{String(timer).padStart(2, "0")}
             </span>
           </div>
@@ -320,7 +321,7 @@ export const OTPInput = ({
             type="button"
             onClick={handleResendOtp}
             disabled={resendOtpMutation.isPending}
-            className="flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50"
+            className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] disabled:opacity-50"
           >
             <RotateCcw
               className={`h-4 w-4 ${

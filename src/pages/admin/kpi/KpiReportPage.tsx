@@ -11,6 +11,7 @@ import {
 import { useKpiCardDefinitions } from "../../../hooks/useKpi";
 import { exportToExcel } from "../../../utils/exportExcel";
 import type { KpiCardDef } from "../../../types/kpi";
+import { Select } from "@/components/form";
 
 export const KpiReportPage: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<string>("");
@@ -78,16 +79,18 @@ export const KpiReportPage: React.FC = () => {
             className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-72"
           />
         </div>
-        <select
+        <Select
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">All Types</option>
-          <option value="strategic">Strategic</option>
-          <option value="operational">Operational</option>
-          <option value="award">Award</option>
-        </select>
+          onChange={(v) => setTypeFilter(v)}
+          size="default"
+          className="w-40"
+          options={[
+            { value: "", label: "All Types" },
+            { value: "strategic", label: "Strategic" },
+            { value: "operational", label: "Operational" },
+            { value: "award", label: "Award" },
+          ]}
+        />
         <span className="text-sm text-slate-500">
           {items.length} KPI{items.length !== 1 ? "s" : ""} found
         </span>
