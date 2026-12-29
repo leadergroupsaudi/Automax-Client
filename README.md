@@ -2,6 +2,9 @@
 
 A modern React-based admin dashboard for incident and workflow management.
 
+> **Contributing?** Read the [Frontend Coding Standards](docs/FRONTEND_STANDARDS.md)
+> first. Every review comment about style should cite one of its rules.
+
 ## Technology Stack
 
 - **Framework:** React 19.2
