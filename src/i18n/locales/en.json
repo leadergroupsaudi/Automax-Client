@@ -7277,7 +7277,13 @@
         "failed": "Could not apply the confirmed change",
         "confirm": "Confirm and apply this change",
         "open": "Confirm this change and state the rule…"
-      }
+      },
+      "import": "Import",
+      "export": "Export",
+      "importCreated": "Record type {{key}} created with {{count}} fields.",
+      "importUpdated": "Record type {{key}} updated: {{updated}} fields updated, {{created}} added.",
+      "importFailed": "The file could not be imported.",
+      "exportFailed": "The record type could not be exported."
     },
     "kind": {
       "auto_number": "Auto number",

@@ -282,6 +282,14 @@ export function useCreateEoType() {
   });
 }
 
+export function useImportEoType() {
+  const invalidate = useInvalidateCatalogue();
+  return useMutation({
+    mutationFn: (file: File) => eoTypeApi.importType(file),
+    onSuccess: invalidate,
+  });
+}
+
 export function useUpdateEoType() {
   const invalidate = useInvalidateCatalogue();
   return useMutation({

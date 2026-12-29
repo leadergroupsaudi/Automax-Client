@@ -8,6 +8,7 @@ import type {
   EoLinkTypeRequest,
   EoRecordType,
   EoRecordTypeDetail,
+  EoRecordTypeImportResult,
   EoRecordTypeRequest,
 } from "../types/eoRecord";
 
@@ -52,6 +53,24 @@ export const eoTypeApi = {
     data: EoRecordTypeRequest,
   ): Promise<ApiResponse<EoRecordTypeDetail>> => {
     const res = await apiClient.post("/admin/eo-record-types", data);
+    return res.data;
+  },
+
+  exportType: async (id: string): Promise<Blob> => {
+    const res = await apiClient.get(`/admin/eo-record-types/${id}/export`, {
+      responseType: "blob",
+    });
+    return res.data;
+  },
+
+  importType: async (
+    file: File,
+  ): Promise<ApiResponse<EoRecordTypeImportResult>> => {
+    const body = new FormData();
+    body.append("file", file);
+    const res = await apiClient.post("/admin/eo-record-types/import", body, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return res.data;
   },
 

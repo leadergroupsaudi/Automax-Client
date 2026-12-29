@@ -1,12 +1,14 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AlertCircle,
   ChevronRight,
+  Download,
   FileStack,
   Loader2,
   Plus,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -14,7 +16,9 @@ import {
   useEoTypeFieldCounts,
   useEoTypeRecordCounts,
   useCreateEoType,
+  useImportEoType,
 } from "../../hooks/useEoTypes";
+import { eoTypeApi } from "../../api/eoTypes";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   Modal,
@@ -24,7 +28,11 @@ import {
   ModalTitle,
   ModalDescription,
 } from "../../components/ui/Modal";
-import { eoFieldErrorMap, eoRefusalMessage } from "../../lib/eoFields";
+import {
+  eoErrorMessage,
+  eoFieldErrorMap,
+  eoRefusalMessage,
+} from "../../lib/eoFields";
 import type {
   EoRecordType,
   EoRecordTypeRequest,
@@ -91,6 +99,71 @@ export const EoTypesPage: React.FC = () => {
   const [form, setForm] = useState<EoRecordTypeRequest>(emptyForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const createType = useCreateEoType();
+  const importType = useImportEoType();
+  const importInput = useRef<HTMLInputElement>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
+
+  const handleExport = async (rt: EoRecordType) => {
+    setExportingId(rt.id);
+    try {
+      const blob = await eoTypeApi.exportType(rt.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `eo-record-type-${rt.key}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (error: unknown) {
+      toast.error(
+        eoErrorMessage(
+          error,
+          t("eo.types.exportFailed", "The record type could not be exported."),
+        ),
+      );
+    } finally {
+      setExportingId(null);
+    }
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const res = await importType.mutateAsync(file);
+      const result = res.data;
+      toast.success(
+        result?.created
+          ? t("eo.types.importCreated", {
+              defaultValue:
+                "Record type {{key}} created with {{count}} fields.",
+              key: result.record_type.key,
+              count: result.fields_created.length,
+            })
+          : t("eo.types.importUpdated", {
+              defaultValue:
+                "Record type {{key}} updated: {{updated}} fields updated, {{created}} added.",
+              key: result?.record_type.key,
+              updated: result?.fields_updated.length ?? 0,
+              created: result?.fields_created.length ?? 0,
+            }),
+      );
+    } catch (error: unknown) {
+      const fieldErrors = eoFieldErrorMap(error);
+      const detail = Object.entries(fieldErrors)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join("\n");
+      toast.error(
+        detail ||
+          eoErrorMessage(
+            error,
+            t("eo.types.importFailed", "The file could not be imported."),
+          ),
+      );
+    }
+  };
 
   const handleChange = <K extends keyof EoRecordTypeRequest>(
     field: K,
@@ -228,13 +301,35 @@ export const EoTypesPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <button
-          onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          {t("eo.types.new", "New record type")}
-        </button>
+        <div className="flex items-center gap-2">
+          <input
+            ref={importInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={handleImport}
+          />
+          <button
+            type="button"
+            onClick={() => importInput.current?.click()}
+            disabled={importType.isPending}
+            className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-lg text-sm font-medium transition-colors disabled:opacity-60"
+          >
+            {importType.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Upload className="w-4 h-4" />
+            )}
+            {t("eo.types.import", "Import")}
+          </button>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            {t("eo.types.new", "New record type")}
+          </button>
+        </div>
       </div>
 
       {/* Two different failures of the count, said separately. `isNarrowed`
@@ -302,7 +397,7 @@ export const EoTypesPage: React.FC = () => {
                   <th className={thClass}>
                     {t("eo.types.table.records", "Records")}
                   </th>
-                  <th className="px-6 py-3 w-10" />
+                  <th className="px-6 py-3 w-20" />
                 </tr>
               </thead>
               <tbody>
@@ -385,13 +480,29 @@ export const EoTypesPage: React.FC = () => {
                         )}
                       </td>
                       <td className="px-6 py-4">
-                        <Link
-                          to={`/admin/eo-record-types/${rt.id}`}
-                          className="inline-flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                          aria-label={t("eo.types.open", "Open designer")}
-                        >
-                          <ChevronRight className="w-4 h-4 rtl:-rotate-180" />
-                        </Link>
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            type="button"
+                            onClick={() => void handleExport(rt)}
+                            disabled={exportingId === rt.id}
+                            className="inline-flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 disabled:opacity-60"
+                            aria-label={t("eo.types.export", "Export")}
+                            title={t("eo.types.export", "Export")}
+                          >
+                            {exportingId === rt.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Download className="w-4 h-4" />
+                            )}
+                          </button>
+                          <Link
+                            to={`/admin/eo-record-types/${rt.id}`}
+                            className="inline-flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                            aria-label={t("eo.types.open", "Open designer")}
+                          >
+                            <ChevronRight className="w-4 h-4 rtl:-rotate-180" />
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );

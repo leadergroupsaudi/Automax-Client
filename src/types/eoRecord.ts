@@ -584,3 +584,10 @@ export interface EoLinkTypeRequest {
   blocks_parent_transition_key: string;
   cascade_sensitivity: boolean;
 }
+
+export interface EoRecordTypeImportResult {
+  record_type: EoRecordType;
+  created: boolean;
+  fields_created: string[];
+  fields_updated: string[];
+}
